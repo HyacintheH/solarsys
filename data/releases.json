@@ -1,5 +1,25 @@
 [
  {
+  "version": "3.15",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Trois nouvelles aventures",
+   "items": [
+    "Ton âge et ton poids sur chaque planète, avec une carte à partager.",
+    "Approche-toi trop de M87* : tu tombes dans le trou noir.",
+    "La pluie d'astéroïdes : une minute pour esquiver et battre ton record."
+   ]
+  },
+  "en": {
+   "title": "Three new adventures",
+   "items": [
+    "Your age and weight on every planet, with a card to share.",
+    "Get too close to M87* and you fall into the black hole.",
+    "Asteroid shower: one minute to dodge and beat your record."
+   ]
+  }
+ },
+ {
   "version": "3.14",
   "date": "2026-12-27",
   "fr": {
