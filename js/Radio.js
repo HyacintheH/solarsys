@@ -13,8 +13,8 @@ const LIGHT_DAY = C * 86400;
 export const voyagerKm = () => LIGHT_DAY + ((Date.now() - VOYAGER_REF) / 1000) * 16.9;
 
 const LIGHT_YEARS = {
-  "orion-nebula": 1344, "pillars-of-creation": 6500, "carina-nebula": 8500, "milky-way-core": 26000,
-  "large-magellanic-cloud": 163000, andromeda: 2.5e6, "fornax-a": 62e6, "deep-field": 4.6e9,
+  "orion-nebula": 1500, "pillars-of-creation": 6500, "carina-nebula": 7600, "milky-way-core": 26000,
+  "large-magellanic-cloud": 163000, andromeda: 2.5e6, "fornax-a": 65e6, "deep-field": 4.6e9,
 };
 
 function duration(s) {

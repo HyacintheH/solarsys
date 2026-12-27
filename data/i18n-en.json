@@ -37,7 +37,7 @@
     },
     "neptune": {
       "description": "Neptune is the eighth and farthest planet. This ice giant has the fastest winds in the solar system, up to 2,100 km/h, and methane gives it its deep blue colour. Its largest moon, Triton, is the only large moon that orbits backwards, which suggests Neptune captured it.",
-      "temp_avg": "-201°C (effective temperature)",
+      "temp_avg": "-201°C (upper atmosphere)",
       "composition": "Ices (water, methane, ammonia)"
     },
     "pluto": {
@@ -59,7 +59,7 @@
     },
     "hubble": {
       "launch": "24 April 1990",
-      "orbit": "Low Earth orbit (~535 km)",
+      "orbit": "Low Earth orbit (about 475 km, slowly sinking)",
       "wavelength": "Ultraviolet, visible and near infrared"
     },
     "voyager": {
@@ -84,7 +84,7 @@
     "orion-nebula": {
       "name": "Orion Nebula",
       "subtitle": "M42 — Stellar nursery",
-      "distanceLabel": "1,344 ly",
+      "distanceLabel": "1,500 ly",
       "type": "Emission nebula",
       "description": "The Orion Nebula (M42) is the closest region of massive star formation to Earth. Roman delivered a remarkably fast wide-field infrared survey of it in late 2026, complementing the detailed Hubble and James Webb views of protoplanetary discs.",
       "highlights": [
@@ -109,7 +109,7 @@
     "carina-nebula": {
       "name": "Carina Nebula",
       "subtitle": "NGC 3372 / Cosmic Cliffs",
-      "distanceLabel": "8,500 ly",
+      "distanceLabel": "7,600 ly",
       "constellation": "Carina",
       "type": "Star-forming complex",
       "description": "In December 2026, Nancy Grace Roman assembled a billion-pixel mosaic of the Carina complex in just 9 hours. Together with JWST's famous Cosmic Cliffs and Hubble's views, Carina shows the full power of modern astrophysics.",
@@ -125,7 +125,7 @@
       "distanceLabel": "26,000 ly",
       "constellation": "Sagittarius",
       "type": "Galactic centre & supermassive black hole",
-      "description": "The centre of our galaxy holds tens of millions of stars packed around the supermassive black hole Sagittarius A*. The Roman telescope surveys this bulge to find exoplanets through gravitational microlensing.",
+      "description": "The centre of our galaxy holds hundreds of millions of stars packed around the supermassive black hole Sagittarius A*. The Roman telescope surveys this bulge to find exoplanets through gravitational microlensing.",
       "highlights": [
         "Roman wide-field survey of the galactic core (Dec. 2026)",
         "Hunting thousands of cold and rogue exoplanets",
@@ -151,7 +151,7 @@
       "distanceLabel": "2.5 million ly",
       "constellation": "Andromeda",
       "type": "Spiral galaxy",
-      "description": "The largest galaxy of the Local Group, with nearly a trillion stars, Andromeda (M31) is a favourite target for large mosaics. Hubble built a panorama of more than 1.5 billion pixels, which JWST and Roman now extend in infrared.",
+      "description": "The largest galaxy of the Local Group, with nearly a trillion stars, Andromeda (M31) is a favourite target for large mosaics. Hubble built a panorama of more than 1.5 billion pixels.",
       "highlights": [
         "More than 220,000 light-years across",
         "Hubble's famous PHAT mosaic",
@@ -160,7 +160,7 @@
     },
     "fornax-a": {
       "subtitle": "A galaxy born of a merger",
-      "distanceLabel": "62 million ly",
+      "distanceLabel": "65 million ly",
       "constellation": "Fornax",
       "type": "Lenticular elliptical galaxy",
       "description": "Fornax A is a spectacular galaxy born from the merger of several dust-rich spiral galaxies. Its ghostly shells and dark filaments appeared in a new panoramic view among Nancy Grace Roman's first public images in December 2026.",

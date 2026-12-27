@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.3",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Vérification des faits",
+   "items": [
+    "Quelques chiffres et formulations corrigés : altitude de Hubble, distances d'Orion, de la Carène et de Fornax A, fiches d'Uranus et de Neptune."
+   ]
+  },
+  "en": {
+   "title": "Fact check",
+   "items": [
+    "A few figures and wordings corrected: Hubble's altitude, the distances to Orion, Carina and Fornax A, the Uranus and Neptune sheets."
+   ]
+  }
+ },
+ {
   "version": "3.2",
   "date": "2026-12-27",
   "fr": {

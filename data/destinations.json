@@ -26,7 +26,7 @@
       "shortName": "Hubble",
       "color": "#00d2ff",
       "launch": "24 avril 1990",
-      "orbit": "Orbite terrestre basse (~535 km)",
+      "orbit": "Orbite terrestre basse (environ 475 km, en lente descente)",
       "wavelength": "Ultraviolet, visible & proche infrarouge",
       "galleryUrl": "https://science.nasa.gov/mission/hubble/multimedia/hubble-images/"
     },
@@ -130,7 +130,7 @@
       "name": "Nébuleuse d'Orion",
       "subtitle": "M42 — Pouponnière d'étoiles",
       "category": "nebula",
-      "distanceLabel": "1 344 AL",
+      "distanceLabel": "1 500 AL",
       "constellation": "Orion",
       "type": "Nébuleuse en émission",
       "position": [
@@ -208,7 +208,7 @@
       "name": "Nébuleuse de la Carène",
       "subtitle": "NGC 3372 / Falaises Cosmiques",
       "category": "nebula",
-      "distanceLabel": "8 500 AL",
+      "distanceLabel": "7 600 AL",
       "constellation": "Carène",
       "type": "Complexe de formation stellaire",
       "position": [
@@ -261,7 +261,7 @@
       "visualRadius": 2800,
       "color": "#ffd166",
       "secondaryColor": "#ff5d8f",
-      "description": "Le centre de notre galaxie abrite des dizaines de millions d'étoiles densément groupées autour du trou noir supermassif Sagittarius A*. Le télescope Roman cartographie ce bulbe galactique à grande vitesse pour détecter des exoplanètes par microlentille gravitationnelle.",
+      "description": "Le centre de notre galaxie abrite des centaines de millions d'étoiles densément groupées autour du trou noir supermassif Sagittarius A*. Le télescope Roman cartographie ce bulbe galactique à grande vitesse pour détecter des exoplanètes par microlentille gravitationnelle.",
       "highlights": [
         "Relevé grand champ du cœur galactique par Roman (déc. 2026)",
         "Traque de milliers d'exoplanètes froides et errantes",
@@ -343,7 +343,7 @@
       "visualRadius": 4500,
       "color": "#90e0ef",
       "secondaryColor": "#f4a261",
-      "description": "Plus grande galaxie du Groupe Local avec près de mille milliards d'étoiles, Andromède (M31) est la cible favorite des grandes mosaïques astronomiques. Hubble y a réalisé un panorama géant de plus de 1,5 milliard de pixels, que l'infrarouge de JWST et Roman prolonge aujourd'hui.",
+      "description": "Plus grande galaxie du Groupe Local avec près de mille milliards d'étoiles, Andromède (M31) est la cible favorite des grandes mosaïques astronomiques. Hubble y a réalisé un panorama géant de plus de 1,5 milliard de pixels.",
       "highlights": [
         "Plus de 220 000 années-lumière de diamètre",
         "Célèbre mosaïque PHAT de Hubble",
@@ -373,7 +373,7 @@
       "name": "Fornax A (NGC 1316)",
       "subtitle": "Galaxie issue d'une fusion",
       "category": "galaxy",
-      "distanceLabel": "62 millions AL",
+      "distanceLabel": "65 millions AL",
       "constellation": "Fourneau",
       "type": "Galaxie elliptique lenticulaire",
       "position": [
