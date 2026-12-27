@@ -2016,3 +2016,25 @@ body.no-ui #planet-menu { display: none; }
 body.no-ui #world > *:not(canvas):not(.game-ui):not(#btn-view) { display: none !important; }
 body.no-ui #btn-view { opacity: 0.55; }
 body.compact.no-ui #btn-view { top: 10px; }
+
+#turbulence-warning {
+	position: absolute;
+	top: 22%;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 1500;
+	padding: 7px 14px;
+	background: rgba(6, 12, 22, 0.8);
+	border: 1px solid rgba(245, 176, 65, 0.6);
+	border-radius: 20px;
+	color: #f5b041;
+	font: 600 12px/1 monospace;
+	letter-spacing: 0.3em;
+	white-space: nowrap;
+	pointer-events: none;
+	animation: turbulence-blink 0.9s steps(2, start) infinite;
+}
+#turbulence-warning.hidden { display: none; }
+body.launching #turbulence-warning { display: none; }
+@keyframes turbulence-blink { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { #turbulence-warning { animation: none; } }

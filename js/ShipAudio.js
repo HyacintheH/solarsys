@@ -70,6 +70,10 @@ export class ShipAudio {
     source.loop = true;
     source.start();
 
+    // Turbulences : grondement sourd de la coque
+    this.rumbleGain = this._gain(0, this.shipGain);
+    source.connect(this._filter("lowpass", 110, 1.4, this.rumbleGain));
+
     // Ventilation de la cabine
     source.connect(this._filter("bandpass", 520, 0.6, this._gain(0.016, this.shipGain)));
 
@@ -270,7 +274,7 @@ export class ShipAudio {
    * Appelé à chaque image du vol. speed : 1 = pleine vitesse de croisière ; throttle : -1 à 1 ;
    * warp : null | charge | tunnel | exit ; warpT : avancement de la phase ; near : lieu à portée.
    */
-  update({ speed = 0, throttle = 0, braking = false, boosting = false, warp = null, warpT = 0, near = null, presence = 1 }) {
+  update({ speed = 0, throttle = 0, braking = false, boosting = false, warp = null, warpT = 0, near = null, presence = 1, turbulence = 0, alarm = false }) {
     const now = this.ctx.currentTime;
     const dt = Math.min(0.1, Math.max(0, now - (this.lastUpdate ?? now)));
     this.lastUpdate = now;
@@ -290,6 +294,7 @@ export class ShipAudio {
     const load = throttle || boosting ? 1 : 0.55; // sous charge, le moteur gronde davantage
 
     smooth(this.shipGain.gain, VOLUME.ship * presence, 0.3);
+    smooth(this.rumbleGain.gain, turbulence * (0.7 + 0.5 * Math.random()), 0.05);
     smooth(this.thrustGain.gain, 0.02 + rpm * rpm * 0.3 * load, 0.08);
     smooth(this.thrustFilter.frequency, 120 + rpm * rpm * 1100, 0.08);
     smooth(this.engineGain.gain, 0.025 + rpm * 0.12 * load, 0.08);
@@ -316,6 +321,13 @@ export class ShipAudio {
       if (near && near !== prev.near) this._proximity(now + 1.6);
     }
     this.prev = { warp, boosting: boosting && !warp, braking, throttle, near: warp ? prev.near : near };
+
+    // Klaxon du cockpit : deux tons, tant que l'alarme est allumée
+    if (alarm && now >= (this.nextAlarm ?? 0)) {
+      this.nextAlarm = now + 1.1;
+      this._beep(now, NOTES.A5, 0.28, 0.09, { type: "square" });
+      this._beep(now + 0.34, NOTES.E5, 0.28, 0.09, { type: "square" });
+    }
 
     if (warp) return;
     this._every("telemetry", now, 5, 11, this._telemetry);
