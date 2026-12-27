@@ -14,6 +14,7 @@ import { setupRadio } from "./Radio.js";
 import { setupMarguerite } from "./Marguerite.js";
 import { setupPostcard } from "./Postcard.js";
 import { setupCarnet } from "./Carnet.js";
+import { setupRealScale } from "./RealScale.js";
 import { setupAges } from "./Ages.js";
 import { setupBlackHole } from "./BlackHole.js";
 import { setupAsteroidRush } from "./AsteroidRush.js";
@@ -59,6 +60,7 @@ let hyperspace = null;
 let ages = null;
 let blackHole = null;
 let asteroidRush = null;
+let realScale;
 let destinationsData = { telescopes: {}, destinations: [] };
 
 let cameraMode = "pilot"; // "pilot" (vaisseau) | "orbit" (caméra libre SolarSys)
@@ -80,7 +82,7 @@ let lastFrameTime = performance.now();
 const SETTINGS = {
   globalSpeed: 1.5,
   planetScale: 1.5,
-  distanceSpread: 800,
+  auUnits: 2550, // 1 UA : distances en racine carrée, ordre et écarts restent lisibles
   sunRadius: 300,
 };
 
@@ -92,12 +94,10 @@ const SCALING_SYSTEM = {
   distance: (km) => {
     if (km === 0) return 0;
     const au = km / 149600000;
-    const logDistance = Math.log(au * 10 + 1) * 3;
-    return SETTINGS.sunRadius * 1.5 + logDistance * SETTINGS.distanceSpread;
+    return SETTINGS.auUnits * Math.sqrt(au);
   },
-  satelliteDistance: (km) => {
-    return km / 3000 + 5;
-  },
+  // Lunes : éloignement en rayons de la planète, adouci par une racine carrée
+  satelliteDistance: (km, parentKm, parentRadius) => parentRadius * 2 * Math.sqrt(km / parentKm),
   orbitalSpeed: (days) => {
     return ((100 / Math.sqrt(days)) * 0.005 * SETTINGS.globalSpeed) / 100;
   },
@@ -199,6 +199,7 @@ function init() {
     ages = setupAges(getExploreContext());
     blackHole = setupBlackHole(getExploreContext());
     asteroidRush = setupAsteroidRush(getExploreContext());
+    realScale = setupRealScale({ ...getExploreContext(), controls, bloomPass });
     applyDebugParams();
   });
 
@@ -1248,6 +1249,14 @@ function animate() {
 
   if (launchSequence && launchSequence.isActive) {
     launchSequence.update(dt);
+    return;
+  }
+
+  // Échelle réelle : seuls le Soleil, les planètes et leurs lunes sont dessinés
+  if (realScale?.active) {
+    if (!isPaused) planetObjects.forEach((p) => p.update(timeScale, dt));
+    realScale.update(dt);
+    composer.render();
     return;
   }
 

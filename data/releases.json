@@ -1,5 +1,41 @@
 [
  {
+  "version": "3.19",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "À la bonne échelle",
+   "items": [
+    "Les distances entre planètes sont mieux respectées.",
+    "Les lunes sont plus espacées et les orbites inclinées.",
+    "Nouveau bouton « Échelle réelle » pour voir à quel point l'espace est vide."
+   ]
+  },
+  "en": {
+   "title": "Better to scale",
+   "items": [
+    "Distances between planets are closer to reality.",
+    "Moons are better spaced and orbits are tilted.",
+    "New “True scale” button to see how empty space is."
+   ]
+  }
+ },
+ {
+  "version": "3.18",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Encore plus de relief",
+   "items": [
+    "Galaxies et nébuleuses nettement plus épaisses."
+   ]
+  },
+  "en": {
+   "title": "Even more depth",
+   "items": [
+    "Much thicker galaxies and nebulae."
+   ]
+  }
+ },
+ {
   "version": "3.17",
   "date": "2026-12-27",
   "fr": {

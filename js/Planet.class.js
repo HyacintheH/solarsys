@@ -281,14 +281,15 @@ export class Planet {
 
     this.mesh.rotation.z = (this.data.axial_tilt_deg || 0) * (Math.PI / 180);
     this.eccentricity = this.data.eccentricity || 0;
+    this.tilt = Math.tan(((this.data.inclination_deg || 0) * Math.PI) / 180);
+    this.node = ((this.data.ascending_node_deg || 0) * Math.PI) / 180;
 
     // Position initiale immédiate pour éviter tout flash à (0,0,0)
     if (this.semiMajorAxisKm > 0) {
       const e = this.eccentricity;
       const r =
         (this.orbitDistance * (1 - e * e)) / (1 + e * Math.cos(this.angle));
-      this.mesh.position.x = Math.cos(this.angle) * r;
-      this.mesh.position.z = Math.sin(this.angle) * r;
+      this.placeAt(this.mesh.position, this.angle, r);
     }
 
     // Construction 3D
@@ -621,16 +622,22 @@ export class Planet {
     }
     safeZoneRadius *= 1.12;
 
-    this.data.satellites.forEach((satData) => {
+    // De la plus proche à la plus lointaine, avec un écart visible entre deux lunes
+    const gap = Math.max(this.visualRadius * 0.2, 5);
+    let previous = safeZoneRadius;
+    [...this.data.satellites]
+      .sort((a, b) => a.distance_from_parent_km - b.distance_from_parent_km)
+      .forEach((satData) => {
       const safeRadiusKm = satData.radius_km || 200;
       const pivot = new THREE.Group();
       let rad = this.scales.radius(safeRadiusKm);
       if (isNaN(rad)) rad = 0.5;
 
-      let dist = this.scales.satelliteDistance(satData.distance_from_parent_km);
-      if (dist < safeZoneRadius) {
-        dist = safeZoneRadius + satData.distance_from_parent_km * 0.00001;
-      }
+      const dist = Math.max(
+        previous + rad + gap * (previous > safeZoneRadius ? 1 : 0),
+        this.scales.satelliteDistance(satData.distance_from_parent_km, Number(this.data.radius_km), this.visualRadius)
+      );
+      previous = dist + rad;
 
       const geo = new THREE.SphereGeometry(rad, 32, 32);
       const mat = new THREE.MeshStandardMaterial({
@@ -670,6 +677,32 @@ export class Planet {
     });
   }
 
+  // Point de l'orbite : l'inclinaison soulève le plan de part et d'autre du nœud
+  placeAt(target, angle, radius) {
+    return target.set(
+      Math.cos(angle) * radius,
+      Math.sin(angle - this.node) * radius * this.tilt,
+      Math.sin(angle) * radius
+    );
+  }
+
+  // Change l'échelle des distances (vue « échelle réelle »)
+  setOrbitDistance(distance) {
+    this.orbitDistance = distance;
+    const positions = this.orbitLine.geometry.attributes.position;
+    if (!positions) return;
+    const point = new THREE.Vector3();
+    const e = this.eccentricity;
+    for (let i = 0; i < positions.count; i++) {
+      const theta = (i / (positions.count - 1)) * Math.PI * 2;
+      const r = (distance * (1 - e * e)) / (1 + e * Math.cos(theta));
+      this.placeAt(point, theta, r);
+      positions.setXYZ(i, point.x, point.y, point.z);
+    }
+    positions.needsUpdate = true;
+    this.update(0, 0);
+  }
+
   createOrbitEllipse() {
     if (this.semiMajorAxisKm <= 0) {
       const empty = new THREE.Line(
@@ -681,15 +714,14 @@ export class Planet {
     }
 
     const segments = 256;
+    const point = new THREE.Vector3();
     const positions = new Float32Array((segments + 1) * 3);
     const e = this.eccentricity;
 
     for (let i = 0; i <= segments; i++) {
       const theta = (i / segments) * Math.PI * 2;
       const r = (this.orbitDistance * (1 - e * e)) / (1 + e * Math.cos(theta));
-      positions[i * 3] = Math.cos(theta) * r;
-      positions[i * 3 + 1] = 0;
-      positions[i * 3 + 2] = Math.sin(theta) * r;
+      this.placeAt(point, theta, r).toArray(positions, i * 3);
     }
 
     const geometry = new THREE.BufferGeometry();
@@ -734,8 +766,7 @@ export class Planet {
 
       const finalRadius =
         (this.orbitDistance * (1 - e * e)) / (1 + e * Math.cos(this.angle));
-      this.mesh.position.x = Math.cos(this.angle) * finalRadius;
-      this.mesh.position.z = Math.sin(this.angle) * finalRadius;
+      this.placeAt(this.mesh.position, this.angle, finalRadius);
     }
 
     // 2. Rotation sur soi-même
