@@ -114,9 +114,9 @@ export class LaunchFun {
   tourCamera(camera, time, endAngle, endDist, endY, endLookY) {
     const c = this.cathedral;
     const toPad = new THREE.Vector3(-c.x, 0, -c.z).normalize();
-    const church = new THREE.Vector3(c.x, 0, c.z).addScaledVector(toPad, 104 - time * 4);
-    church.y = 20 + time * 3;
-    const churchLook = new THREE.Vector3(c.x, 26, c.z);
+    const church = new THREE.Vector3(c.x, 0, c.z).addScaledVector(toPad, 142 - time * 4);
+    church.y = 24 + time * 3;
+    const churchLook = new THREE.Vector3(c.x, 38, c.z);
 
     const k = smoothstep(time, 3.2, TOUR_SECONDS);
     const angle = endAngle - Math.PI * 2 * (1 - k);

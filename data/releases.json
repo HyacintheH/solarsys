@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.21",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Sées, on te reconnaît",
+   "items": [
+    "La cathédrale du décollage est redessinée : deux flèches élancées, porche à trois arches et grands contreforts."
+   ]
+  },
+  "en": {
+   "title": "Now that’s Sées",
+   "items": [
+    "The lift-off cathedral has been redrawn: two slender spires, a three-arch porch and tall buttresses."
+   ]
+  }
+ },
+ {
   "version": "3.20",
   "date": "2026-12-27",
   "fr": {
