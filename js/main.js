@@ -183,6 +183,7 @@ function init() {
         isPoi: true,
       };
       highlightMenuButton("poi", l2.data.id);
+      openMenuSection("solar"); // au départ, on montre les planètes
     }
     setupRadio(getExploreContext());
     lostCow = setupMarguerite(getExploreContext());
@@ -809,6 +810,34 @@ function resetView() {
   }
 }
 
+// Deux volets dépliables : un seul ouvert à la fois
+function addMenuSection(container, id, label, open) {
+  const head = document.createElement("button");
+  head.type = "button";
+  head.className = "menu-fold";
+  head.dataset.section = id;
+  head.textContent = label;
+  const group = document.createElement("div");
+  group.className = "menu-group";
+  group.id = `menu-${id}`;
+  head.setAttribute("aria-controls", group.id);
+  head.setAttribute("aria-expanded", String(open));
+  group.hidden = !open;
+  head.addEventListener("click", () => openMenuSection(group.hidden ? id : null));
+  // Les deux en-têtes restent ensemble en haut, toujours visibles
+  container.insertBefore(head, container.querySelector(".menu-group"));
+  container.appendChild(group);
+  return group;
+}
+
+function openMenuSection(id) {
+  document.querySelectorAll(".menu-fold").forEach((head) => {
+    const open = head.dataset.section === id;
+    head.setAttribute("aria-expanded", String(open));
+    document.getElementById(`menu-${head.dataset.section}`).hidden = !open;
+  });
+}
+
 function highlightMenuButton(type, id) {
   document
     .querySelectorAll(".planet-btn, .poi-btn")
@@ -820,7 +849,10 @@ function highlightMenuButton(type, id) {
       ? `.planet-btn[data-planet="${id}"]`
       : `.poi-btn[data-poi="${id}"]`;
   const el = document.querySelector(selector);
-  if (el) el.classList.add("active");
+  if (!el) return;
+  el.classList.add("active");
+  const group = el.closest(".menu-group");
+  if (group) openMenuSection(group.id.replace("menu-", ""));
 }
 
 function setupUI() {
@@ -850,11 +882,8 @@ function setupUI() {
   });
   menuContainer.appendChild(modeBtn);
 
-  // --- SECTION SYSTÈME SOLAIRE ---
-  const sysTitle = document.createElement("div");
-  sysTitle.className = "menu-section-title";
-  sysTitle.textContent = t("Solaire", "Solar");
-  menuContainer.appendChild(sysTitle);
+  // --- VOLET SYSTÈME SOLAIRE ---
+  const solarGroup = addMenuSection(menuContainer, "solar", t("Système solaire", "Solar system"), true);
 
   planetsList.forEach((name) => {
     const img = document.createElement("img");
@@ -877,21 +906,26 @@ function setupUI() {
       }
     });
 
-    menuContainer.appendChild(img);
+    solarGroup.appendChild(img);
   });
 
-  // --- SECTION ESPACE PROFOND (TÉLESCOPES) ---
-  const hrPoi = document.createElement("hr");
-  hrPoi.className = "menu-separator";
-  menuContainer.appendChild(hrPoi);
+  // --- VOLET UNIVERS, rangé par catégories ---
+  const universeGroup = addMenuSection(menuContainer, "universe", t("Univers", "Universe"), false);
+  const categories = [
+    [["observatory", "probe"], t("Sondes", "Probes")],
+    [["nebula", "remnant"], t("Nébuleuses", "Nebulae")],
+    [["core", "galaxy", "deepfield"], t("Galaxies", "Galaxies")],
+    [["blackhole", "system", "comet"], t("Curiosités", "Wonders")],
+  ];
 
-  const deepTitle = document.createElement("div");
-  deepTitle.className = "menu-section-title";
-  deepTitle.textContent = t("Univers", "Universe");
-  menuContainer.appendChild(deepTitle);
-
-  if (deepSpace && deepSpace.poiObjects.length > 0) {
-    deepSpace.poiObjects.forEach((poi) => {
+  categories.forEach(([kinds, label]) => {
+    const pois = (deepSpace?.poiObjects || []).filter((p) => kinds.includes(p.data.category));
+    if (!pois.length) return;
+    const title = document.createElement("div");
+    title.className = "menu-section-title";
+    title.textContent = label;
+    universeGroup.appendChild(title);
+    pois.forEach((poi) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "poi-btn";
@@ -912,9 +946,9 @@ function setupUI() {
         <span class="poi-btn-dots">${dotsHtml}</span>
       `;
       btn.addEventListener("click", () => travelToPoi(poi));
-      menuContainer.appendChild(btn);
+      universeGroup.appendChild(btn);
     });
-  }
+  });
 
   // --- SÉPARATEUR & LÉGENDE ---
   const hr = document.createElement("hr");

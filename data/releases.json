@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.7",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Menu en deux volets",
+   "items": [
+    "Le menu se déplie par catégories : Système solaire d'un côté, Univers de l'autre."
+   ]
+  },
+  "en": {
+   "title": "Two-part menu",
+   "items": [
+    "The menu now folds by category: Solar system on one side, Universe on the other."
+   ]
+  }
+ },
+ {
   "version": "3.6",
   "date": "2026-12-27",
   "fr": {
