@@ -157,6 +157,67 @@ export class LaunchAudio {
     return !this.muted;
   }
 
+  /** Volée de cloches synthétisée (aucun fichier audio). */
+  playBells(seconds) {
+    if (!this.ctx || !this.master) return;
+    this.stopBells();
+    const ctx = this.ctx;
+    const bus = ctx.createGain();
+    bus.gain.value = 0.5;
+    bus.connect(this.master);
+    this.bells = bus;
+    const notes = [392, 440, 493.9, 293.7];
+    const partials = [[0.5, 0.5, 3.2], [1, 1, 2.2], [1.19, 0.6, 1.6], [1.5, 0.35, 1.2], [2, 0.5, 1], [2.66, 0.2, 0.6]];
+    for (let i = 0; i * 0.55 < seconds; i++) {
+      const at = ctx.currentTime + 0.1 + i * 0.55 + Math.random() * 0.05;
+      partials.forEach(([ratio, level, decay]) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.frequency.value = notes[i % notes.length] * ratio;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(0.11 * level, at + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+        osc.connect(g).connect(bus);
+        osc.start(at);
+        osc.stop(at + decay + 0.1);
+      });
+    }
+  }
+
+  stopBells() {
+    const bus = this.bells;
+    if (!bus) return;
+    this.bells = null;
+    bus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.4);
+    setTimeout(() => bus.disconnect(), 3000);
+  }
+
+  /** Un meuglement, `delay` secondes plus tard. */
+  moo(delay = 0) {
+    if (!this.ctx || !this.master) return;
+    const ctx = this.ctx;
+    const at = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(105, at);
+    osc.frequency.linearRampToValueAtTime(150, at + 0.35);
+    osc.frequency.linearRampToValueAtTime(92, at + 1.3);
+    filter.type = "lowpass";
+    filter.Q.value = 6;
+    filter.frequency.setValueAtTime(300, at);
+    filter.frequency.linearRampToValueAtTime(850, at + 0.4);
+    filter.frequency.linearRampToValueAtTime(350, at + 1.3);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.3, at + 0.15);
+    g.gain.setValueAtTime(0.3, at + 0.9);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 1.4);
+    osc.connect(filter).connect(g).connect(this.bells || this.master); // coupé si on passe l'intro
+    osc.start(at);
+    osc.stop(at + 1.5);
+  }
+
   startLaunch() {
     this.launchActive = true;
     this.phase = -1;

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { t as tr, LOCALE } from "./i18n.js";
 import { loadGen, upgrade } from "./TextureLibrary.js";
+import { LaunchFun, TOUR_SECONDS } from "./LaunchFun.js";
 
 /**
  * Séquence cinématique de décollage vertical depuis la Normandie !
@@ -70,6 +71,10 @@ export class LaunchSequence {
     this._buildSmoke();
     this._buildCurvedEarthHorizon();
     this._buildStars();
+    this.fun = new LaunchFun(this.scene, (x, z) => this._terrainHeight(x, z), { x: -160, z: -30 });
+    this.touring = false;
+    this.tourTime = 0;
+    this.clock = 0;
   }
 
   _buildSky() {
@@ -948,6 +953,9 @@ export class LaunchSequence {
     }
 
     const params = new URLSearchParams(window.location.search);
+    this.touring = false;
+    this.tourTime = 0;
+    this.fun.reset();
     this.waiting = !!this.choiceEl && !params.has("skip") && !params.has("launch");
     this.choiceEl?.classList.toggle("hidden", !this.waiting);
     this.countEl?.classList.add("hidden");
@@ -965,9 +973,31 @@ export class LaunchSequence {
       this.audio.setMuted(!withSound);
       this.audio.onUnlock?.();
     }
-    if (!withSound) return;
-    this.voice = new Audio(VOICE.src);
+    // La voix sert aussi d'horloge au compte à rebours : sans le son, elle joue en sourdine.
+    // Ce premier play(), déclenché par le clic, est indispensable sur iPhone.
+    const voice = new Audio(VOICE.src);
+    voice.muted = true;
+    voice.play().then(() => {
+      if (this.voice === voice && this.touring) {
+        voice.pause();
+        voice.currentTime = 0;
+      }
+    }).catch(() => {});
+    this.voice = voice;
     this.holding = true;
+    this.touring = true;
+    this.tourTime = 0;
+    this.audio?.playBells(TOUR_SECONDS - 1.5);
+    this.audio?.moo(5.2);
+  }
+
+  _endTour() {
+    this.touring = false;
+    this.stalled = 0;
+    this.audio?.stopBells();
+    if (!this.voice) return this._releaseHold();
+    this.voice.muted = !!this.audio?.muted;
+    this.voice.currentTime = 0;
     this.voice.play().catch(() => this._releaseHold()); // voix illisible : on décolle quand même
   }
 
@@ -977,7 +1007,7 @@ export class LaunchSequence {
   }
 
   _syncVoice() {
-    if (!this.voice) return;
+    if (!this.voice || this.touring) return;
     this.voice.muted = !!this.audio?.muted;
     const v = this.voice.currentTime;
     const ignitionEnd = 0.08 * this.duration;
@@ -986,6 +1016,7 @@ export class LaunchSequence {
       if (v >= VOICE.liftoff || this.voice.ended || this.voice.error) {
         this.holding = false;
         this.elapsed = ignitionEnd;
+        this.audio?.moo(1.3);
       } else {
         this.elapsed = Math.max(0, (v - VOICE.ignition) / (VOICE.liftoff - VOICE.ignition)) * ignitionEnd;
       }
@@ -1007,6 +1038,9 @@ export class LaunchSequence {
     this.isActive = false;
     this.waiting = false;
     this.holding = false;
+    this.touring = false;
+    this.fun.say("");
+    this.audio?.stopBells();
     if (this.voice) {
       this.voice.pause();
       this.voice = null;
@@ -1026,6 +1060,7 @@ export class LaunchSequence {
 
   resize(width, height) {
     this.camera.aspect = width / height;
+    this.camera.fov = width < height ? 74 : 56; // écran vertical : champ plus large
     this.camera.updateProjectionMatrix();
   }
 
@@ -1035,7 +1070,17 @@ export class LaunchSequence {
     // Debug : ?launch=0.3 fige la séquence à 30 %
     const freeze = parseFloat(new URLSearchParams(window.location.search).get("launch"));
     if (!Number.isNaN(freeze)) this.elapsed = freeze * this.duration;
+    this.clock += dt;
     if (this.waiting) this.elapsed = 0;
+    if (this.touring) {
+      this.elapsed = 0;
+      this.tourTime += dt;
+      if (this.tourTime >= TOUR_SECONDS) this._endTour();
+    } else if (this.holding && this.voice && this.voice.currentTime === 0) {
+      // Réseau mobile capricieux : sans voix au bout de 4 s, on décolle
+      this.stalled += dt;
+      if (this.stalled > 4) this._releaseHold();
+    }
     this._syncVoice();
     const t = Math.min(1, this.elapsed / this.duration);
     if (this.audio) {
@@ -1063,7 +1108,7 @@ export class LaunchSequence {
       this.launchShip.rotation.set(Math.PI / 2 - THREE.MathUtils.smoothstep(t, 0.72, 1.0) * 0.45, rollInSpace, 0);
 
       const fiery = t < 0.58;
-      const flame = t < 0.08 ? 0.15 + (t / 0.08) * 0.75 + Math.sin(this.elapsed * 30) * 0.04 : 0.95 + speedNorm * 0.85;
+      const flame = this.waiting || this.touring ? 0 : t < 0.08 ? 0.15 + (t / 0.08) * 0.75 + Math.sin(this.elapsed * 30) * 0.04 : 0.95 + speedNorm * 0.85;
       this._animateLaunchThrusters(flame, fiery, this.elapsed);
     }
 
@@ -1110,7 +1155,7 @@ export class LaunchSequence {
     }
 
     // === FUMÉE / VAPEUR DE DÉCOLLAGE ===
-    if (t < 0.26) {
+    if (t < 0.26 && !this.waiting && !this.touring) {
       this.smokeTimer += dt;
       if (this.smokeTimer > 0.03) {
         this.smokeTimer = 0;
@@ -1150,7 +1195,7 @@ export class LaunchSequence {
 
     // Tremblement moteur au décollage et dans les nuages, puis calme absolu dans l'espace
     const shakeStrength =
-      t < 0.08 ? 0.1 : t < 0.65 ? Math.max(0.08, 0.55 * (1 - Math.abs(t - 0.28) * 2)) * (1 - THREE.MathUtils.smoothstep(t, 0.56, 0.65)) : 0;
+      this.waiting || this.touring ? 0 : t < 0.08 ? 0.1 : t < 0.65 ? Math.max(0.08, 0.55 * (1 - Math.abs(t - 0.28) * 2)) * (1 - THREE.MathUtils.smoothstep(t, 0.56, 0.65)) : 0;
     const sx = (Math.random() - 0.5) * shakeStrength;
     const sy = (Math.random() - 0.5) * shakeStrength;
 
@@ -1160,6 +1205,11 @@ export class LaunchSequence {
       Math.sin(orbitAngle) * camDist
     );
     this.camera.lookAt(0, altY + 2 - THREE.MathUtils.smoothstep(t, 0.72, 1.0) * 5, 0);
+    if (this.touring) {
+      // Le tour se termine exactement sur le cadrage de départ du décollage
+      this.fun.tourCamera(this.camera, this.tourTime, 0.65, 38, Math.max(4.5, altY - 7), altY + 2);
+    }
+    this.fun.update(dt, { time: this.clock, t, altY, camera: this.camera, touring: this.touring, tourTime: this.tourTime });
 
     // === HUD DE DÉCOLLAGE ===
     if (this.progressEl) {
@@ -1183,6 +1233,7 @@ export class LaunchSequence {
       }
 
       if (this.waiting) this.phaseEl.textContent = tr("PRÊT AU DÉCOLLAGE · CATHÉDRALE DE SÉES EN VUE", "READY FOR LIFT-OFF · SÉES CATHEDRAL IN SIGHT");
+      else if (this.touring) this.phaseEl.textContent = tr("TOUR DU PROPRIÉTAIRE · SÉES, NORMANDIE", "A LOOK AROUND · SÉES, NORMANDY");
       else if (this.holding && t === 0) this.phaseEl.textContent = tr("COMPTE À REBOURS · BOCAGE NORMAND", "COUNTDOWN · NORMANDY COUNTRYSIDE");
       else if (t < 0.11) this.phaseEl.textContent = tr("ALLUMAGE MOTEURS · CATHÉDRALE DE SÉES EN VUE", "ENGINE IGNITION · SÉES CATHEDRAL IN SIGHT");
       else if (t < 0.34) this.phaseEl.textContent = tr("DÉCOLLAGE VERTICAL · BOCAGE NORMAND", "VERTICAL TAKE-OFF · NORMANDY COUNTRYSIDE");

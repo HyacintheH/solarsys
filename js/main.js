@@ -9,6 +9,7 @@ import { Spaceship } from "./Ship.class.js";
 import { DeepSpace } from "./DeepSpace.js";
 import { NasaGallery } from "./NasaGallery.js";
 import { LaunchSequence } from "./LaunchSequence.js";
+import { setupMobile } from "./Mobile.js";
 import { LaunchAudio } from "./LaunchAudio.js";
 import { upgrade, loadWithFallback } from "./TextureLibrary.js";
 import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
@@ -146,6 +147,7 @@ function init() {
   launchAudio = new LaunchAudio();
   launchSequence = new LaunchSequence(renderer, spaceship, onLaunchComplete, launchAudio);
   setupSoundButtons();
+  setupMobile(spaceship);
 
   // Contrôles Orbite (actifs en mode "orbit")
   controls = new OrbitControls(camera, renderer.domElement);
@@ -559,6 +561,7 @@ function animateAsteroids() {
 }
 
 function setCameraMode(mode) {
+  document.body.dataset.camera = mode;
   cameraMode = mode;
   const shipHud = document.getElementById("ship-hud");
   const controlsBar = document.getElementById("flight-controls-bar");
@@ -1235,7 +1238,8 @@ function updateInfoPanel(planetData) {
     descEl.textContent = planetData.info.description;
     tempEl.textContent = planetData.info.temp_avg;
     typeEl.textContent = planetData.info.composition;
-    imgEl.src = planetData.info.image;
+    // Sur téléphone, une version allégée de la photo suffit
+    imgEl.src = window.innerWidth <= 820 ? planetData.info.image.replace("~orig.", "~medium.") : planetData.info.image;
     imgEl.style.display = "block";
   } else {
     descEl.textContent = t("Données en cours de chargement...", "Data loading...");

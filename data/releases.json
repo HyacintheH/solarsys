@@ -1,5 +1,25 @@
 [
  {
+  "version": "2.7",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Il se passe des choses à Sées",
+   "items": [
+    "Avant le décollage : les cloches de la cathédrale, des oiseaux et un tour à 360°.",
+    "Des vaches normandes, dont une qui n'avait pas prévu de partir.",
+    "Affichage revu sur téléphone."
+   ]
+  },
+  "en": {
+   "title": "Things happen in Sées",
+   "items": [
+    "Before lift-off: cathedral bells, birds and a 360° look around.",
+    "Norman cows, including one that did not plan to leave.",
+    "Better layout on phones."
+   ]
+  }
+ },
+ {
   "version": "2.6",
   "date": "2026-12-27",
   "fr": {
