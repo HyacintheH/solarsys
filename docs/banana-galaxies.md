@@ -4,13 +4,15 @@ Le site dessine tout par le code ; ces images le remplaceront, avec ce dessin en
 Fichiers à déposer dans `art/raw/`, sous le nom indiqué.
 
 ## Surfaces de planètes
-Consigne commune : « Seamless equirectangular planet surface texture, 2:1, top-down orthographic,
-flat even lighting, no shadows, no clouds, no text, no logo, photorealistic. » puis :
+Consigne commune (préciser que la planète est imaginaire, sinon le modèle recopie la Terre ou Mars) :
+« Fictional alien planet, invented geography, NOT Earth: no Earth continents or coastlines.
+Seamless equirectangular surface texture, 2:1, flat even lighting, no shadows, no clouds,
+no text, no logo, photorealistic. Features: » puis :
 
 | Fichier | Ajouter à la consigne |
 |---|---|
 | gx-desert | endless sand dune seas and eroded ochre rock plateaus |
-| gx-rust | dry red-orange rock, canyons and dust plains |
+| gx-rust | (NOT Mars) dry rust-red rock, deep branching canyons, striped mesas, pale dust basins |
 | gx-ice | snow fields, blue glacier cracks, frozen ridges |
 | gx-ocean | deep blue ocean with scattered small island chains |
 | gx-terran | oceans, green and brown continents, polar caps |
@@ -21,8 +23,8 @@ flat even lighting, no shadows, no clouds, no text, no logo, photorealistic. » 
 | gx-lava | black volcanic crust with glowing orange lava rivers |
 | gx-city | planet-wide city at dusk, dense grid of warm lights |
 | gx-night | dark world in permanent twilight, faint blue highlands |
-| gx-rock | barren grey-brown cratered rock and sinkholes |
-| gx-gas | gas giant with soft horizontal bands in salmon and cream |
+| gx-rock | (NOT the Moon) barren grey-brown rock, huge circular sinkholes, ridges |
+| gx-gas | (NOT Jupiter: no red spot) gas giant with soft horizontal bands in salmon and cream |
 
 ## Décors
 - `gx-galaxie` (carré) : « A spiral galaxy seen exactly from above, four arms, warm bright core,
