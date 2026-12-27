@@ -304,7 +304,7 @@
     {
       "name": "uranus",
       "info": {
-        "description": "Uranus est le septième et troisième plus grand corps du système solaire. Il est classé comme un 'géant de glace', car il contient plus de substances volatiles (eau, méthane et ammoniac) que les géants gazeux classiques. Son trait le plus remarquable est son inclinaison axiale de près de 98 degrés, ce qui signifie qu'il roule sur son orbite comme un tonneau. Ses pôles subissent ainsi des demi-années de lumière solaire, suivies de demi-années d'obscurité totale.",
+        "description": "Uranus est la septième planète du système solaire et la troisième par la taille. Il est classé comme un 'géant de glace', car il contient plus de substances volatiles (eau, méthane et ammoniac) que les géants gazeux classiques. Son trait le plus remarquable est son inclinaison axiale de près de 98 degrés, ce qui signifie qu'il roule sur son orbite comme un tonneau. Ses pôles subissent ainsi des demi-années de lumière solaire, suivies de demi-années d'obscurité totale.",
         "temp_avg": "-216°C",
         "composition": "Glaces (Eau, Méthane, Ammoniac)",
         "image": "https://images-assets.nasa.gov/image/PIA18182/PIA18182~orig.jpg"
@@ -373,8 +373,8 @@
     {
       "name": "neptune",
       "info": {
-        "description": "Neptune est le huitième et le plus éloigné corps du système solaire. Il fait partie des 'géants de glace' et est caractérisé par les vents les plus rapides du système solaire, pouvant atteindre 2 100 km/h. Sa couleur bleue intense est le résultat de la présence de méthane dans son atmosphère. Sa plus grande lune, Triton, est la seule grande lune orbitant en sens inverse (rétrograde), suggérant qu'elle a été capturée par Neptune.",
-        "temp_avg": "-201°C (température effective)",
+        "description": "Neptune est la huitième planète du système solaire, et la plus éloignée du Soleil. Il fait partie des 'géants de glace' et est caractérisé par les vents les plus rapides du système solaire, pouvant atteindre 2 100 km/h. Sa couleur bleue intense est le résultat de la présence de méthane dans son atmosphère. Sa plus grande lune, Triton, est la seule grande lune orbitant en sens inverse (rétrograde), suggérant qu'elle a été capturée par Neptune.",
+        "temp_avg": "-201°C (dans la haute atmosphère)",
         "composition": "Glaces (Eau, Méthane, Ammoniac)",
         "image": "https://images-assets.nasa.gov/image/PIA02210/PIA02210~orig.jpg"
       },
