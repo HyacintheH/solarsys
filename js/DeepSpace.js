@@ -3,6 +3,8 @@ import { t as tr } from "./i18n.js";
 import { loadGen } from "./TextureLibrary.js";
 import { galaxyVolume, nebulaVolume } from "./Volume.js";
 import { createNebula, hasVolume } from "./NebulaVolume.js";
+import { createBlackHole, createComet, createGalaxy } from "./SkyVolumes.js";
+import { volumesOn } from "./VolumeCore.js";
 
 // Images des destinations (img/gen/)
 const POI_IMAGES = {
@@ -58,8 +60,9 @@ function buildVoyager() {
 }
 
 export class DeepSpace {
-  constructor(scene, destinations) {
+  constructor(scene, destinations, sky = null) {
     this.scene = scene;
+    this.sky = sky; // voûte étoilée, déformée par le trou noir
     this.destinations = destinations || [];
     this.poiObjects = [];
     this.heliopauseRadius = 21000;
@@ -564,8 +567,8 @@ export class DeepSpace {
         group.add(hole.disk, hole.lens);
         spinner = hole.disk;
         secondaryRing = hole.lens;
-        // La vue d'artiste, toujours tournée vers la caméra, remplace le modèle simple
-        loadImage = () =>
+        // Sans volume : la vue d'artiste, toujours tournée vers la caméra, remplace le modèle simple
+        const showView = () =>
           loadGen("blackhole").then((tex) => {
             if (!tex) return;
             hole.disk.visible = false;
@@ -574,6 +577,20 @@ export class DeepSpace {
             view.scale.set(r * 2.9, r * 2.9, 1);
             hole.lens.add(view);
           });
+        loadImage = () => {
+          if (!volumesOn()) return showView();
+          const real = createBlackHole(r, this.sky, () => {
+            hole.disk.visible = hole.lens.visible = true;
+            showView();
+          });
+          // En arrivant du système solaire, on voit le disque presque par la tranche, un peu penché
+          const home = group.position.clone().negate().normalize();
+          const axis = new THREE.Vector3(0, 1, 0).addScaledVector(home, -home.y).normalize();
+          axis.addScaledVector(home, 0.16).normalize().applyAxisAngle(home, 0.14);
+          real.object.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis);
+          group.add(real.object);
+          hole.disk.visible = hole.lens.visible = false;
+        };
       } else if (dest.category === "system") {
         const system = this._buildStarSystem(r);
         group.add(system.group);
@@ -583,7 +600,15 @@ export class DeepSpace {
         const comet = this._buildComet(r, group.position);
         group.add(comet.group);
         animate = comet.animate;
-        loadImage = comet.load;
+        loadImage = () => {
+          comet.load();
+          if (!volumesOn()) return;
+          const show = (on) => comet.halo.forEach((h) => { h.visible = on; });
+          const real = createComet(r, () => show(true));
+          real.object.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), group.position.clone().normalize());
+          group.add(real.object);
+          show(false);
+        };
       } else if (dest.category === "probe") {
         group.add(buildVoyager());
       } else if (dest.category === "galaxy" || dest.category === "core") {
@@ -675,17 +700,24 @@ export class DeepSpace {
         loadImage = () =>
           loadGen(POI_IMAGES[dest.id]).then((tex) => {
             if (!tex) return;
-            disk.material.map = tex;
-            // L'image reste en fond discret ; le relief vient des étoiles placées en 3D
-            disk.material.opacity = 0.18;
-            disk.material.needsUpdate = true;
-            coreSprite.visible = false;
-            stars.visible = false;
-            gGroup.add(galaxyVolume(tex.image, r * 2.5, {
-              map: this.starTex,
-              bulge: dest.id === "fornax-a" ? 0.17 : 0.1,
-              thin: dest.id === "fornax-a" ? 0.07 : 0.028,
-            }));
+            const flat = () => {
+              disk.visible = true;
+              disk.material.map = tex;
+              // L'image reste en fond discret ; le relief vient des étoiles placées en 3D
+              disk.material.opacity = 0.18;
+              disk.material.needsUpdate = true;
+              coreSprite.visible = false;
+              stars.visible = false;
+              gGroup.add(galaxyVolume(tex.image, r * 2.5, {
+                map: this.starTex,
+                bulge: dest.id === "fornax-a" ? 0.17 : 0.1,
+                thin: dest.id === "fornax-a" ? 0.07 : 0.028,
+              }));
+            };
+            if (!volumesOn()) return flat();
+            const real = createGalaxy(dest.id, tex, r * 2.5, this.starTex, flat);
+            gGroup.add(real.object);
+            disk.visible = coreSprite.visible = stars.visible = false;
           });
       } else if (dest.category === "deepfield") {
         // Champ profond réaliste : mini-galaxies spirales + anneaux d'Einstein
@@ -839,8 +871,9 @@ export class DeepSpace {
 
         // Le pulsar au cœur du reste de supernova
         if (dest.category === "remnant") {
-          const pulsar = this._glow(0xdff6ff, r * 0.22);
-          nebGroup.add(pulsar);
+          const pulsar = this._glow(0xdff6ff, r * 0.12);
+          pulsar.renderOrder = 2;
+          group.add(pulsar);
           animate = (dt, time) => { pulsar.material.opacity = 0.25 + 0.75 * Math.max(0, Math.sin(time * 11)) ** 4; };
         }
 
@@ -1020,7 +1053,8 @@ export class DeepSpace {
     }
     geo.computeVertexNormals();
     const nucleus = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x6b625a, roughness: 1, emissive: 0x171412, flatShading: true }));
-    group.add(nucleus, this._glow(0x9be7ff, r * 2.2, 0.28));
+    const coma = this._glow(0x9be7ff, r * 2.2, 0.28);
+    group.add(nucleus, coma);
 
     const away = position.clone().normalize();
     const count = 1400;
@@ -1036,9 +1070,10 @@ export class DeepSpace {
     }
     const tail = new THREE.BufferGeometry();
     tail.setAttribute("position", new THREE.BufferAttribute(points, 3));
-    group.add(new THREE.Points(tail, new THREE.PointsMaterial({
+    const dust = new THREE.Points(tail, new THREE.PointsMaterial({
       size: r * 0.11, map: this.starTex, color: 0xbfe9ff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false,
-    })));
+    }));
+    group.add(dust);
     const load = () =>
       loadGen("comet").then((tex) => {
         if (!tex) return;
@@ -1047,7 +1082,7 @@ export class DeepSpace {
         nucleus.material.emissive.set(0x222428);
         nucleus.material.needsUpdate = true;
       });
-    return { group, load, animate: (dt) => { nucleus.rotation.y += dt * 0.2; nucleus.rotation.x += dt * 0.07; } };
+    return { group, load, halo: [coma, dust], animate: (dt) => { nucleus.rotation.y += dt * 0.2; nucleus.rotation.x += dt * 0.07; } };
   }
 
   /** Répartit les étoiles d'une galaxie selon la luminosité de son image. */

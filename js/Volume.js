@@ -41,9 +41,9 @@ function cloud(points, size, opacity, map) {
 }
 
 /** Galaxie : disque dans le plan XZ, fin au bord et renflé au centre. */
-export function galaxyVolume(image, width, { bulge = 0.06, thin = 0.022, map }) {
+export function galaxyVolume(image, width, { bulge = 0.06, thin = 0.022, map, count = 20000 }) {
   const group = new THREE.Group();
-  const points = samples(image, 20000).map((p) => {
+  const points = samples(image, count).map((p) => {
     const rad = Math.hypot(p.u, p.v) * 2;
     const height = gauss() * width * (thin + bulge * Math.exp(-((rad / 0.55) ** 2)));
     return { at: [p.u * width, height, p.v * width], rgb: p.rgb };

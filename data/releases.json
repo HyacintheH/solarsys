@@ -1,5 +1,29 @@
 [
  {
+  "version": "3.30",
+  "date": "2026-12-28",
+  "fr": {
+   "title": "L’espace prend du relief",
+   "items": [
+    "Orion, les Piliers de la Création, la Carène et le Crabe sont devenus de vrais volumes de gaz : tourne autour, traverse-les, ils gardent leur forme.",
+    "Le trou noir M87* s’anime : son disque tourne, la lumière se courbe autour de l’ombre et un jet s’en échappe.",
+    "Les galaxies ont une épaisseur, un cœur et des bandes de poussière ; la comète de Halley a sa chevelure et ses deux queues.",
+    "Dans les nébuleuses, le vaisseau est secoué par la matière et retrouve le calme dans les vides.",
+    "Une version allégée prend le relais sur les téléphones et les appareils moins puissants."
+   ]
+  },
+  "en": {
+   "title": "Space in the round",
+   "items": [
+    "Orion, the Pillars of Creation, Carina and the Crab are now true volumes of gas: fly around or through them, they keep their shape.",
+    "The M87* black hole comes alive: its disc spins, light bends around the shadow and a jet shoots out.",
+    "Galaxies have thickness, a core and dust lanes; Halley’s comet has its coma and two tails.",
+    "In nebulae, matter shakes the ship, which calms down in the gaps.",
+    "A lighter version takes over on phones and less powerful devices."
+   ]
+  }
+ },
+ {
   "version": "3.29",
   "date": "2026-12-28",
   "fr": {

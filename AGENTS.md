@@ -13,7 +13,7 @@
 - Les textes (paragraphes, fiches, descriptions) sont toujours justifiés.
 - Blog : deux fichiers `content/blog/AAAA-MM-JJ-titre.{fr,en}.md` ; `draft: true` les garde hors de la liste publique (voir /blog/brouillons/). Netlify lance tools/build_blog.py.
 - Vérification rapide : `?skip=1&goto=<id destination ou nom de planète>`.
-- Nébuleuses en volume : js/NebulaVolume.js, données `python3 tools/nebula_relief.py`. `?nebula=high|light|off` force une qualité et coupe l'adaptation.
+- Objets en volume : moteur js/VolumeCore.js ; nébuleuses dans js/NebulaVolume.js, galaxies, trou noir et comète dans js/SkyVolumes.js. Données des nébuleuses : `python3 tools/nebula_relief.py`. `?nebula=high|light|off` force une qualité et coupe l'adaptation.
 - Carnet de vol (js/Carnet.js) : à chaque nouveauté visitable ou jouable, ajouter dans la même PR son tampon (id dans PLACES ou EXTRAS, image img/gen/carnet/<id>.webp, voir tools/build_stamps.py) et créer les autres icônes nécessaires. 7 places libres sur la deuxième double page.
 
 ## Fiches « Découvrir »

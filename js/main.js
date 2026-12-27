@@ -56,6 +56,7 @@ let mainAsteroidBelt;
 let spaceship = null;
 let cockpit = null;
 let deepSpace = null;
+let skyDome = null;
 let nasaGallery = null;
 let launchSequence = null;
 let launchAudio = null;
@@ -372,7 +373,7 @@ function loadDestinations() {
       data.destinations.forEach((d) => Object.assign(d, en?.destinations?.[d.id]));
       Object.entries(data.telescopes).forEach(([id, tel]) => Object.assign(tel, en?.telescopes?.[id]));
       destinationsData = data;
-      deepSpace = new DeepSpace(scene, data.destinations);
+      deepSpace = new DeepSpace(scene, data.destinations, skyDome);
       nasaGallery = new NasaGallery(data.telescopes);
     })
     .catch((err) => {
@@ -393,6 +394,7 @@ function createStarfield() {
   // Voie lactée en diagonale plutôt que dans le plan des orbites
   starfield.rotation.set(0.25, 0.6, 0.42);
   scene.add(starfield);
+  skyDome = starfield;
   loadWithFallback("skybox", "img/galaxy_starfield.png").then((result) => {
     if (!result) return;
     material.map = result.tex;

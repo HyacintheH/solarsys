@@ -140,7 +140,8 @@ export class Atmosphere {
         if (local) {
           density = 0.3 * local.gas + 0.65 * local.solid;
           nebula = poi.data;
-          shake = Math.max(shake, 0.45 * local.gas + 0.9 * local.solid);
+          const beat = category === "remnant" ? 0.7 + 0.6 * Math.max(0, Math.sin(this.clock * 11)) ** 4 : 1;
+          shake = Math.max(shake, Math.min(1, (0.45 * local.gas + 0.9 * local.solid) * beat));
           continue;
         }
         density = inside;
