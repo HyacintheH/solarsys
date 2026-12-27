@@ -29,6 +29,16 @@
       "orbit": "Orbite terrestre basse (~535 km)",
       "wavelength": "Ultraviolet, visible & proche infrarouge",
       "galleryUrl": "https://science.nasa.gov/mission/hubble/multimedia/hubble-images/"
+    },
+    "voyager": {
+      "id": "voyager",
+      "name": "Voyager 1",
+      "shortName": "Voyager",
+      "color": "#e8c268",
+      "launch": "5 septembre 1977",
+      "orbit": "Espace interstellaire",
+      "wavelength": "Caméras éteintes depuis 1990",
+      "galleryUrl": "https://science.nasa.gov/mission/voyager/"
     }
   },
   "destinations": [
@@ -40,7 +50,11 @@
       "distanceLabel": "1,5 million km",
       "constellation": "Point de Lagrange Soleil-Terre L2",
       "type": "Station orbitale de télescopes",
-      "position": [0, 1800, 23500],
+      "position": [
+        0,
+        1800,
+        23500
+      ],
       "visualRadius": 450,
       "color": "#f5b041",
       "secondaryColor": "#00d2ff",
@@ -50,11 +64,56 @@
         "Champ de vision 100× plus vaste que Hubble en infrarouge",
         "Orbite en halo autour de L2 à l'abri de la chaleur terrestre"
       ],
-      "telescopes": ["roman", "jwst", "hubble"],
+      "telescopes": [
+        "roman",
+        "jwst",
+        "hubble"
+      ],
       "nasaQueries": {
-        "roman": ["Nancy Grace Roman Space Telescope", "Roman Space Telescope"],
-        "jwst": ["James Webb Space Telescope L2", "JWST telescope mirror"],
-        "hubble": ["Hubble Space Telescope orbit"]
+        "roman": [
+          "Nancy Grace Roman Space Telescope",
+          "Roman Space Telescope"
+        ],
+        "jwst": [
+          "James Webb Space Telescope L2",
+          "JWST telescope mirror"
+        ],
+        "hubble": [
+          "Hubble Space Telescope orbit"
+        ]
+      }
+    },
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "subtitle": "L'objet humain le plus lointain",
+      "category": "probe",
+      "distanceLabel": "1 jour-lumière",
+      "constellation": "Ophiuchus",
+      "type": "Sonde spatiale",
+      "position": [
+        12000,
+        5200,
+        -30000
+      ],
+      "visualRadius": 220,
+      "color": "#e8c268",
+      "secondaryColor": "#ffffff",
+      "description": "Partie en 1977, Voyager 1 a frôlé Jupiter et Saturne avant de filer vers les étoiles. Le 18 novembre 2026, elle a atteint un jour-lumière de la Terre : un ordre envoyé aujourd'hui lui parvient demain, et sa réponse après-demain. Elle emporte un disque en or avec des sons et des images de la Terre.",
+      "highlights": [
+        "Plus de 49 ans de voyage",
+        "Environ 17 km chaque seconde",
+        "Un disque en or à l'intention d'éventuels voisins"
+      ],
+      "telescopes": [
+        "voyager"
+      ],
+      "nasaQueries": {
+        "voyager": [
+          "Voyager 1 spacecraft",
+          "Voyager golden record",
+          "Voyager 1 Jupiter Saturn"
+        ]
       }
     },
     {
@@ -65,7 +124,11 @@
       "distanceLabel": "1 344 AL",
       "constellation": "Orion",
       "type": "Nébuleuse en émission",
-      "position": [-28000, 4500, 32000],
+      "position": [
+        -28000,
+        4500,
+        32000
+      ],
       "visualRadius": 1900,
       "color": "#ff6fa3",
       "secondaryColor": "#6ec6ff",
@@ -75,11 +138,23 @@
         "Abrite plus de 700 étoiles en formation active",
         "Disques protoplanétaires révélés en visible et en infrarouge"
       ],
-      "telescopes": ["roman", "jwst", "hubble"],
+      "telescopes": [
+        "roman",
+        "jwst",
+        "hubble"
+      ],
       "nasaQueries": {
-        "roman": ["Roman Orion Nebula", "Nancy Grace Roman Orion"],
-        "jwst": ["Webb Orion Nebula", "JWST Orion Bar"],
-        "hubble": ["Hubble Orion Nebula M42"]
+        "roman": [
+          "Roman Orion Nebula",
+          "Nancy Grace Roman Orion"
+        ],
+        "jwst": [
+          "Webb Orion Nebula",
+          "JWST Orion Bar"
+        ],
+        "hubble": [
+          "Hubble Orion Nebula M42"
+        ]
       }
     },
     {
@@ -90,7 +165,11 @@
       "distanceLabel": "6 500 AL",
       "constellation": "Serpent",
       "type": "Colonnes de gaz et poussière",
-      "position": [36000, 6200, -18000],
+      "position": [
+        36000,
+        6200,
+        -18000
+      ],
       "visualRadius": 2000,
       "color": "#ff8f3f",
       "secondaryColor": "#2ec4b6",
@@ -100,10 +179,19 @@
         "Contraste saisissant entre lumière visible (Hubble) et infrarouge (JWST)",
         "Idéal pour comparer deux générations de télescopes"
       ],
-      "telescopes": ["jwst", "hubble"],
+      "telescopes": [
+        "jwst",
+        "hubble"
+      ],
       "nasaQueries": {
-        "jwst": ["Webb Pillars of Creation", "JWST Pillars of Creation NIRCam"],
-        "hubble": ["Hubble Pillars of Creation", "Eagle Nebula M16 Hubble"]
+        "jwst": [
+          "Webb Pillars of Creation",
+          "JWST Pillars of Creation NIRCam"
+        ],
+        "hubble": [
+          "Hubble Pillars of Creation",
+          "Eagle Nebula M16 Hubble"
+        ]
       }
     },
     {
@@ -114,7 +202,11 @@
       "distanceLabel": "8 500 AL",
       "constellation": "Carène",
       "type": "Complexe de formation stellaire",
-      "position": [22000, -7500, 48000],
+      "position": [
+        22000,
+        -7500,
+        48000
+      ],
       "visualRadius": 2600,
       "color": "#ff9f1c",
       "secondaryColor": "#4cc9f0",
@@ -124,11 +216,24 @@
         "Falaises Cosmiques (NGC 3324) révélées par James Webb",
         "Bulle Gum 31 et étoiles super-massives"
       ],
-      "telescopes": ["roman", "jwst", "hubble"],
+      "telescopes": [
+        "roman",
+        "jwst",
+        "hubble"
+      ],
       "nasaQueries": {
-        "roman": ["Roman Carina Nebula", "Nancy Grace Roman Carina"],
-        "jwst": ["Webb Carina Nebula Cosmic Cliffs", "JWST NGC 3324"],
-        "hubble": ["Hubble Carina Nebula", "Mystic Mountain Carina Hubble"]
+        "roman": [
+          "Roman Carina Nebula",
+          "Nancy Grace Roman Carina"
+        ],
+        "jwst": [
+          "Webb Carina Nebula Cosmic Cliffs",
+          "JWST NGC 3324"
+        ],
+        "hubble": [
+          "Hubble Carina Nebula",
+          "Mystic Mountain Carina Hubble"
+        ]
       }
     },
     {
@@ -139,7 +244,11 @@
       "distanceLabel": "26 000 AL",
       "constellation": "Sagittaire",
       "type": "Centre galactique & trou noir supermassif",
-      "position": [-48000, -4000, -36000],
+      "position": [
+        -48000,
+        -4000,
+        -36000
+      ],
       "visualRadius": 2800,
       "color": "#ffd166",
       "secondaryColor": "#ff5d8f",
@@ -149,11 +258,23 @@
         "Traque de milliers d'exoplanètes froides et errantes",
         "Région fortement voilée par la poussière en lumière visible"
       ],
-      "telescopes": ["roman", "jwst", "hubble"],
+      "telescopes": [
+        "roman",
+        "jwst",
+        "hubble"
+      ],
       "nasaQueries": {
-        "roman": ["Roman Milky Way", "Nancy Grace Roman galactic center"],
-        "jwst": ["Webb Milky Way center Sagittarius", "JWST Sagittarius C"],
-        "hubble": ["Hubble Milky Way center galactic core"]
+        "roman": [
+          "Roman Milky Way",
+          "Nancy Grace Roman galactic center"
+        ],
+        "jwst": [
+          "Webb Milky Way center Sagittarius",
+          "JWST Sagittarius C"
+        ],
+        "hubble": [
+          "Hubble Milky Way center galactic core"
+        ]
       }
     },
     {
@@ -164,7 +285,11 @@
       "distanceLabel": "163 000 AL",
       "constellation": "Dorade / Table",
       "type": "Galaxie satellite naine",
-      "position": [-66000, -14000, 32000],
+      "position": [
+        -66000,
+        -14000,
+        32000
+      ],
       "visualRadius": 3600,
       "color": "#64dfdf",
       "secondaryColor": "#f72585",
@@ -174,11 +299,23 @@
         "Plus de 10 millions d'étoiles résolues en un seul champ",
         "Abrite la nébuleuse de la Tarentule (30 Doradus)"
       ],
-      "telescopes": ["roman", "jwst", "hubble"],
+      "telescopes": [
+        "roman",
+        "jwst",
+        "hubble"
+      ],
       "nasaQueries": {
-        "roman": ["Roman Large Magellanic Cloud", "Nancy Grace Roman Magellanic"],
-        "jwst": ["Webb Tarantula Nebula", "JWST Large Magellanic Cloud"],
-        "hubble": ["Hubble Large Magellanic Cloud Tarantula"]
+        "roman": [
+          "Roman Large Magellanic Cloud",
+          "Nancy Grace Roman Magellanic"
+        ],
+        "jwst": [
+          "Webb Tarantula Nebula",
+          "JWST Large Magellanic Cloud"
+        ],
+        "hubble": [
+          "Hubble Large Magellanic Cloud Tarantula"
+        ]
       }
     },
     {
@@ -189,7 +326,11 @@
       "distanceLabel": "2,5 millions AL",
       "constellation": "Andromède",
       "type": "Galaxie spirale",
-      "position": [88000, 14000, -52000],
+      "position": [
+        88000,
+        14000,
+        -52000
+      ],
       "visualRadius": 4500,
       "color": "#90e0ef",
       "secondaryColor": "#f4a261",
@@ -199,11 +340,23 @@
         "Célèbre mosaïque PHAT de Hubble",
         "Se rapproche de la Voie Lactée à ~110 km/s"
       ],
-      "telescopes": ["hubble", "jwst", "roman"],
+      "telescopes": [
+        "hubble",
+        "jwst",
+        "roman"
+      ],
       "nasaQueries": {
-        "hubble": ["Hubble Andromeda Galaxy M31"],
-        "jwst": ["Webb Andromeda Galaxy M31", "JWST Andromeda"],
-        "roman": ["Roman Andromeda Galaxy", "Nancy Grace Roman Andromeda"]
+        "hubble": [
+          "Hubble Andromeda Galaxy M31"
+        ],
+        "jwst": [
+          "Webb Andromeda Galaxy M31",
+          "JWST Andromeda"
+        ],
+        "roman": [
+          "Roman Andromeda Galaxy",
+          "Nancy Grace Roman Andromeda"
+        ]
       }
     },
     {
@@ -214,7 +367,11 @@
       "distanceLabel": "62 millions AL",
       "constellation": "Fourneau",
       "type": "Galaxie elliptique lenticulaire",
-      "position": [76000, -16000, 82000],
+      "position": [
+        76000,
+        -16000,
+        82000
+      ],
       "visualRadius": 3800,
       "color": "#e0aaff",
       "secondaryColor": "#ffd166",
@@ -224,10 +381,18 @@
         "Vestiges spectaculaires de collisions galactiques anciennes",
         "Puissante source radio dans l'amas du Fourneau"
       ],
-      "telescopes": ["roman", "hubble"],
+      "telescopes": [
+        "roman",
+        "hubble"
+      ],
       "nasaQueries": {
-        "roman": ["Roman Fornax", "NGC 1316 Roman"],
-        "hubble": ["Hubble NGC 1316 Fornax"]
+        "roman": [
+          "Roman Fornax",
+          "NGC 1316 Roman"
+        ],
+        "hubble": [
+          "Hubble NGC 1316 Fornax"
+        ]
       }
     },
     {
@@ -238,7 +403,11 @@
       "distanceLabel": "4,6 à 13 milliards AL",
       "constellation": "Horloge / Poisson Volant",
       "type": "Amas de galaxies & lentilles gravitationnelles",
-      "position": [-24000, 22000, -118000],
+      "position": [
+        -24000,
+        22000,
+        -118000
+      ],
       "visualRadius": 4400,
       "color": "#c77dff",
       "secondaryColor": "#4cc9f0",
@@ -248,11 +417,24 @@
         "SMACS 0723, toute première image scientifique du James Webb",
         "Hubble Ultra Deep Field : des galaxies vues il y a plus de 13 milliards d'années"
       ],
-      "telescopes": ["roman", "jwst", "hubble"],
+      "telescopes": [
+        "roman",
+        "jwst",
+        "hubble"
+      ],
       "nasaQueries": {
-        "roman": ["Roman Abell 3128", "Roman deep field galaxies"],
-        "jwst": ["Webb First Deep Field SMACS 0723", "JWST deep field"],
-        "hubble": ["Hubble Ultra Deep Field", "Hubble Extreme Deep Field"]
+        "roman": [
+          "Roman Abell 3128",
+          "Roman deep field galaxies"
+        ],
+        "jwst": [
+          "Webb First Deep Field SMACS 0723",
+          "JWST deep field"
+        ],
+        "hubble": [
+          "Hubble Ultra Deep Field",
+          "Hubble Extreme Deep Field"
+        ]
       }
     }
   ]

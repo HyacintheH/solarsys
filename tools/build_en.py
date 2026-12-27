@@ -60,6 +60,7 @@ PAIRS = [
     ("Décors et textures du vaisseau : générés par IA (Gemini). Les photos de l'observatoire sont d'authentiques images NASA.", 'Scenery and ship textures: AI-generated (Gemini). Observatory photos are genuine NASA images.'),
     ('Code sur GitHub', 'Code on GitHub'),
     ('À propos de SolarSys', 'About SolarSys'),
+    ('>Me contacter</a>', '>Contact me</a>'),
     ('>Fermer</button>', '>Close</button>'),
 ]
 

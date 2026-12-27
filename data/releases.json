@@ -1,5 +1,73 @@
 [
  {
+  "version": "3.2",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "On peut m'écrire",
+   "items": [
+    "Une adresse e-mail de contact et le lien vers le code sur GitHub, dans la page « À propos »."
+   ]
+  },
+  "en": {
+   "title": "Write to me",
+   "items": [
+    "A contact e-mail address and the link to the code on GitHub, on the About page."
+   ]
+  }
+ },
+ {
+  "version": "3.1",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Bons baisers de Saturne",
+   "items": [
+    "Une photo depuis ton cockpit devient une carte postale à télécharger ou à envoyer."
+   ]
+  },
+  "en": {
+   "title": "Greetings from Saturn",
+   "items": [
+    "A photo from your cockpit becomes a postcard to download or send."
+   ]
+  }
+ },
+ {
+  "version": "3.0",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Où est Marguerite ?",
+   "items": [
+    "La vache s'est perdue dans le système solaire : un indice, « tu chauffes, tu refroidis », et c'est parti.",
+    "Un diplôme à ton nom pour qui la retrouve."
+   ]
+  },
+  "en": {
+   "title": "Where is Marguerite?",
+   "items": [
+    "The cow is lost in the solar system: one clue, warmer or colder, off you go.",
+    "A diploma with your name for whoever finds her."
+   ]
+  }
+ },
+ {
+  "version": "2.9",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Voyager 1 et « Allô la Terre ? »",
+   "items": [
+    "Nouvelle destination : Voyager 1, à un jour-lumière de la Terre, avec son compteur de distance.",
+    "Un bouton pour envoyer un message à la Terre et le voir voyager à la vitesse de la lumière."
+   ]
+  },
+  "en": {
+   "title": "Voyager 1 and “Calling Earth?”",
+   "items": [
+    "New destination: Voyager 1, one light-day from Earth, with its distance counter.",
+    "A button to send a message to Earth and watch it travel at the speed of light."
+   ]
+  }
+ },
+ {
   "version": "2.8",
   "date": "2026-12-27",
   "fr": {

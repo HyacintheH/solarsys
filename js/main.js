@@ -10,6 +10,9 @@ import { DeepSpace } from "./DeepSpace.js";
 import { NasaGallery } from "./NasaGallery.js";
 import { LaunchSequence } from "./LaunchSequence.js";
 import { setupMobile } from "./Mobile.js";
+import { setupRadio } from "./Radio.js";
+import { setupMarguerite } from "./Marguerite.js";
+import { setupPostcard } from "./Postcard.js";
 import { Hyperspace } from "./Hyperspace.js";
 import { LaunchAudio } from "./LaunchAudio.js";
 import { upgrade, loadWithFallback } from "./TextureLibrary.js";
@@ -47,6 +50,7 @@ let deepSpace = null;
 let nasaGallery = null;
 let launchSequence = null;
 let launchAudio = null;
+let lostCow = null;
 let hyperspace = null;
 let destinationsData = { telescopes: {}, destinations: [] };
 
@@ -180,6 +184,9 @@ function init() {
       };
       highlightMenuButton("poi", l2.data.id);
     }
+    setupRadio(getExploreContext());
+    lostCow = setupMarguerite(getExploreContext());
+    setupPostcard(getExploreContext());
     applyDebugParams();
   });
 
@@ -191,6 +198,22 @@ function init() {
   onWindowResize();
   launchSequence.start();
   animate();
+}
+
+// Ce que les jeux et outils d'exploration ont besoin de connaître
+function getExploreContext() {
+  return {
+    renderer,
+    scene,
+    camera,
+    planets: planetObjects,
+    pois: deepSpace.poiObjects,
+    audio: launchAudio,
+    ship: spaceship,
+    position: () => (cameraMode === "pilot" ? spaceship.group.position : camera.position),
+    sector: () => currentSector,
+    render: () => composer.render(),
+  };
 }
 
 // Mode debug : ?skip=1 passe le décollage, &goto=<destination|planète> y place le vaisseau
@@ -716,7 +739,9 @@ function travelToPoi(poi) {
   if (cameraMode === "pilot" && spaceship) {
     poi.load();
     const stopDist =
-      poi.data.category === "observatory"
+      poi.data.category === "probe"
+        ? 1000
+        : poi.data.category === "observatory"
         ? 1500
         : Math.max(1500, poi.data.visualRadius * 3.1);
     spaceship.warpTo(poi.mesh.position, stopDist, () => {
@@ -1213,6 +1238,7 @@ function animate() {
 
   updateShipHudAndProximity();
   updateLabelsPosition();
+  lostCow?.update(dt);
 
   if (spaceship) {
     launchAudio.updateFlight({
