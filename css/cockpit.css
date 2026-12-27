@@ -1,0 +1,94 @@
+/* === VUE COCKPIT : les menus vivent sur le tableau de bord === */
+#cockpit { position: absolute; inset: 0; z-index: 890; pointer-events: none; }
+.ck-art, .ck-art svg, .ck-art img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ck-art img { object-fit: cover; object-position: bottom; }
+.ck-tabs { display: none; }
+
+.ck-console {
+    position: absolute; left: 1.2%; right: 1.2%; bottom: 1.2%; height: 34%;
+    display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 2%;
+    align-items: end;
+}
+.ck-screen {
+    height: 100%; min-height: 0; display: flex; flex-direction: column;
+    pointer-events: auto; overflow: hidden;
+    background: repeating-linear-gradient(0deg, rgba(0, 210, 255, 0.035) 0 1px, transparent 1px 3px), rgba(3, 14, 26, 0.9);
+    border: 3px solid #2b3a52; border-radius: 14px;
+    box-shadow: inset 0 0 28px rgba(0, 210, 255, 0.16), 0 0 0 1px #00d2ff55, 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+#ck-flight { height: 82%; }
+.ck-screen > header {
+    flex: none; padding: 4px 10px; text-align: center;
+    font: 600 9px 'Orbitron', sans-serif; letter-spacing: 2.5px; color: #00d2ff;
+    border-bottom: 1px solid rgba(0, 210, 255, 0.25);
+}
+.ck-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; scrollbar-width: thin; scrollbar-color: #2c415d transparent; }
+
+/* Navigation : le menu latéral devient une grille */
+#cockpit #planet-menu {
+    width: 100%; padding: 0; gap: 6px; background: none; border: 0; overflow: visible;
+    display: flex; flex-flow: row wrap; justify-content: center; align-content: flex-start;
+}
+#cockpit .menu-brand { display: none; }
+#cockpit .mode-toggle-btn { width: 100%; padding: 5px; font-size: 9px; }
+#cockpit .menu-fold { width: calc(50% - 3px); padding: 6px 2px; font-size: 9px; }
+#cockpit .menu-group { flex-flow: row wrap; justify-content: center; gap: 6px; }
+#cockpit .menu-group[hidden] { display: none; }
+#cockpit .menu-section-title { margin: 4px 0 0; }
+#cockpit .planet-btn { width: 44px; height: 44px; }
+#cockpit .poi-btn { width: calc(50% - 3px); padding: 5px 4px; }
+
+/* Vol : télémétrie et outils */
+#cockpit #ship-hud { position: static; transform: none; width: auto; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#cockpit .hud-pill { flex: 1 1 30%; min-width: 0; padding: 5px 6px; backdrop-filter: none; }
+#cockpit .hud-target { flex-basis: 100%; }
+#cockpit #explore-bar { position: static; transform: none; flex-flow: row wrap; justify-content: center; margin-top: 8px; gap: 6px; }
+
+#cockpit :is(#btn-age, #btn-dive):not(.hidden) { position: static; transform: none; display: block; margin: 8px auto 0; animation: none; }
+#cockpit #flight-controls-bar { position: static; align-items: center; margin-top: 8px; }
+#cockpit #flight-controls-list { justify-content: center; max-width: none; font-size: 10px; gap: 5px; backdrop-filter: none; }
+
+/* Systèmes : temps, son, liens */
+#cockpit #ck-systems .ck-body { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 6px; }
+#cockpit #ck-systems .ck-body > :is(#date-display, #speed-controls, #btn-pause, #btn-sound-toggle, #btn-blog, #btn-about, #btn-releases, #btn-lang, #btn-credits) {
+    position: static; margin: 0; min-width: 0;
+}
+#cockpit #date-display { padding: 5px 12px; font-size: 12px; }
+#cockpit #speed-controls { width: 130px; align-items: center; }
+#cockpit #planet-info-panel {
+    position: static; width: 100%; max-height: none; order: -1;
+    padding: 4px 6px; border: 0; background: none; box-shadow: none; backdrop-filter: none;
+}
+#cockpit #planet-info-panel h2 { font-size: 14px; }
+#cockpit #info-img { height: 110px; }
+/* La fiche d'une planète prend tout l'écran tant qu'elle est ouverte */
+#cockpit #ck-systems .ck-body:has(#planet-info-panel:not(.hidden)) > :not(#planet-info-panel) { display: none; }
+
+/* Ce qui reste dans le pare-brise */
+body.cockpit #btn-view { z-index: 900; }
+body.cockpit #proximity-prompt { bottom: 37%; }
+
+/* Téléphones et petits écrans : un écran à la fois, avec onglets */
+body.compact #cockpit .ck-console { left: 0; right: 0; bottom: 0; height: 36%; display: block; }
+body.compact #cockpit .ck-screen { display: none; width: 100%; height: 100%; border-radius: 12px 12px 0 0; }
+body.compact #cockpit .ck-screen > header { display: none; }
+body.compact #cockpit[data-screen="nav"] #ck-nav,
+body.compact #cockpit[data-screen="flight"] #ck-flight,
+body.compact #cockpit[data-screen="systems"] #ck-systems { display: flex; }
+body.compact #cockpit .ck-tabs { display: flex; position: absolute; left: 0; right: 0; bottom: 36%; pointer-events: auto; }
+body.compact #cockpit .ck-tabs button { flex: 1; padding: 8px 2px; font: 600 9px 'Orbitron', sans-serif; letter-spacing: 1px; color: #cfe9f5; background: rgba(6, 12, 22, 0.92); border: 1px solid rgba(0, 210, 255, 0.35); }
+body.compact #cockpit .ck-tabs button[aria-pressed="true"] { background: rgba(0, 210, 255, 0.3); color: #fff; }
+body.compact #cockpit #explore-bar button { width: 40px; }
+body.compact #cockpit #ck-systems .ck-body > :is(#btn-sound-toggle, #btn-blog, #btn-about, #btn-releases, #btn-lang, #btn-credits) { display: block; }
+body.compact #cockpit #planet-info-panel { left: auto; right: auto; }
+body.compact.cockpit #btn-menu { display: none; }
+body.compact.cockpit .touch-pad { bottom: calc(36% + 40px) !important; }
+body.compact.cockpit #proximity-prompt { bottom: calc(36% + 180px); }
+body.compact.cockpit #date-display, body.compact.cockpit #speed-controls, body.compact.cockpit #btn-pause { top: auto; left: auto; }
+
+@media (max-height: 500px) {
+    body.compact.cockpit #btn-view { top: 8px; }
+    body.compact #cockpit .ck-console { height: 44%; }
+    body.compact #cockpit .ck-tabs { bottom: 44%; }
+    body.compact.cockpit .touch-pad { bottom: calc(44% + 34px) !important; }
+}

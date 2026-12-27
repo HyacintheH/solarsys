@@ -1,5 +1,23 @@
 [
  {
+  "version": "3.24",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Bienvenue à bord",
+   "items": [
+    "Nouvelle vue Cockpit : le bouton de vue (ou la touche V) fait passer du vaisseau au cockpit, puis à l'orbite.",
+    "À bord, la navigation, le temps, le son et les outils sont sur les écrans du tableau de bord."
+   ]
+  },
+  "en": {
+   "title": "Welcome aboard",
+   "items": [
+    "New Cockpit view: the view button (or the V key) goes from ship to cockpit, then to orbit.",
+    "On board, navigation, time, sound and tools sit on the dashboard screens."
+   ]
+  }
+ },
+ {
   "version": "3.23",
   "date": "2026-12-27",
   "fr": {

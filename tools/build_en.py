@@ -38,7 +38,7 @@ PAIRS = [
     (' Piloter<', ' Steer<'),
     ('<kbd>Espace</kbd>', '<kbd>Space</kbd>'),
     ('<kbd>Souris</kbd> Orienter', '<kbd>Mouse</kbd> Look'),
-    ('<kbd>V</kbd> Caméra', '<kbd>V</kbd> Camera'),
+    ('<kbd>V</kbd> Vue', '<kbd>V</kbd> View'),
     ('<kbd>Entrée</kbd> Observer', '<kbd>Enter</kbd> Observe'),
     ('NOM PLANÈTE', 'PLANET NAME'),
     ('aria-label="Fermer"', 'aria-label="Close"'),
