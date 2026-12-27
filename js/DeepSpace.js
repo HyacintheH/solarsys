@@ -675,14 +675,14 @@ export class DeepSpace {
             if (!tex) return;
             disk.material.map = tex;
             // L'image reste en fond discret ; le relief vient des étoiles placées en 3D
-            disk.material.opacity = 0.7;
+            disk.material.opacity = 0.18;
             disk.material.needsUpdate = true;
             coreSprite.visible = false;
             stars.visible = false;
             gGroup.add(galaxyVolume(tex.image, r * 2.5, {
               map: this.starTex,
-              bulge: dest.id === "fornax-a" ? 0.11 : 0.06,
-              thin: dest.id === "fornax-a" ? 0.05 : 0.018,
+              bulge: dest.id === "fornax-a" ? 0.17 : 0.1,
+              thin: dest.id === "fornax-a" ? 0.07 : 0.028,
             }));
           });
       } else if (dest.category === "deepfield") {
@@ -800,7 +800,7 @@ export class DeepSpace {
           loadGen(POI_IMAGES[dest.id]).then((tex) => {
             if (!tex) return;
             main.material.map = tex;
-            main.material.opacity = 0.6;
+            main.material.opacity = 0.4;
             main.material.needsUpdate = true;
             veils.forEach((v) => { v.visible = false; });
             // Le relief ne tourne pas : sa face avant regarde le système solaire
@@ -812,7 +812,7 @@ export class DeepSpace {
             const view = new THREE.Vector3();
             facing = (camera) => {
               const d = view.copy(camera.position).sub(group.position).normalize().dot(home);
-              main.material.opacity = 0.06 + 0.54 * THREE.MathUtils.smoothstep(d, 0.5, 0.98);
+              main.material.opacity = 0.03 + 0.37 * THREE.MathUtils.smoothstep(d, 0.5, 0.98);
             };
           }));
 
