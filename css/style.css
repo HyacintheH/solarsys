@@ -1905,6 +1905,8 @@ body:not(.compact) #explore-bar { left: 16px; transform: none; }
 /* --- ÂGE SUR LES PLANÈTES, TROU NOIR, PLUIE D'ASTÉROÏDES --- */
 .context-action { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 940; white-space: nowrap; padding: 10px 18px; font-family: 'Orbitron', sans-serif; font-size: 11px; color: #fff; background: rgba(6, 12, 22, 0.88); border: 1px solid #ffd166; border-radius: 20px; cursor: pointer; }
 .context-action.hidden, body.launching .context-action, .hyperspace .context-action { display: none; }
+/* Ordinateur : la fiche d'une destination occupe le bas, le bouton passe au-dessus */
+body:not(.compact) #world:has(#proximity-prompt:not(.hidden)) .context-action { bottom: 184px; }
 /* Téléphone : au-dessus de la fiche planète, qui occupe le bas de l'écran */
 body.compact .context-action { top: 176px; bottom: auto; font-size: 10px; padding: 9px 14px; }
 body.compact #world:has(#cow-panel:not(.hidden)) .context-action { top: 260px; }
