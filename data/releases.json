@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.11",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Photos des planètes",
+   "items": [
+    "Les photos des fiches s'affichent de nouveau sur téléphone, et Vénus a une plus belle image (radar de la sonde Magellan)."
+   ]
+  },
+  "en": {
+   "title": "Planet photos",
+   "items": [
+    "Photos on planet cards show up again on phones, and Venus has a better picture (Magellan radar)."
+   ]
+  }
+ },
+ {
   "version": "3.10",
   "date": "2026-12-27",
   "fr": {
