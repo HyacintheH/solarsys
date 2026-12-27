@@ -1381,6 +1381,10 @@ body.launching #sector-toast {
     color: #00d2ff;
 }
 
+.launch-brand img { width: 48px; height: 48px; border-radius: 50%; }
+.menu-brand img { display: block; width: 40px; height: 40px; margin: 0 auto 4px; border-radius: 50%; }
+body.compact .menu-brand img { width: 28px; height: 28px; }
+
 .launch-brand strong {
     font-family: 'Orbitron', sans-serif;
     font-size: 20px;

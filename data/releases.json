@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.5",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Un nouveau logo",
+   "items": [
+    "Nouveau logo et nouvelle icône d'onglet : une planète à anneaux et son vaisseau."
+   ]
+  },
+  "en": {
+   "title": "A new logo",
+   "items": [
+    "New logo and tab icon: a ringed planet and its spaceship."
+   ]
+  }
+ },
+ {
   "version": "3.4",
   "date": "2026-12-27",
   "fr": {
