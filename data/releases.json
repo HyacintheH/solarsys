@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.12",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Compteur de visites",
+   "items": [
+    "Les visites sont comptées avec GoatCounter, sans cookies."
+   ]
+  },
+  "en": {
+   "title": "Visit counter",
+   "items": [
+    "Visits are counted with GoatCounter, without cookies."
+   ]
+  }
+ },
+ {
   "version": "3.11",
   "date": "2026-12-27",
   "fr": {
