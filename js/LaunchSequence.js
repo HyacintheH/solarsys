@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { t as tr, LOCALE } from "./i18n.js";
 import { loadGen, upgrade } from "./TextureLibrary.js";
 
 /**
@@ -1100,16 +1101,16 @@ export class LaunchSequence {
       if (speedNorm < 0.05) {
         this.speedEl.textContent = "0 km/h";
       } else if (parseFloat(mach) < 1.2) {
-        this.speedEl.textContent = `${Math.round(speedNorm * 12400).toLocaleString("fr-FR")} km/h`;
+        this.speedEl.textContent = `${Math.round(speedNorm * 12400).toLocaleString(LOCALE)} km/h`;
       } else {
         this.speedEl.textContent = `Mach ${mach}`;
       }
 
-      if (t < 0.11) this.phaseEl.textContent = "ALLUMAGE MOTEURS · CATHÉDRALE DE SÉES EN VUE";
-      else if (t < 0.34) this.phaseEl.textContent = "DÉCOLLAGE VERTICAL · BOCAGE NORMAND";
-      else if (t < 0.56) this.phaseEl.textContent = "TRAVERSÉE DES NUAGES";
-      else if (t < 0.80) this.phaseEl.textContent = "STRATOSPHÈRE · SORTIE ATMOSPHÉRIQUE";
-      else this.phaseEl.textContent = "INSERTION ORBITALE · SYSTÈME SOLAIRE";
+      if (t < 0.11) this.phaseEl.textContent = tr("ALLUMAGE MOTEURS · CATHÉDRALE DE SÉES EN VUE", "ENGINE IGNITION · SÉES CATHEDRAL IN SIGHT");
+      else if (t < 0.34) this.phaseEl.textContent = tr("DÉCOLLAGE VERTICAL · BOCAGE NORMAND", "VERTICAL TAKE-OFF · NORMANDY COUNTRYSIDE");
+      else if (t < 0.56) this.phaseEl.textContent = tr("TRAVERSÉE DES NUAGES", "THROUGH THE CLOUDS");
+      else if (t < 0.80) this.phaseEl.textContent = tr("STRATOSPHÈRE · SORTIE ATMOSPHÉRIQUE", "STRATOSPHERE · LEAVING THE ATMOSPHERE");
+      else this.phaseEl.textContent = tr("INSERTION ORBITALE · SYSTÈME SOLAIRE", "ORBITAL INSERTION · SOLAR SYSTEM");
     }
 
     // Voile lumineux de sortie d'atmosphère, puis fondu doux vers le Système Solaire

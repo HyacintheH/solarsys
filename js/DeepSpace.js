@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { t as tr } from "./i18n.js";
 import { loadGen } from "./TextureLibrary.js";
 
 // Images des destinations (img/gen/)
@@ -918,10 +919,10 @@ export class DeepSpace {
 
   getSectorName(position) {
     const dist = position.length();
-    if (dist < 14200) return "SYSTÈME SOLAIRE";
-    if (dist < 16800) return "CEINTURE DE KUIPER";
-    if (dist < this.heliopauseRadius) return "HÉLIOSPHÈRE EXTERNE";
-    if (dist < 58000) return "ESPACE INTERSTELLAIRE";
-    return "ESPACE EXTRAGALACTIQUE";
+    if (dist < 14200) return tr("SYSTÈME SOLAIRE", "SOLAR SYSTEM");
+    if (dist < 16800) return tr("CEINTURE DE KUIPER", "KUIPER BELT");
+    if (dist < this.heliopauseRadius) return tr("HÉLIOSPHÈRE EXTERNE", "OUTER HELIOSPHERE");
+    if (dist < 58000) return tr("ESPACE INTERSTELLAIRE", "INTERSTELLAR SPACE");
+    return tr("ESPACE EXTRAGALACTIQUE", "EXTRAGALACTIC SPACE");
   }
 }

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<base href="/">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<link rel="alternate" hreflang="fr" href="https://solarsys.netlify.app/">
+	<link rel="alternate" hreflang="en" href="https://solarsys.netlify.app/en/">
+	<title>SolarSys | Spaceship &amp; 3D Observatory (Roman, JWST, Hubble)</title>
+	<meta name="description"
+		content="Fly a spaceship beyond the solar system and explore the nebulae, galaxies and deep fields photographed by Nancy Grace Roman, James Webb and Hubble.">
+	<meta name="author" content="Hyacinthe Hervé">
+
+	<link rel="stylesheet" href="css/style.css">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+	<script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+</head>
+
+<body>
+
+	<div class="main-layout">
+
+		<nav id="planet-menu" aria-label="Space navigation">
+		</nav>
+
+		<div id="world">
+
+			<!-- Séquence cinématique : décollage vertical depuis la Normandie -->
+			<div id="launch-overlay">
+				<div id="launch-hud">
+					<div class="launch-top">
+						<div class="launch-brand">
+							<span class="launch-kicker">MISSION SOLARSYS N-01</span>
+							<strong>NORMANDY → SPACE</strong>
+						</div>
+						<div class="launch-top-actions">
+							<button id="btn-launch-sound" class="sound-toggle-btn" type="button">SOUND: OFF</button>
+							<button id="btn-skip-launch" type="button">SKIP INTRO ››</button>
+						</div>
+					</div>
+					<div class="launch-bottom">
+						<div class="launch-phase-block">
+							<span class="launch-label">FLIGHT PHASE</span>
+							<strong id="launch-phase">ENGINE IGNITION · NORMANDY</strong>
+							<div class="launch-progress-track"><div id="launch-progress-bar"></div></div>
+						</div>
+						<div class="launch-telemetry">
+							<div class="launch-metric">
+								<span class="launch-label">ALTITUDE</span>
+								<strong id="launch-alt">0 m</strong>
+							</div>
+							<div class="launch-metric">
+								<span class="launch-label">SPEED</span>
+								<strong id="launch-speed">0 km/h</strong>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="launch-fade" class="hidden"></div>
+			</div>
+
+			<!-- HUD Cockpit (Mode Pilotage) -->
+			<div id="ship-hud" class="hidden">
+				<div class="hud-pill hud-sector">
+					<span class="hud-label">SECTOR</span>
+					<span id="hud-sector-value">SOLAR SYSTEM</span>
+				</div>
+				<div class="hud-pill hud-speed">
+					<span class="hud-label">SPEED</span>
+					<span id="hud-speed-value">0 km/s</span>
+				</div>
+				<div class="hud-pill hud-target" id="hud-target-pill">
+					<span class="hud-label">TARGET</span>
+					<span id="hud-target-value">—</span>
+				</div>
+			</div>
+
+			<!-- Notification de changement de secteur (ex: sortie du système solaire) -->
+			<div id="sector-toast" class="hidden"></div>
+
+			<!-- Balise 2D directionnelle vers la cible sélectionnée -->
+			<div id="waypoint-marker" class="hidden">
+				<span class="wp-arrow">▲</span>
+				<span class="wp-label" id="wp-label"></span>
+				<span class="wp-dist" id="wp-dist"></span>
+			</div>
+
+			<!-- Invite de proximité pour ouvrir les photos des télescopes -->
+			<div id="proximity-prompt" class="hidden">
+				<div class="prox-info">
+					<span class="prox-kicker" id="prox-kicker">POINT OF INTEREST DETECTED</span>
+					<strong id="prox-name">Nebula</strong>
+					<div class="prox-badges" id="prox-badges"></div>
+				</div>
+				<button id="btn-open-poi" type="button">OBSERVE [ENTER]</button>
+			</div>
+
+			<!-- Aide commandes pilotage (bas gauche) -->
+			<div id="flight-controls-bar">
+				<button id="btn-toggle-help" type="button" title="Show/hide controls">? CONTROLS</button>
+				<div id="flight-controls-list">
+					<span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑↓←→</kbd> Steer</span>
+					<span><kbd>Shift</kbd> Boost</span>
+					<span><kbd>E</kbd>/<kbd>F</kbd> Altitude</span>
+					<span><kbd>Space</kbd> Stop</span>
+					<span><kbd>Mouse</kbd> Look</span>
+					<span><kbd>V</kbd> Camera</span>
+					<span><kbd>Enter</kbd> Observe</span>
+				</div>
+			</div>
+
+			<!-- Panneau d'infos planète -->
+			<div id="planet-info-panel" class="hidden">
+				<div class="panel-header">
+					<h2 id="info-name">PLANET NAME</h2>
+					<button id="close-planet-panel" type="button" aria-label="Close">×</button>
+				</div>
+				<div class="info-content">
+					<img id="info-img" src="" alt="Planet">
+					<p id="info-desc">Description...</p>
+					<ul id="info-stats">
+						<li>Avg. temperature: <span id="info-temp"></span></li>
+						<li>Type: <span id="info-type"></span></li>
+						<li>Rotation: <span id="info-rotation"></span></li>
+					</ul>
+					<button id="btn-planet-nasa" type="button" class="panel-cta-btn">NASA photos (Hubble / JWST)</button>
+				</div>
+			</div>
+
+			<!-- Contrôles temps (bas droite) -->
+			<div id="date-display"></div>
+			<div id="speed-controls">
+				<label for="speed-slider">TIME x<span id="speed-value">1.0</span></label>
+				<input type="range" id="speed-slider" min="0" max="10" step="0.1" value="1">
+			</div>
+			<div id="btn-pause">PAUSE ⏸</div>
+			<button id="btn-sound-toggle" class="sound-toggle-btn" type="button">SOUND: OFF</button>
+			<a id="btn-about" href="about.html">About</a>
+			<a id="btn-releases" href="releases.html?lang=en">What's new</a>
+			<a id="btn-lang" href="/" hreflang="fr">FR</a>
+			<button id="btn-credits">© Credits</button>
+
+			<!-- Modale Observatoire / Galerie NASA (Roman, JWST, Hubble) -->
+			<div id="telescope-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tel-title">
+				<div class="tel-modal-content">
+					<button id="close-telescope-modal" type="button" class="modal-close-btn" aria-label="Close">×</button>
+					<header class="tel-header">
+						<div>
+							<p class="tel-kicker">NASA PUBLIC ARCHIVES · MULTI-TELESCOPE OBSERVATIONS</p>
+							<h2 id="tel-title">Destination</h2>
+							<p id="tel-subtitle" class="tel-subtitle"></p>
+						</div>
+						<div class="tel-meta-grid">
+							<div><span>DISTANCE</span><strong id="tel-dist">—</strong></div>
+							<div><span>CONSTELLATION</span><strong id="tel-const">—</strong></div>
+							<div><span>TYPE</span><strong id="tel-type">—</strong></div>
+						</div>
+					</header>
+
+					<section class="tel-overview">
+						<p id="tel-desc"></p>
+						<ul id="tel-highlights"></ul>
+					</section>
+
+					<div class="tel-toolbar">
+						<div id="tel-filter-tabs" class="tel-tabs"></div>
+					</div>
+
+					<p id="tel-gallery-status" class="tel-status"></p>
+					<div id="tel-gallery-grid" class="tel-grid"></div>
+				</div>
+			</div>
+
+			<!-- Lightbox image plein écran -->
+			<div id="tel-lightbox" class="hidden" role="dialog" aria-modal="true">
+				<button id="lb-close" type="button" class="modal-close-btn" aria-label="Close">×</button>
+				<button id="lb-prev" type="button" class="lb-nav lb-prev" aria-label="Previous image">‹</button>
+				<div class="lb-content">
+					<div class="lb-img-wrap">
+						<img id="lb-img" src="" alt="Telescope observation">
+					</div>
+					<div class="lb-caption">
+						<div class="lb-caption-top">
+							<span id="lb-badge" class="tel-badge"></span>
+							<span id="lb-date"></span>
+							<a id="lb-link" href="#" target="_blank" rel="noopener noreferrer">Source: NASA ↗</a>
+						</div>
+						<h3 id="lb-title"></h3>
+						<p id="lb-desc"></p>
+					</div>
+				</div>
+				<button id="lb-next" type="button" class="lb-nav lb-next" aria-label="Next image">›</button>
+			</div>
+
+			<!-- Modale Crédits -->
+			<div id="credits-modal" class="hidden">
+				<div class="modal-content">
+					<h2>SolarSys | 3D Space</h2>
+					<p>Created by <strong>Hyacinthe Hervé</strong></p>
+					<p>Built with <a href="https://threejs.org" target="_blank" rel="noopener noreferrer">Three.js</a></p>
+					<p>Public imagery: NASA Image &amp; Video Library (<a href="https://science.nasa.gov/mission/roman-space-telescope/images/" target="_blank" rel="noopener noreferrer">Nancy Grace Roman</a>, <a href="https://science.nasa.gov/mission/webb/multimedia/images/" target="_blank" rel="noopener noreferrer">James Webb</a>, <a href="https://science.nasa.gov/mission/hubble/multimedia/hubble-images/" target="_blank" rel="noopener noreferrer">Hubble</a>) &amp; STScI.</p>
+					<p>Planet maps: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> (modified), and NASA.</p>
+					<p>Scenery and ship textures: AI-generated (Gemini). Observatory photos are genuine NASA images.</p>
+					<p><a href="about.html">About SolarSys</a></p>
+					<p><a href="https://github.com/HyacintheH/solarsys" target="_blank" rel="noopener noreferrer">Code on GitHub</a></p>
+					<button id="close-credits" type="button">Close</button>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<script type="module" src="js/main.js"></script>
+</body>
+
+</html>

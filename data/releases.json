@@ -1,5 +1,25 @@
 [
  {
+  "version": "2.3",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Le simulateur parle anglais",
+   "items": [
+    "Version anglaise du simulateur, bouton EN / FR.",
+    "Page « À propos » : l'histoire du projet.",
+    "Affichage plus propre sur petit écran."
+   ]
+  },
+  "en": {
+   "title": "The simulator speaks English",
+   "items": [
+    "English version of the simulator, EN / FR button.",
+    "About page: the story of the project.",
+    "Cleaner layout on small screens."
+   ]
+  }
+ },
+ {
   "version": "2.2",
   "date": "2026-12-27",
   "fr": {

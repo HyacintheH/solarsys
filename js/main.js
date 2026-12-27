@@ -11,6 +11,7 @@ import { NasaGallery } from "./NasaGallery.js";
 import { LaunchSequence } from "./LaunchSequence.js";
 import { LaunchAudio } from "./LaunchAudio.js";
 import { upgrade, loadWithFallback } from "./TextureLibrary.js";
+import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
 
 // --- CONFIGURATION ---
 const planetsList = [
@@ -212,7 +213,7 @@ function setupSoundButtons() {
 
   const refresh = (on) => {
     btns.forEach((btn) => {
-      btn.textContent = on ? "SON : ACTIF" : "SON : ACTIVER";
+      btn.textContent = on ? t("SON : ACTIF", "SOUND: ON") : t("SON : ACTIVER", "SOUND: OFF");
       btn.classList.toggle("sound-on", on);
     });
   };
@@ -236,9 +237,9 @@ function onLaunchComplete() {
 }
 
 function loadPlanets() {
-  return fetch("data/planets.json")
-    .then((res) => res.json())
-    .then((data) => {
+  return Promise.all([fetch("data/planets.json").then((res) => res.json()), loadTranslations()])
+    .then(([data, en]) => {
+      data.planets.forEach((p) => p.info && Object.assign(p.info, en?.planets?.[p.name]));
       const loader = new THREE.TextureLoader();
 
       data.planets.forEach((rawPlanetData) => {
@@ -282,9 +283,10 @@ function loadPlanets() {
 }
 
 function loadDestinations() {
-  return fetch("data/destinations.json")
-    .then((res) => res.json())
-    .then((data) => {
+  return Promise.all([fetch("data/destinations.json").then((res) => res.json()), loadTranslations()])
+    .then(([data, en]) => {
+      data.destinations.forEach((d) => Object.assign(d, en?.destinations?.[d.id]));
+      Object.entries(data.telescopes).forEach(([id, tel]) => Object.assign(tel, en?.telescopes?.[id]));
       destinationsData = data;
       deepSpace = new DeepSpace(scene, data.destinations);
       nasaGallery = new NasaGallery(data.telescopes);
@@ -467,7 +469,7 @@ function createLabels() {
     const div = document.createElement("div");
     div.className = "planet-label" + (extraClass ? ` ${extraClass}` : "");
     if (showLabels) div.classList.add("visible");
-    div.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    div.textContent = bodyName(name);
     container.appendChild(div);
 
     labels.push({
@@ -496,7 +498,7 @@ function createLabels() {
     const dummyLabelPoint = new THREE.Object3D();
     dummyLabelPoint.position.set(SCALING_SYSTEM.distance(5500000000), 0, 0);
     kuiperBelt.add(dummyLabelPoint);
-    addLabel("Ceinture de Kuiper", dummyLabelPoint, 500, "satellite-label");
+    addLabel(t("Ceinture de Kuiper", "Kuiper Belt"), dummyLabelPoint, 500, "satellite-label");
   }
 
   // Labels des Points d'Intérêt de l'espace profond
@@ -564,7 +566,7 @@ function setCameraMode(mode) {
     if (controlsBar) controlsBar.classList.remove("hidden");
     if (modeBtn) {
       modeBtn.classList.add("pilot-active");
-      modeBtn.innerHTML = "MODE<br>PILOTAGE";
+      modeBtn.innerHTML = t("MODE<br>PILOTAGE", "PILOT<br>MODE");
     }
     if (spaceship) spaceship.group.visible = true;
   } else {
@@ -574,7 +576,7 @@ function setCameraMode(mode) {
     if (controlsBar) controlsBar.classList.add("hidden");
     if (modeBtn) {
       modeBtn.classList.remove("pilot-active");
-      modeBtn.innerHTML = "MODE<br>ORBITE";
+      modeBtn.innerHTML = t("MODE<br>ORBITE", "ORBIT<br>MODE");
     }
     if (focusedPlanet) {
       controls.target.copy(focusedPlanet.mesh.position);
@@ -653,7 +655,7 @@ function getSunlitApproachPoint(planetPos, distance) {
 function focusOnPlanet(planet) {
   focusedPlanet = planet;
   activeTarget = {
-    name: planet.data.name.charAt(0).toUpperCase() + planet.data.name.slice(1),
+    name: bodyName(planet.data.name),
     object3D: planet.mesh,
     color: "#00d2ff",
     data: planet.data,
@@ -724,22 +726,21 @@ function openPoiGallery(destData) {
 
 function openPlanetNasaGallery(planetData) {
   if (!nasaGallery || !planetData) return;
-  const labelFr =
-    planetData.name.charAt(0).toUpperCase() + planetData.name.slice(1);
+  const labelFr = bodyName(planetData.name);
   const pseudoDest = {
     id: `planet-${planetData.name}`,
     name: labelFr,
-    subtitle: "Observations spatiales NASA",
+    subtitle: t("Observations spatiales NASA", "NASA space observations"),
     distanceLabel:
       planetData.distance_from_sun_km > 0
-        ? `${(planetData.distance_from_sun_km / 149600000).toFixed(2)} UA du Soleil`
-        : "Centre du système",
-    constellation: "Système Solaire",
+        ? `${(planetData.distance_from_sun_km / 149600000).toFixed(2)} ${t("UA du Soleil", "AU from the Sun")}`
+        : t("Centre du système", "Centre of the system"),
+    constellation: t("Système Solaire", "Solar System"),
     type: planetData.info?.composition || planetData.type,
     description: planetData.info?.description || "",
     highlights: [
-      `Température moyenne : ${planetData.info?.temp_avg || "N/A"}`,
-      `Rotation : ${Math.abs(planetData.rotation_period_hours)} heures`,
+      `${t("Température moyenne", "Average temperature")} : ${planetData.info?.temp_avg || "N/A"}`,
+      `Rotation : ${Math.abs(planetData.rotation_period_hours)} ${t("heures", "hours")}`,
     ],
     telescopes: ["jwst", "hubble", "roman"],
     nasaQueries: {
@@ -791,7 +792,7 @@ function setupUI() {
   const brand = document.createElement("div");
   brand.className = "menu-brand";
   brand.textContent = "SOLARSYS";
-  brand.title = "Retourner au Système Solaire";
+  brand.title = t("Retourner au Système Solaire", "Back to the Solar System");
   brand.addEventListener("click", resetView);
   menuContainer.appendChild(brand);
 
@@ -800,8 +801,8 @@ function setupUI() {
   modeBtn.id = "btn-camera-mode";
   modeBtn.type = "button";
   modeBtn.className = "mode-toggle-btn pilot-active";
-  modeBtn.title = "Basculer entre pilotage du vaisseau et caméra orbitale (touche V)";
-  modeBtn.innerHTML = "MODE<br>PILOTAGE";
+  modeBtn.title = t("Basculer entre pilotage du vaisseau et caméra orbitale (touche V)", "Switch between ship and orbit camera (V key)");
+  modeBtn.innerHTML = t("MODE<br>PILOTAGE", "PILOT<br>MODE");
   modeBtn.addEventListener("click", () => {
     setCameraMode(cameraMode === "pilot" ? "orbit" : "pilot");
   });
@@ -810,7 +811,7 @@ function setupUI() {
   // --- SECTION SYSTÈME SOLAIRE ---
   const sysTitle = document.createElement("div");
   sysTitle.className = "menu-section-title";
-  sysTitle.textContent = "Solaire";
+  sysTitle.textContent = t("Solaire", "Solar");
   menuContainer.appendChild(sysTitle);
 
   planetsList.forEach((name) => {
@@ -819,7 +820,7 @@ function setupUI() {
     img.className = "planet-btn";
     img.dataset.planet = name;
     img.alt = name;
-    img.title = name.charAt(0).toUpperCase() + name.slice(1);
+    img.title = bodyName(name);
 
     img.addEventListener("click", () => {
       const isAlreadyActive = focusedPlanet && focusedPlanet.data.name === name;
@@ -844,7 +845,7 @@ function setupUI() {
 
   const deepTitle = document.createElement("div");
   deepTitle.className = "menu-section-title";
-  deepTitle.textContent = "Univers";
+  deepTitle.textContent = t("Univers", "Universe");
   menuContainer.appendChild(deepTitle);
 
   if (deepSpace && deepSpace.poiObjects.length > 0) {
@@ -882,7 +883,7 @@ function setupUI() {
   btnLegend.src = "img/btn/btn-legend.png";
   btnLegend.id = "btn-toggle-legend";
   btnLegend.classList.toggle("active", showLabels);
-  btnLegend.title = "Afficher/Masquer les noms et orbites";
+  btnLegend.title = t("Afficher/Masquer les noms et orbites", "Show/hide names and orbits");
 
   btnLegend.addEventListener("click", () => {
     showLabels = !showLabels;
@@ -950,7 +951,7 @@ function setupUI() {
     btnPause.addEventListener("click", () => {
       isPaused = !isPaused;
       if (isPaused) {
-        btnPause.textContent = "PLAY ▶";
+        btnPause.textContent = t("LECTURE ▶", "PLAY ▶");
         btnPause.style.color = "#ffaa00";
         btnPause.style.borderColor = "#ffaa00";
       } else {
@@ -1210,7 +1211,7 @@ function animate() {
 
 function updateDateDisplay() {
   if (dateDisplay) {
-    dateDisplay.textContent = simDate.toLocaleDateString("fr-FR");
+    dateDisplay.textContent = simDate.toLocaleDateString(LOCALE);
   }
 }
 
@@ -1223,7 +1224,7 @@ function updateInfoPanel(planetData) {
   const typeEl = document.getElementById("info-type");
   const rotEl = document.getElementById("info-rotation");
 
-  nameEl.textContent = planetData.name;
+  nameEl.textContent = bodyName(planetData.name);
 
   if (planetData.info) {
     descEl.textContent = planetData.info.description;
@@ -1232,13 +1233,13 @@ function updateInfoPanel(planetData) {
     imgEl.src = planetData.info.image;
     imgEl.style.display = "block";
   } else {
-    descEl.textContent = "Données en cours de chargement...";
+    descEl.textContent = t("Données en cours de chargement...", "Data loading...");
     imgEl.style.display = "none";
     tempEl.textContent = "N/A";
     typeEl.textContent = "N/A";
   }
 
-  rotEl.textContent = Math.abs(planetData.rotation_period_hours) + " heures";
+  rotEl.textContent = Math.abs(planetData.rotation_period_hours) + t(" heures", " hours");
   panel.classList.remove("hidden");
 }
 

@@ -1,0 +1,181 @@
+{
+ "planets": {
+  "mercury": {
+   "description": "Mercury is the smallest planet in the solar system and the closest to the Sun. With no real atmosphere to hold heat, it has the widest temperature swings.",
+   "temp_avg": "-180°C to 430°C",
+   "composition": "Rock and iron"
+  },
+  "venus": {
+   "description": "Venus is often called Earth's twin because of its similar size, but it is a volcanic hell. Its thick carbon dioxide atmosphere creates the strongest greenhouse effect in the solar system. Surface pressure matches that found 900 metres under water.",
+   "temp_avg": "464°C (constant)",
+   "composition": "Silicates, rock and lava"
+  },
+  "earth": {
+   "description": "Earth is the only planet known to harbour life. About 71% of its surface is covered in water. Its atmosphere shields it from meteorites and solar radiation.",
+   "temp_avg": "15°C",
+   "composition": "Rock and metal"
+  },
+  "mars": {
+   "description": "Mars is often called the Red Planet because of the iron oxide spread across its surface. It has the largest volcanoes and valleys in the solar system.",
+   "temp_avg": "-63°C",
+   "composition": "Rock and dust"
+  },
+  "jupiter": {
+   "description": "Jupiter is the largest planet in the solar system, a gas giant made mainly of hydrogen and helium. It is famous for its Great Red Spot, a huge anticyclonic storm larger than Earth that has raged for centuries. It has a powerful magnetic field and more than 90 confirmed moons.",
+   "temp_avg": "-145°C (cloud tops)",
+   "composition": "Gas (hydrogen, helium)"
+  },
+  "saturn": {
+   "description": "Saturn is the second-largest gas giant and the least dense of all the planets: it could float on water. Its iconic rings, made of billions of pieces of ice and rock, are the largest and most complex ever observed. It is a world of violent winds with many moons, including Titan, the only moon with a dense atmosphere.",
+   "temp_avg": "-178°C (cloud tops)",
+   "composition": "Gas (hydrogen, helium), ice"
+  },
+  "uranus": {
+   "description": "Uranus is the seventh planet and the third largest. It is an ice giant, richer in water, methane and ammonia than the classic gas giants. Its axis is tilted by almost 98 degrees, so it rolls along its orbit like a barrel, and its poles get half a year of sunlight followed by half a year of darkness.",
+   "temp_avg": "-216°C",
+   "composition": "Ices (water, methane, ammonia)"
+  },
+  "neptune": {
+   "description": "Neptune is the eighth and farthest planet. This ice giant has the fastest winds in the solar system, up to 2,100 km/h, and methane gives it its deep blue colour. Its largest moon, Triton, is the only large moon that orbits backwards, which suggests Neptune captured it.",
+   "temp_avg": "-201°C (effective temperature)",
+   "composition": "Ices (water, methane, ammonia)"
+  },
+  "pluto": {
+   "description": "Pluto is the largest object in the Kuiper belt and a dwarf planet. Reclassified in 2006, it remains fascinating, with a heart-shaped region of nitrogen ice (Tombaugh Regio). Its very eccentric orbit sometimes brings it closer to the Sun than Neptune. Its thin atmosphere freezes and collapses as it moves away.",
+   "temp_avg": "-230°C",
+   "composition": "Ice (nitrogen, methane, carbon monoxide) and rock"
+  }
+ },
+ "telescopes": {
+  "roman": {
+   "launch": "30 August 2026",
+   "orbit": "Lagrange point L2",
+   "wavelength": "Near infrared (field 100× wider than Hubble)"
+  },
+  "jwst": {
+   "launch": "25 December 2021",
+   "orbit": "Lagrange point L2",
+   "wavelength": "Near and mid infrared"
+  },
+  "hubble": {
+   "launch": "24 April 1990",
+   "orbit": "Low Earth orbit (~535 km)",
+   "wavelength": "Ultraviolet, visible and near infrared"
+  }
+ },
+ "destinations": {
+  "lagrange-l2": {
+   "name": "L2 Observatory",
+   "distanceLabel": "1.5 million km",
+   "constellation": "Sun-Earth Lagrange point L2",
+   "type": "Orbital telescope station",
+   "description": "1.5 million kilometres from Earth, on the side away from the Sun, the L2 Lagrange point offers a very stable thermal environment, ideal for infrared astronomy. The James Webb (JWST) and the new Nancy Grace Roman Space Telescope, launched in August 2026, both work here.",
+   "highlights": [
+    "First public Roman images unveiled in December 2026",
+    "Infrared field of view 100× wider than Hubble's",
+    "Halo orbit around L2, away from Earth's heat"
+   ]
+  },
+  "orion-nebula": {
+   "name": "Orion Nebula",
+   "subtitle": "M42 — Stellar nursery",
+   "distanceLabel": "1,344 ly",
+   "type": "Emission nebula",
+   "description": "The Orion Nebula (M42) is the closest region of massive star formation to Earth. Roman delivered a remarkably fast wide-field infrared survey of it in late 2026, complementing the detailed Hubble and James Webb views of protoplanetary discs.",
+   "highlights": [
+    "An emblematic target of Roman's first images (December 2026)",
+    "Home to more than 700 young stars",
+    "Protoplanetary discs seen in visible and infrared light"
+   ]
+  },
+  "pillars-of-creation": {
+   "name": "Pillars of Creation",
+   "subtitle": "M16 — Eagle Nebula",
+   "distanceLabel": "6,500 ly",
+   "constellation": "Serpens",
+   "type": "Columns of gas and dust",
+   "description": "Captured by Hubble in 1995 and 2014, then pierced by James Webb's infrared eye in 2022, the Pillars of Creation are giant columns of cold gas and dust in the Eagle Nebula where new stars are born.",
+   "highlights": [
+    "About 4 to 5 light-years tall",
+    "Striking contrast between visible (Hubble) and infrared (JWST)",
+    "Ideal for comparing two generations of telescopes"
+   ]
+  },
+  "carina-nebula": {
+   "name": "Carina Nebula",
+   "subtitle": "NGC 3372 / Cosmic Cliffs",
+   "distanceLabel": "8,500 ly",
+   "constellation": "Carina",
+   "type": "Star-forming complex",
+   "description": "In December 2026, Nancy Grace Roman assembled a billion-pixel mosaic of the Carina complex in just 9 hours. Together with JWST's famous Cosmic Cliffs and Hubble's views, Carina shows the full power of modern astrophysics.",
+   "highlights": [
+    "Billion-pixel Roman mosaic in 9 hours (Dec. 2026)",
+    "Cosmic Cliffs (NGC 3324) revealed by James Webb",
+    "Gum 31 bubble and supermassive stars"
+   ]
+  },
+  "milky-way-core": {
+   "name": "Heart of the Milky Way",
+   "subtitle": "Sagittarius A* & galactic bulge",
+   "distanceLabel": "26,000 ly",
+   "constellation": "Sagittarius",
+   "type": "Galactic centre & supermassive black hole",
+   "description": "The centre of our galaxy holds tens of millions of stars packed around the supermassive black hole Sagittarius A*. The Roman telescope surveys this bulge to find exoplanets through gravitational microlensing.",
+   "highlights": [
+    "Roman wide-field survey of the galactic core (Dec. 2026)",
+    "Hunting thousands of cold and rogue exoplanets",
+    "Heavily veiled by dust in visible light"
+   ]
+  },
+  "large-magellanic-cloud": {
+   "name": "Large Magellanic Cloud",
+   "subtitle": "LMC & Tarantula Nebula",
+   "distanceLabel": "163,000 ly",
+   "constellation": "Dorado / Mensa",
+   "type": "Dwarf satellite galaxy",
+   "description": "The Milky Way's largest satellite galaxy was among Roman's very first images in December 2026, a panorama of more than 10 million stars. It also hosts the Tarantula Nebula, studied by JWST and Hubble.",
+   "highlights": [
+    "A 2.8 TB panorama captured by Roman (Dec. 2026)",
+    "More than 10 million stars resolved in one field",
+    "Home of the Tarantula Nebula (30 Doradus)"
+   ]
+  },
+  "andromeda": {
+   "name": "Andromeda Galaxy",
+   "subtitle": "M31 — Our big neighbour",
+   "distanceLabel": "2.5 million ly",
+   "constellation": "Andromeda",
+   "type": "Spiral galaxy",
+   "description": "The largest galaxy of the Local Group, with nearly a trillion stars, Andromeda (M31) is a favourite target for large mosaics. Hubble built a panorama of more than 1.5 billion pixels, which JWST and Roman now extend in infrared.",
+   "highlights": [
+    "More than 220,000 light-years across",
+    "Hubble's famous PHAT mosaic",
+    "Approaching the Milky Way at about 110 km/s"
+   ]
+  },
+  "fornax-a": {
+   "subtitle": "A galaxy born of a merger",
+   "distanceLabel": "62 million ly",
+   "constellation": "Fornax",
+   "type": "Lenticular elliptical galaxy",
+   "description": "Fornax A is a spectacular galaxy born from the merger of several dust-rich spiral galaxies. Its ghostly shells and dark filaments appeared in a new panoramic view among Nancy Grace Roman's first public images in December 2026.",
+   "highlights": [
+    "Roman's inaugural panoramic view (December 2026)",
+    "Spectacular remains of ancient galactic collisions",
+    "A powerful radio source in the Fornax cluster"
+   ]
+  },
+  "deep-field": {
+   "name": "Ultra Deep Field",
+   "distanceLabel": "4.6 to 13 billion ly",
+   "constellation": "Horologium / Volans",
+   "type": "Galaxy clusters & gravitational lenses",
+   "description": "At the edge of the observable universe, deep fields from Hubble, James Webb and Roman (including the Abell 3128 cluster unveiled in December 2026) show thousands of distant galaxies bent by gravitational lensing, reaching back to the earliest ages of the cosmos.",
+   "highlights": [
+    "Abell 3128 cluster imaged in deep field by Roman (Dec. 2026)",
+    "SMACS 0723, James Webb's very first science image",
+    "Hubble Ultra Deep Field: galaxies seen over 13 billion years back"
+   ]
+  }
+ }
+}

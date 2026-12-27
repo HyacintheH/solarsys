@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { t as tr, LOCALE } from "./i18n.js";
 import { loadGen, upgrade } from "./TextureLibrary.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
@@ -1162,11 +1163,11 @@ export class Spaceship {
     const ratio = this.speed;
     if (this.isWarping) {
       const lyPerSec = (ratio / 12000).toFixed(1);
-      return `WARP · ${lyPerSec} AL/s`;
+      return `WARP · ${lyPerSec} ${tr("AL/s", "ly/s")}`;
     }
     if (ratio < 10) return "0 km/s";
     if (ratio < 1800) {
-      return `${Math.round(ratio * 42).toLocaleString("fr-FR")} km/s`;
+      return `${Math.round(ratio * 42).toLocaleString(LOCALE)} km/s`;
     }
     const cMultiple = (ratio / 2200).toFixed(2);
     return `${cMultiple} × c`;

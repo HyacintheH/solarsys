@@ -1,3 +1,4 @@
+import { t, LOCALE } from "./i18n.js";
 /**
  * Galerie d'images publiques de la NASA (API officielle sans clé : images-api.nasa.gov).
  * Permet de visualiser et comparer les prises de vues de :
@@ -33,7 +34,6 @@ export class NasaGallery {
     this.tabsEl = document.getElementById("tel-filter-tabs");
     this.gridEl = document.getElementById("tel-gallery-grid");
     this.statusEl = document.getElementById("tel-gallery-status");
-    this.externalLinksEl = document.getElementById("tel-external-links");
 
     // Lightbox plein écran
     this.lightbox = document.getElementById("tel-lightbox");
@@ -107,13 +107,12 @@ export class NasaGallery {
     });
 
     this._renderFilterTabs(destination.telescopes || []);
-    this._renderExternalLinks(destination.telescopes || []);
 
     this.modal.classList.remove("hidden");
     this.gridEl.innerHTML = "";
     this.statusEl.className = "tel-status loading";
     this.statusEl.innerHTML =
-      '<span class="spinner"></span> Connexion aux archives publiques de la NASA (Roman, JWST, Hubble)…';
+      `<span class="spinner"></span> ${t("Connexion aux archives publiques de la NASA (Roman, JWST, Hubble)…", "Connecting to NASA public archives (Roman, JWST, Hubble)…")}`;
 
     try {
       const items = await this._fetchDestinationImages(destination);
@@ -123,10 +122,10 @@ export class NasaGallery {
       this.allItems = items;
       this._applyFilter(this.currentFilter);
     } catch (err) {
-      console.error("Erreur NASA API:", err);
+      console.error("NASA API:", err);
       this.statusEl.className = "tel-status error";
       this.statusEl.textContent =
-        "Impossible de joindre l'API publique de la NASA pour le moment. Utilisez les liens directs officiels ci-dessus.";
+        t("Impossible de joindre les archives de la NASA pour le moment. Réessayez plus tard.", "NASA archives are unreachable right now. Please try again later.");
     }
   }
 
@@ -156,26 +155,10 @@ export class NasaGallery {
       this.tabsEl.appendChild(btn);
     };
 
-    createTab("all", "Tous", null);
+    createTab("all", t("Tous", "All"), null);
     telescopes.forEach((telId) => {
       const meta = this.telescopesMeta[telId];
       if (meta) createTab(telId, meta.shortName, meta.color);
-    });
-  }
-
-  _renderExternalLinks(telescopes) {
-    this.externalLinksEl.innerHTML = "";
-    telescopes.forEach((telId) => {
-      const meta = this.telescopesMeta[telId];
-      if (!meta || !meta.galleryUrl) return;
-      const a = document.createElement("a");
-      a.href = meta.galleryUrl;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.className = "tel-ext-link";
-      a.style.borderColor = meta.color;
-      a.textContent = `Galerie ${meta.shortName} ↗`;
-      this.externalLinksEl.appendChild(a);
     });
   }
 
@@ -243,15 +226,15 @@ export class NasaGallery {
 
         return {
           nasaId: meta.nasa_id,
-          title: meta.title || "Observation NASA",
+          title: meta.title || t("Observation NASA", "NASA observation"),
           description: meta.description || "",
           date: meta.date_created
-            ? new Date(meta.date_created).toLocaleDateString("fr-FR", {
+            ? new Date(meta.date_created).toLocaleDateString(LOCALE, {
                 year: "numeric",
                 month: "long",
                 day: "numeric",
               })
-            : "Date non précisée",
+            : t("Date non précisée", "Date unknown"),
           telescope: telId,
           thumbUrl: previewUrl,
           largeUrl,
@@ -273,10 +256,10 @@ export class NasaGallery {
     if (this.filteredItems.length === 0) {
       const meta = this.telescopesMeta[filterId];
       this.statusEl.className = "tel-status empty";
-      this.statusEl.textContent =
-        filterId === "all"
-          ? "Aucune image trouvée dans l'archive NASA pour cette cible. Consultez les galeries officielles ci-dessus."
-          : `Aucune archive publique trouvée via l'API pour ${meta ? meta.name : filterId} sur cette cible (les nouvelles images de Roman sont publiées en priorité sur science.nasa.gov/mission/roman-space-telescope/images/).`;
+      this.statusEl.textContent = t(
+        `Aucune image trouvée dans l'archive NASA pour ${meta ? meta.name : "cette cible"}.`,
+        `No image found in the NASA archive for ${meta ? meta.name : "this target"}.`
+      );
       return;
     }
 

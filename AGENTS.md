@@ -8,4 +8,5 @@
 - Ne pas affirmer qu'un rendu est bon sans l'avoir vu.
 - `img/gen/` est généré : `python3 tools/textures.py` (sources dans `art/raw/`, non versionnées).
 - Lancer ensuite `python3 tools/optimize.py` (versions légères). Les cartes 4K ne sont chargées qu'à l'approche.
+- Après toute modification de index.html : `python3 tools/build_en.py`. Textes JS : `t("fr", "en")` ; fiches anglaises : data/i18n-en.json.
 - Vérification rapide : `?skip=1&goto=<id destination ou nom de planète>`.
