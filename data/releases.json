@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.29",
+  "date": "2026-12-28",
+  "fr": {
+   "title": "Le vaisseau recollé",
+   "items": [
+    "Les ailes, les dérives et les feux du vaisseau sont enfin dans le bon sens et attachés à la coque."
+   ]
+  },
+  "en": {
+   "title": "The ship, back in one piece",
+   "items": [
+    "The ship's wings, tail fins and lights now point the right way and are attached to the hull."
+   ]
+  }
+ },
+ {
   "version": "3.28",
   "date": "2026-12-28",
   "fr": {
