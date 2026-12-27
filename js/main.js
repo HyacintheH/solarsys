@@ -20,6 +20,7 @@ import { setupAges } from "./Ages.js";
 import { setupBlackHole } from "./BlackHole.js";
 import { setupWormhole } from "./Wormhole.js";
 import { setupAsteroidRush } from "./AsteroidRush.js";
+import { Atmosphere } from "./Atmosphere.js";
 import { Hyperspace } from "./Hyperspace.js";
 import { LaunchAudio } from "./LaunchAudio.js";
 import { upgrade, loadWithFallback } from "./TextureLibrary.js";
@@ -60,6 +61,7 @@ let launchSequence = null;
 let launchAudio = null;
 let lostCow = null;
 let hyperspace = null;
+let atmosphere = null;
 let ages = null;
 let blackHole = null;
 let asteroidRush = null;
@@ -155,6 +157,7 @@ function init() {
   );
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
+  atmosphere = new Atmosphere(scene, composer, { mobile: window.matchMedia("(pointer: coarse)").matches });
 
   // Lumière stellaire ambiante + hémisphérique pour que chaque texture reste riche et lisible
   const ambientLight = new THREE.AmbientLight(0x9fb4d6, 0.85);
@@ -1301,12 +1304,14 @@ function animate() {
 
   // De l'autre côté du trou de ver, le système solaire attend
   if (wormhole?.active) {
+    atmosphere.reset();
     wormhole.update(dt);
     return;
   }
 
   // Échelle réelle : seuls le Soleil, les planètes et leurs lunes sont dessinés
   if (realScale?.active) {
+    atmosphere.reset();
     if (!isPaused) planetObjects.forEach((p) => p.update(timeScale, dt));
     realScale.update(dt);
     composer.render();
@@ -1366,6 +1371,12 @@ function animate() {
     deepSpace.update(dt, spaceship, camera);
   }
 
+  // Brouillard et secousses (pas pendant les scènes scriptées)
+  if (asteroidRush?.active || blackHole?.active) atmosphere.reset();
+  else if (spaceship && deepSpace) {
+    atmosphere.update(dt, { camera, ship: spaceship, pois: deepSpace.poiObjects, planets: planetObjects, piloting: cameraMode === "pilot", aboard: document.body.classList.contains("cockpit") });
+  }
+
   updateShipHudAndProximity();
   updateLabelsPosition();
   lostCow?.update(dt);
@@ -1380,6 +1391,8 @@ function animate() {
       warpT: spaceship.warpPhaseT,
       boosting: spaceship.isBoosting,
       near: nearbyPoi,
+      turbulence: cameraMode === "pilot" ? atmosphere.level : 0,
+      alarm: atmosphere.alarm,
       presence: modalOpen ? 0.35 : cameraMode === "pilot" ? 1 : 0.5,
     });
   }
