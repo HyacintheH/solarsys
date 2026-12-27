@@ -1307,6 +1307,19 @@ body.launching #sector-toast {
 
 #btn-launch-voice { background: #00b4d8 !important; border-color: #00e5ff !important; color: #021018 !important; font-size: 16px !important; padding: 16px 30px !important; }
 
+#launch-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; width: max-content; max-width: calc(100vw - 100px); margin-top: 4px; }
+
+#launch-links a {
+    font: 600 13px system-ui, sans-serif;
+    color: #fff;
+    text-decoration: none;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 20px;
+    padding: 8px 14px;
+}
+
+#launch-links a:hover, #launch-links a:focus-visible { background: rgba(0, 180, 216, 0.85); color: #021018; }
+
 #launch-count {
     position: absolute;
     left: 0;
