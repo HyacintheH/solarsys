@@ -118,7 +118,7 @@ export function setupCarnet(ctx) {
   refresh();
   // Deux fois par seconde suffisent ; pendant un saut, on ne fait que passer
   setInterval(() => {
-    if (document.hidden || document.body.classList.contains("launching") || ctx.ship?.isWarping) return;
+    if (document.hidden || document.body.classList.contains("launching") || ctx.ship?.isWarping || document.body.classList.contains("scripted")) return;
     const here = ctx.position();
     for (const planet of ctx.planets) {
       const id = planet.data.name;

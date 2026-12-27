@@ -14,6 +14,9 @@ import { setupRadio } from "./Radio.js";
 import { setupMarguerite } from "./Marguerite.js";
 import { setupPostcard } from "./Postcard.js";
 import { setupCarnet } from "./Carnet.js";
+import { setupAges } from "./Ages.js";
+import { setupBlackHole } from "./BlackHole.js";
+import { setupAsteroidRush } from "./AsteroidRush.js";
 import { Hyperspace } from "./Hyperspace.js";
 import { LaunchAudio } from "./LaunchAudio.js";
 import { upgrade, loadWithFallback } from "./TextureLibrary.js";
@@ -53,6 +56,9 @@ let launchSequence = null;
 let launchAudio = null;
 let lostCow = null;
 let hyperspace = null;
+let ages = null;
+let blackHole = null;
+let asteroidRush = null;
 let destinationsData = { telescopes: {}, destinations: [] };
 
 let cameraMode = "pilot"; // "pilot" (vaisseau) | "orbit" (caméra libre SolarSys)
@@ -184,12 +190,15 @@ function init() {
         isPoi: true,
       };
       highlightMenuButton("poi", l2.data.id);
-      openMenuSection("solar"); // au départ, on montre les planètes
+      openMenuSection("universe"); // au départ, on montre l’Univers
     }
     setupRadio(getExploreContext());
     lostCow = setupMarguerite(getExploreContext());
     setupPostcard(getExploreContext());
     setupCarnet(getExploreContext());
+    ages = setupAges(getExploreContext());
+    blackHole = setupBlackHole(getExploreContext());
+    asteroidRush = setupAsteroidRush(getExploreContext());
     applyDebugParams();
   });
 
@@ -216,6 +225,17 @@ function getExploreContext() {
     position: () => (cameraMode === "pilot" ? spaceship.group.position : camera.position),
     sector: () => currentSector,
     render: () => composer.render(),
+    composer,
+    piloting: () => cameraMode === "pilot" && !asteroidRush?.active && !nasaGallery?.isOpen,
+    pilot: () => { if (cameraMode !== "pilot") setCameraMode("pilot"); document.getElementById("planet-info-panel")?.classList.add("hidden"); },
+    approach: getSunlitApproachPoint,
+    // Arrivée sans saut : la planète devient la cible
+    arrive: (planet) => {
+      focusedPlanet = planet;
+      activeTarget = { name: bodyName(planet.data.name), object3D: planet.mesh, color: "#00d2ff", data: planet.data, isPoi: false };
+      highlightMenuButton(null, null);
+    },
+    beltRadius: SCALING_SYSTEM.distance(430000000),
   };
 }
 
@@ -659,6 +679,8 @@ function onGlobalKeydown(e) {
   ) {
     return;
   }
+  // Pendant une scène (trou noir, mini-jeu), le clavier ne change rien d'autre
+  if (document.body.classList.contains("scripted")) return;
 
   // Touche V : basculer Pilotage / Orbite
   if (e.code === "KeyV" && !(nasaGallery && nasaGallery.isOpen)) {
@@ -886,7 +908,7 @@ function setupUI() {
   menuContainer.appendChild(modeBtn);
 
   // --- VOLET SYSTÈME SOLAIRE ---
-  const solarGroup = addMenuSection(menuContainer, "solar", t("Système solaire", "Solar system"), true);
+  const solarGroup = addMenuSection(menuContainer, "solar", t("Système solaire", "Solar system"), false);
 
   planetsList.forEach((name) => {
     const img = document.createElement("img");
@@ -913,7 +935,7 @@ function setupUI() {
   });
 
   // --- VOLET UNIVERS, rangé par catégories ---
-  const universeGroup = addMenuSection(menuContainer, "universe", t("Univers", "Universe"), false);
+  const universeGroup = addMenuSection(menuContainer, "universe", t("Univers", "Universe"), true);
   const categories = [
     [["observatory", "probe"], t("Sondes", "Probes")],
     [["nebula", "remnant"], t("Nébuleuses", "Nebulae")],
@@ -1264,9 +1286,14 @@ function animate() {
   // --- VAISSEAU & ESPACE PROFOND ---
   const modalOpen = nasaGallery && nasaGallery.isOpen;
   if (spaceship) {
-    spaceship.update(dt, cameraMode === "pilot" && !modalOpen);
-    if (cameraMode === "pilot") {
-      spaceship.updateChaseCamera(camera, dt);
+    if (asteroidRush?.active) asteroidRush.update(dt);
+    else if (blackHole?.active) blackHole.update(dt);
+    else {
+      spaceship.update(dt, cameraMode === "pilot" && !modalOpen);
+      if (cameraMode === "pilot") {
+        spaceship.updateChaseCamera(camera, dt);
+      }
+      blackHole?.watch();
     }
     const flash = hyperspace.update(dt, spaceship, camera, cameraMode === "pilot");
     if (bloomPass) bloomPass.strength = 0.42 + flash * 0.7;
@@ -1279,6 +1306,7 @@ function animate() {
   updateShipHudAndProximity();
   updateLabelsPosition();
   lostCow?.update(dt);
+  ages?.update();
 
   if (spaceship) {
     launchAudio.updateFlight({
