@@ -274,7 +274,7 @@ export class ShipAudio {
    * Appelé à chaque image du vol. speed : 1 = pleine vitesse de croisière ; throttle : -1 à 1 ;
    * warp : null | charge | tunnel | exit ; warpT : avancement de la phase ; near : lieu à portée.
    */
-  update({ speed = 0, throttle = 0, braking = false, boosting = false, warp = null, warpT = 0, near = null, presence = 1, turbulence = 0 }) {
+  update({ speed = 0, throttle = 0, braking = false, boosting = false, warp = null, warpT = 0, near = null, presence = 1, turbulence = 0, alarm = false }) {
     const now = this.ctx.currentTime;
     const dt = Math.min(0.1, Math.max(0, now - (this.lastUpdate ?? now)));
     this.lastUpdate = now;
@@ -321,6 +321,13 @@ export class ShipAudio {
       if (near && near !== prev.near) this._proximity(now + 1.6);
     }
     this.prev = { warp, boosting: boosting && !warp, braking, throttle, near: warp ? prev.near : near };
+
+    // Klaxon du cockpit : deux tons, tant que l'alarme est allumée
+    if (alarm && now >= (this.nextAlarm ?? 0)) {
+      this.nextAlarm = now + 1.1;
+      this._beep(now, NOTES.A5, 0.28, 0.09, { type: "square" });
+      this._beep(now + 0.34, NOTES.E5, 0.28, 0.09, { type: "square" });
+    }
 
     if (warp) return;
     this._every("telemetry", now, 5, 11, this._telemetry);

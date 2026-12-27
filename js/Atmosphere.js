@@ -16,12 +16,13 @@ const FOG = {
     uTan: { value: new THREE.Vector2(1, 1) },
     uFlow: { value: new THREE.Vector3() },
     uFlash: { value: 0 },
+    uClear: { value: 0.45 },
     uFlashDir: { value: new THREE.Vector3(0, 0, -1) },
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
     uniform sampler2D tDiffuse;
-    uniform float uDensity, uFlash;
+    uniform float uDensity, uFlash, uClear;
     uniform vec3 uColorA, uColorB, uFlow, uFlashDir;
     uniform mat3 uRot;
     uniform vec2 uTan;
@@ -46,7 +47,7 @@ const FOG = {
       vec3 gas = mix(uColorA, uColorB, smoothstep(0.35, 0.7, far)) * (0.04 + 0.34 * cloud);
       gas *= 1.0 - 0.75 * dust;
       // Le vaisseau, au centre un peu bas, reste lisible
-      float clear = mix(0.45, 1.0, smoothstep(0.08, 0.5, length((vUv - vec2(0.5, 0.42)) * vec2(1.4, 1.8))));
+      float clear = mix(uClear, 1.0, smoothstep(0.08, 0.5, length((vUv - vec2(0.5, 0.42)) * vec2(1.4, 1.8))));
       float a = clamp(uDensity * (0.3 + 0.55 * cloud + 0.25 * dust) * clear, 0.0, 0.9);
       vec3 col = mix(base.rgb, gas, a);
       // Éclair lointain qui illumine le gaz par l'intérieur
@@ -110,6 +111,8 @@ export class Atmosphere {
     this.warning.className = "game-ui hidden";
     this.warning.textContent = t("⚠ TURBULENCES", "⚠ TURBULENCE");
     document.getElementById("world").append(this.warning);
+    this.alarm = false; // à bord seulement
+    this.cabin = null;
   }
 
   reset() {
@@ -118,6 +121,7 @@ export class Atmosphere {
     this.pass.enabled = false;
     this.puffs.forEach((p) => { p.visible = false; });
     this.warning.classList.add("hidden");
+    this._cabin(false, 0, 0);
   }
 
   /** Cherche la nébuleuse traversée et la plus forte source de secousses autour de `at`. */
@@ -153,7 +157,7 @@ export class Atmosphere {
   }
 
   /** `piloting` : la caméra suit le vaisseau, on peut la secouer. */
-  update(dt, { camera, ship, pois, planets, piloting }) {
+  update(dt, { camera, ship, pois, planets, piloting, aboard }) {
     this.clock += dt;
     const at = piloting ? ship.group.position : camera.position;
     const warping = piloting && ship.isWarping;
@@ -168,9 +172,25 @@ export class Atmosphere {
     if (this.previous) this.step.subVectors(camera.position, this.previous).clampLength(0, 260 * dt);
     (this.previous ??= new THREE.Vector3()).copy(camera.position);
 
+    this.pass.uniforms.uClear.value = aboard ? 0.8 : 0.45; // à bord, pas de vaisseau à dégager
     this._fog(dt, camera);
     if (piloting) this._shake(camera, ship);
     this.warning.classList.toggle("hidden", !piloting || this.level < 0.3);
+    // Deux seuils : l'alarme ne bégaie pas quand la force oscille
+    this._cabin(piloting && aboard, this.level, this.alarm ? 0.22 : 0.32);
+  }
+
+  /** Alarme et habitacle qui tremble, en vue cockpit. */
+  _cabin(aboard, level, threshold) {
+    this.alarm = aboard && level > threshold;
+    document.body.classList.toggle("alarm", this.alarm);
+    this.cabin ??= document.getElementById("cockpit");
+    if (!this.cabin) return;
+    const force = aboard && !this.calm && level > 0.02 ? level : 0;
+    const c = this.clock;
+    this.cabin.style.transform = force
+      ? `translate(${(Math.sin(c * 33) + Math.sin(c * 57)) * 3 * force}px, ${(Math.sin(c * 41) + Math.sin(c * 23)) * 3 * force}px) scale(${1 + 0.03 * force})`
+      : "";
   }
 
   _fog(dt, camera) {

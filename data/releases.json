@@ -1,19 +1,39 @@
 [
  {
-  "version": "3.25",
+  "version": "3.26",
   "date": "2026-12-28",
   "fr": {
    "title": "Ça secoue",
    "items": [
     "Traverser une nébuleuse, c’est maintenant plonger dans le brouillard : volutes de gaz, poussières et éclairs.",
-    "Turbulences près du Soleil, des planètes géantes, de la comète, du pulsar du Crabe et de M87*."
+    "Turbulences près du Soleil, des planètes géantes, de la comète, du pulsar du Crabe et de M87*.",
+    "Au cockpit, les secousses font trembler l’habitacle et déclenchent l’alarme : voyant rouge et klaxon."
    ]
   },
   "en": {
    "title": "Bumpy ride",
    "items": [
     "Flying through a nebula now means diving into fog: swirls of gas, dust lanes and lightning.",
-    "Turbulence near the Sun, the giant planets, the comet, the Crab pulsar and M87*."
+    "Turbulence near the Sun, the giant planets, the comet, the Crab pulsar and M87*.",
+    "In the cockpit, turbulence shakes the whole cabin and sets off the alarm: red light and klaxon."
+   ]
+  }
+ },
+ {
+  "version": "3.25",
+  "date": "2026-12-28",
+  "fr": {
+   "title": "Bienvenue à bord",
+   "items": [
+    "Nouvelle vue Cockpit : le bouton de vue (ou la touche V) fait passer du vaisseau au cockpit, puis à l'orbite.",
+    "À bord, l’essentiel est sur les écrans du tableau de bord : navigation, vol, temps et son."
+   ]
+  },
+  "en": {
+   "title": "Welcome aboard",
+   "items": [
+    "New Cockpit view: the view button (or the V key) goes from ship to cockpit, then to orbit.",
+    "On board, the essentials sit on the dashboard screens: navigation, flight, time and sound."
    ]
   }
  },
