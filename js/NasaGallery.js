@@ -200,9 +200,11 @@ export class NasaGallery {
   }
 
   async _searchNasaApi(query, telId) {
-    const url = `https://images-api.nasa.gov/search?q=${encodeURIComponent(
-      query
-    )}&media_type=image&page_size=8`;
+    // « id:XXX » désigne une image précise de l'archive, sinon c'est une recherche libre
+    const filter = query.startsWith("id:")
+      ? `nasa_id=${encodeURIComponent(query.slice(3))}`
+      : `q=${encodeURIComponent(query)}&page_size=8`;
+    const url = `https://images-api.nasa.gov/search?${filter}&media_type=image`;
 
     const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

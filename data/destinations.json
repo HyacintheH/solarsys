@@ -110,9 +110,18 @@
       ],
       "nasaQueries": {
         "voyager": [
-          "Voyager 1 spacecraft",
-          "Voyager golden record",
-          "Voyager 1 Jupiter Saturn"
+          "id:PIA00452",
+          "id:PIA00014",
+          "id:PIA01374",
+          "id:PIA21741",
+          "id:PIA14113",
+          "id:PIA17464",
+          "id:PIA00235",
+          "id:PIA23681",
+          "id:PIA00359",
+          "id:PIA01967",
+          "id:PIA14111",
+          "id:PIA21740"
         ]
       }
     },
