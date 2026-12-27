@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.10",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "TRAPPIST-1 bien visible",
+   "items": [
+    "L'étoile a maintenant une surface, et ses sept planètes sont plus grosses et plus resserrées."
+   ]
+  },
+  "en": {
+   "title": "A clearer TRAPPIST-1",
+   "items": [
+    "The star now has a surface, and its seven planets are larger and closer together."
+   ]
+  }
+ },
+ {
   "version": "3.9",
   "date": "2026-12-27",
   "fr": {

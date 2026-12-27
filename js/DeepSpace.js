@@ -926,19 +926,17 @@ export class DeepSpace {
   /** TRAPPIST-1 : une naine rouge et ses sept planètes, les plus proches tournant le plus vite. */
   _buildStarSystem(r) {
     const group = new THREE.Group();
-    group.add(
-      new THREE.Mesh(new THREE.SphereGeometry(r * 0.3, 48, 48), new THREE.MeshBasicMaterial({ color: 0xff5a2e })),
-      this._glow(0xff6b3d, r * 1.6, 0.8)
-    );
+    const star = new THREE.Mesh(new THREE.SphereGeometry(r * 0.2, 48, 48), new THREE.MeshBasicMaterial({ color: 0xff5a2e }));
+    group.add(star, this._glow(0xff6b3d, r * 1.05, 0.55));
     const colors = [0xc9a27e, 0xd8c6a0, 0x8fb3c9, 0x7fc4a8, 0x6f9fd8, 0xb9d4e6, 0xdfe8ee];
     const planets = colors.map((color, i) => {
-      const orbit = r * (0.55 + i * 0.2);
+      const orbit = r * (0.34 + i * 0.13);
       const line = new THREE.Mesh(
         new THREE.RingGeometry(orbit - 1, orbit + 1, 128).rotateX(-Math.PI / 2),
         new THREE.MeshBasicMaterial({ color: 0xffb59a, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false })
       );
       const planet = new THREE.Mesh(
-        new THREE.SphereGeometry(r * (0.045 + (i % 3) * 0.008), 24, 24),
+        new THREE.SphereGeometry(r * (0.052 + (i % 3) * 0.008), 32, 32),
         new THREE.MeshStandardMaterial({ color, roughness: 0.8, emissive: color, emissiveIntensity: 0.25 })
       );
       group.add(line, planet);
@@ -949,8 +947,16 @@ export class DeepSpace {
       p.planet.position.set(Math.cos(p.angle) * p.orbit, 0, Math.sin(p.angle) * p.orbit);
     });
     animate(0);
-    const load = () => planets.forEach((p, i) =>
-      loadGen(`trappist/${i + 1}`).then((tex) => {
+    const load = () => {
+      // La surface du Soleil, teintée en rouge, pour l'étoile
+      loadGen("sun").then((tex) => {
+        if (!tex) return;
+        star.material.map = tex;
+        star.material.color.set(0xff8a66);
+        star.material.needsUpdate = true;
+      });
+      planets.forEach((p, i) =>
+        loadGen(`trappist/${i + 1}`).then((tex) => {
         if (!tex) return;
         const m = p.planet.material;
         m.map = m.emissiveMap = tex;
@@ -958,7 +964,8 @@ export class DeepSpace {
         m.emissive.set(0xffffff);
         m.emissiveIntensity = 0.35;
         m.needsUpdate = true;
-      }));
+        }));
+    };
     return { group, animate, load };
   }
 
