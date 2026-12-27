@@ -1,21 +1,35 @@
 [
  {
-  "version": "3.28",
+  "version": "3.29",
   "date": "2026-12-28",
   "fr": {
-   "title": "Les Piliers en relief",
+   "title": "Le vaisseau recollé",
    "items": [
-    "Les Piliers de la Création sont devenus un vrai volume de gaz : tourne autour, passe entre les colonnes, elles gardent leur forme.",
-    "Le vaisseau est secoué quand il touche les colonnes, et retrouve le calme entre elles.",
-    "Une version allégée prend le relais sur les téléphones et les appareils moins puissants."
+    "Les ailes, les dérives et les feux du vaisseau sont enfin dans le bon sens et attachés à la coque."
    ]
   },
   "en": {
-   "title": "Pillars in the round",
+   "title": "The ship, back in one piece",
    "items": [
-    "The Pillars of Creation are now a true volume of gas: fly around them or between the columns, they keep their shape.",
-    "The ship shakes when it hits the columns, and calms down between them.",
-    "A lighter version takes over on phones and less powerful devices."
+    "The ship's wings, tail fins and lights now point the right way and are attached to the hull."
+   ]
+  }
+ },
+ {
+  "version": "3.28",
+  "date": "2026-12-28",
+  "fr": {
+   "title": "Aux commandes",
+   "items": [
+    "Dans Star Wars et Dune, pilote ton vaisseau d’un monde à l’autre, avec saut hyperespace.",
+    "La carte reste accessible d’un bouton."
+   ]
+  },
+  "en": {
+   "title": "At the controls",
+   "items": [
+    "Fly your ship from world to world in Star Wars and Dune, with hyperspace jumps.",
+    "The map is still one button away."
    ]
   }
  },

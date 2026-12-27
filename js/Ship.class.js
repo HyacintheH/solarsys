@@ -385,10 +385,10 @@ export class Spaceship {
       this.visualGroup.add(chine);
 
       const led = new THREE.Mesh(
-        new THREE.BoxGeometry(0.11, 0.07, 5.4),
+        new THREE.BoxGeometry(0.11, 0.07, 4.6),
         accentCyanMat
       );
-      led.position.set(x > 0 ? x + 0.78 : x - 0.78, 0.02, 0.4);
+      led.position.set(x + Math.sign(x) * 0.72, 0.15, 0.4);
       this.visualGroup.add(led);
     });
 
@@ -413,6 +413,16 @@ export class Spaceship {
     dish.rotation.x = Math.PI * 0.58;
     dish.position.set(0, 1.32, 0.4);
     this.visualGroup.add(dish);
+
+    // Mâts : l'antenne et le feu dorsal tiennent à la coque
+    [[1.08, 1.27, 0.76], [0.85, 1.38, 4.9]].forEach(([bas, haut, z]) => {
+      const mast = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.08, haut - bas, 8),
+        darkAlloyMat
+      );
+      mast.position.set(0, (bas + haut) / 2, z);
+      this.visualGroup.add(mast);
+    });
 
     // === 5. VERRIÈRE COCKPIT PANORAMIQUE & INTÉRIEUR ÉCLAIRÉ ===
     const tub = new THREE.Mesh(
@@ -466,16 +476,17 @@ export class Spaceship {
       bevelSize: 0.1,
       bevelSegments: 3,
     });
-    wingGeo.rotateX(Math.PI / 2);
+    // -PI/2 : le y du dessin part vers l'arrière (+Z), ailes en flèche
+    wingGeo.rotateX(-Math.PI / 2);
 
     const rightWing = new THREE.Mesh(wingGeo, hullMat);
-    rightWing.position.set(1.18, 0.06, -0.2);
+    rightWing.position.set(1.18, -0.1, -0.2);
     rightWing.rotation.z = 0.045; // dièdre élégant
     this.visualGroup.add(rightWing);
 
     const leftWing = new THREE.Mesh(wingGeo, hullMat);
     leftWing.scale.x = -1;
-    leftWing.position.set(-1.18, 0.06, -0.2);
+    leftWing.position.set(-1.18, -0.1, -0.2);
     leftWing.rotation.z = -0.045;
     this.visualGroup.add(leftWing);
 
@@ -485,7 +496,7 @@ export class Spaceship {
         new THREE.BoxGeometry(2.6, 0.06, 1.45),
         goldMat
       );
-      panel.position.set(side * 4.55, 0.22, 3.6);
+      panel.position.set(side * 4.55, 0.29, 3.6);
       panel.rotation.y = side * -0.22;
       panel.rotation.z = side * 0.045;
       this.visualGroup.add(panel);
@@ -503,9 +514,9 @@ export class Spaceship {
         bevelSize: 0.03,
         bevelThickness: 0.03,
       });
-      tipGeo.rotateY(Math.PI / 2);
+      tipGeo.rotateY(-Math.PI / 2);
       const tip = new THREE.Mesh(tipGeo, darkAlloyMat);
-      tip.position.set(side * 9.3, 0.35, 4.35);
+      tip.position.set(side * 9.33, 0.38, 4.35);
       tip.rotation.z = side * -0.28;
       this.visualGroup.add(tip);
     });
@@ -524,7 +535,7 @@ export class Spaceship {
       bevelThickness: 0.04,
       bevelSegments: 2,
     });
-    tailGeo.rotateY(Math.PI / 2);
+    tailGeo.rotateY(-Math.PI / 2);
 
     [-1, 1].forEach((side) => {
       const fin = new THREE.Mesh(tailGeo, hullMat);
@@ -536,7 +547,7 @@ export class Spaceship {
         new THREE.BoxGeometry(0.18, 0.16, 1.55),
         goldMat
       );
-      cap.position.set(side * 3.38, 2.48, 3.25);
+      cap.position.set(side * 3.43, 2.52, 5.07);
       cap.rotation.z = side * -0.56;
       this.visualGroup.add(cap);
     });
@@ -734,11 +745,11 @@ export class Spaceship {
     // Liseré cyan le long des bords d'attaque des ailes
     [-1, 1].forEach((side) => {
       const leading = new THREE.Mesh(
-        new THREE.BoxGeometry(6.6, 0.055, 0.09),
+        new THREE.BoxGeometry(6.95, 0.055, 0.09),
         accentCyanMat
       );
-      leading.position.set(side * 4.85, 0.24, 1.75);
-      leading.rotation.y = side * -0.43;
+      leading.position.set(side * 6.0, 0.36, 2.18);
+      leading.rotation.y = side * -0.534;
       leading.rotation.z = side * 0.045;
       this.visualGroup.add(leading);
 
@@ -746,7 +757,7 @@ export class Spaceship {
         new THREE.BoxGeometry(3.4, 0.06, 0.1),
         accentGoldMat
       );
-      trailing.position.set(side * 5.15, 0.2, 4.75);
+      trailing.position.set(side * 5.15, 0.32, 4.75);
       trailing.rotation.z = side * 0.045;
       this.visualGroup.add(trailing);
 
