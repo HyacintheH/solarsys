@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.5",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Des liens dès l'accueil",
+   "items": [
+    "Le blog, la page À propos, les nouveautés et la version anglaise sont accessibles avant le décollage."
+   ]
+  },
+  "en": {
+   "title": "Links from the start screen",
+   "items": [
+    "Blog, About, What's new and the French version are one click away before lift-off."
+   ]
+  }
+ },
+ {
   "version": "3.4",
   "date": "2026-12-27",
   "fr": {
