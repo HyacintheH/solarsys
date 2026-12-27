@@ -1195,7 +1195,8 @@ export class Spaceship {
     const k = this.warpPhaseT;
     const boostPull = phase === "charge" ? -6 * k * k : phase === "tunnel" ? -4 : this.isBoosting ? 12 : 0;
     this._camOffset
-      .set(0, 10.5, 36 + boostPull)
+      // À bord : l'œil est juste devant le nez, sans retard sur le vaisseau
+      .set(0, this.cockpitView ? 1.6 : 10.5, this.cockpitView ? -3.5 : 36 + boostPull)
       .applyQuaternion(this.group.quaternion);
     const desiredPos = this._camOffset.add(this.group.position);
 
@@ -1205,11 +1206,11 @@ export class Spaceship {
       camera.position.add(this.group.position).sub(this._camShipPos);
     }
     this._camShipPos.copy(this.group.position);
-    const smooth = this.snapCamera ? 1 : 1 - Math.exp(-dt * 8.0);
+    const smooth = this.snapCamera || this.cockpitView ? 1 : 1 - Math.exp(-dt * 8.0);
     this.snapCamera = false;
     camera.position.lerp(desiredPos, smooth);
 
-    this._camLookAt.set(0, 1.0, -20).applyQuaternion(this.group.quaternion);
+    this._camLookAt.set(0, this.cockpitView ? 1.6 : 1.0, -20).applyQuaternion(this.group.quaternion);
     this._camLookAt.add(this.group.position);
     camera.lookAt(this._camLookAt);
 
@@ -1221,8 +1222,8 @@ export class Spaceship {
     }
 
     // Le champ se resserre pendant la charge, puis s'ouvre d'un coup au saut
-    const targetFov =
-      phase === "charge" ? 48 - 9 * k : phase === "tunnel" ? 74 : phase === "exit" ? 48 : this.isBoosting ? 62 : 48;
+    const targetFov = (this.cockpitView ? 14 : 0) + (
+      phase === "charge" ? 48 - 9 * k : phase === "tunnel" ? 74 : phase === "exit" ? 48 : this.isBoosting ? 62 : 48);
     if (Math.abs(camera.fov - targetFov) > 0.1) {
       camera.fov = THREE.MathUtils.lerp(
         camera.fov,

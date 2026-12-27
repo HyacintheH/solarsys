@@ -6,6 +6,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { Planet } from "./Planet.class.js";
 import { Spaceship } from "./Ship.class.js";
+import { setupCockpit } from "./Cockpit.js";
 import { DeepSpace } from "./DeepSpace.js";
 import { NasaGallery } from "./NasaGallery.js";
 import { LaunchSequence } from "./LaunchSequence.js";
@@ -52,6 +53,7 @@ let mainAsteroidBelt;
 
 // Nouveaux systèmes : Vaisseau + Espace Profond + Galerie NASA
 let spaceship = null;
+let cockpit = null;
 let deepSpace = null;
 let nasaGallery = null;
 let launchSequence = null;
@@ -213,6 +215,7 @@ function init() {
     asteroidRush = setupAsteroidRush(getExploreContext());
     wormhole = setupWormhole(getExploreContext());
     realScale = setupRealScale({ ...getExploreContext(), controls, bloomPass });
+    cockpit = setupCockpit({ camera, ship: spaceship, container: document.getElementById("world"), onChange: onWindowResize });
     applyDebugParams();
   });
 
@@ -264,6 +267,7 @@ function applyDebugParams() {
   const params = new URLSearchParams(window.location.search);
   if (!params.has("skip")) return;
   if (launchSequence.isActive) launchSequence.finish();
+  if (params.get("view") === "cockpit") setCameraMode("cockpit");
   if (params.has("galaxy")) wormhole.cross(params.get("galaxy"));
   const goto = params.get("goto");
   if (!goto) return;
@@ -630,7 +634,20 @@ function animateAsteroids() {
   kuiperBelt.rotation.y += 0.0001 * timeScale;
 }
 
-function setCameraMode(mode) {
+// Trois vues : derrière le vaisseau, à bord, caméra libre
+function getView() {
+  if (cameraMode === "orbit") return "orbit";
+  return cockpit?.enabled ? "cockpit" : "pilot";
+}
+
+function cycleView() {
+  const views = ["pilot", "cockpit", "orbit"];
+  setCameraMode(views[(views.indexOf(getView()) + 1) % views.length]);
+}
+
+function setCameraMode(view) {
+  // Le cockpit reste du pilotage : seule la façon de regarder change
+  const mode = view === "orbit" ? "orbit" : "pilot";
   document.body.dataset.camera = mode;
   cameraMode = mode;
   const shipHud = document.getElementById("ship-hud");
@@ -644,10 +661,12 @@ function setCameraMode(mode) {
     if (controlsBar) controlsBar.classList.remove("hidden");
     if (modeBtn) {
       modeBtn.classList.add("pilot-active");
-      modeBtn.innerHTML = t("MODE<br>PILOTAGE", "PILOT<br>MODE");
+      modeBtn.innerHTML = view === "cockpit" ? t("MODE <br>COCKPIT", "COCKPIT <br>MODE") : t("MODE<br>PILOTAGE", "PILOT<br>MODE");
     }
+    cockpit?.set(view === "cockpit");
     if (spaceship) spaceship.group.visible = true;
   } else {
+    cockpit?.set(false);
     controls.enabled = true;
     renderer.domElement.classList.remove("pilot-cursor");
     if (shipHud) shipHud.classList.add("hidden");
@@ -710,9 +729,9 @@ function onGlobalKeydown(e) {
     if (e.code === "Enter" || e.code === "Escape") return;
   }
 
-  // Touche V : basculer Pilotage / Orbite
+  // Touche V : Pilotage, Cockpit, Orbite
   if (e.code === "KeyV" && !(nasaGallery && nasaGallery.isOpen)) {
-    setCameraMode(cameraMode === "pilot" ? "orbit" : "pilot");
+    cycleView();
   }
 
   // Touche Entrée : ouvrir la galerie du POI proche
@@ -923,15 +942,15 @@ function setupUI() {
   brand.addEventListener("click", resetView);
   menuContainer.appendChild(brand);
 
-  // Toggle Mode Pilotage / Orbite
+  // Bouton de vue : Pilotage, Cockpit, Orbite
   const modeBtn = document.createElement("button");
   modeBtn.id = "btn-camera-mode";
   modeBtn.type = "button";
   modeBtn.className = "mode-toggle-btn pilot-active";
-  modeBtn.title = t("Basculer entre pilotage du vaisseau et caméra orbitale (touche V)", "Switch between ship and orbit camera (V key)");
+  modeBtn.title = t("Changer de vue : vaisseau, cockpit, orbite (touche V)", "Change view: ship, cockpit, orbit (V key)");
   modeBtn.innerHTML = t("MODE<br>PILOTAGE", "PILOT<br>MODE");
   modeBtn.addEventListener("click", () => {
-    setCameraMode(cameraMode === "pilot" ? "orbit" : "pilot");
+    cycleView();
   });
   menuContainer.appendChild(modeBtn);
 
@@ -1278,6 +1297,8 @@ function animate() {
     launchSequence.update(dt);
     return;
   }
+
+  cockpit?.update();
 
   // De l'autre côté du trou de ver, le système solaire attend
   if (wormhole?.active) {
