@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.0",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Bons baisers de Saturne",
+   "items": [
+    "Une photo depuis ton cockpit devient une carte postale à télécharger ou à envoyer."
+   ]
+  },
+  "en": {
+   "title": "Greetings from Saturn",
+   "items": [
+    "A photo from your cockpit becomes a postcard to download or send."
+   ]
+  }
+ },
+ {
   "version": "2.9",
   "date": "2026-12-27",
   "fr": {

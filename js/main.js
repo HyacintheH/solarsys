@@ -12,6 +12,7 @@ import { LaunchSequence } from "./LaunchSequence.js";
 import { setupMobile } from "./Mobile.js";
 import { setupRadio } from "./Radio.js";
 import { setupMarguerite } from "./Marguerite.js";
+import { setupPostcard } from "./Postcard.js";
 import { LaunchAudio } from "./LaunchAudio.js";
 import { upgrade, loadWithFallback } from "./TextureLibrary.js";
 import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
@@ -182,6 +183,7 @@ function init() {
     }
     setupRadio(getExploreContext());
     lostCow = setupMarguerite(getExploreContext());
+    setupPostcard(getExploreContext());
     applyDebugParams();
   });
 
