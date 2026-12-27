@@ -50,3 +50,14 @@ export async function upgrade(material, prop, name, options, onDone) {
   if (onDone) onDone(tex);
   return tex;
 }
+
+// Charge la version img/gen/ ; l'ancien fichier n'est téléchargé que si elle manque
+export async function loadWithFallback(name, oldPath, options = {}) {
+  const tex = await loadGen(name, options);
+  if (tex) return { tex, old: false };
+  const fallback = await loader.loadAsync(oldPath).catch(() => null);
+  if (!fallback) return null;
+  if (options.color !== false) fallback.colorSpace = THREE.SRGBColorSpace;
+  fallback.anisotropy = 8;
+  return { tex: fallback, old: true };
+}

@@ -10,7 +10,7 @@ import { DeepSpace } from "./DeepSpace.js";
 import { NasaGallery } from "./NasaGallery.js";
 import { LaunchSequence } from "./LaunchSequence.js";
 import { LaunchAudio } from "./LaunchAudio.js";
-import { upgrade } from "./TextureLibrary.js";
+import { upgrade, loadWithFallback } from "./TextureLibrary.js";
 
 // --- CONFIGURATION ---
 const planetsList = [
@@ -298,20 +298,21 @@ function loadDestinations() {
 }
 
 function createStarfield() {
-  const loader = new THREE.TextureLoader();
-  const tex = loader.load("img/galaxy_starfield.png");
-  tex.colorSpace = THREE.SRGBColorSpace;
   const geometry = new THREE.SphereGeometry(650000, 64, 64);
   const material = new THREE.MeshBasicMaterial({
-    map: tex,
     side: THREE.BackSide,
-    color: 0xc2d1e8,
+    color: 0x000000,
   });
   const starfield = new THREE.Mesh(geometry, material);
   // Voie lactée en diagonale plutôt que dans le plan des orbites
   starfield.rotation.set(0.25, 0.6, 0.42);
   scene.add(starfield);
-  upgrade(material, "map", "skybox", {}, () => material.color.setHex(0xb8c0d0));
+  loadWithFallback("skybox", "img/galaxy_starfield.png").then((result) => {
+    if (!result) return;
+    material.map = result.tex;
+    material.color.setHex(result.old ? 0xc2d1e8 : 0xb8c0d0);
+    material.needsUpdate = true;
+  });
 }
 
 // Trois formes de rochers : sommets déplacés selon leur position (pas de fissures)
@@ -1177,6 +1178,8 @@ function animate() {
       if (p.sunMaterial || p.coronaMaterial) p.update(0, dt);
     });
   }
+
+  planetObjects.forEach((p) => p.requestDetail(camera.position));
 
   // --- VAISSEAU & ESPACE PROFOND ---
   const modalOpen = nasaGallery && nasaGallery.isOpen;

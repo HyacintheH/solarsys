@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { loadGen, upgrade } from "./TextureLibrary.js";
+import { loadGen, upgrade, loadWithFallback } from "./TextureLibrary.js";
 
 // Palette orbitale discrète pour chaque planète
 const ORBIT_COLORS = {
@@ -28,14 +28,30 @@ function darkenNight(material) {
   material.emissiveIntensity = 0.03;
 }
 
-function applyHdMap(material, name) {
-  if (!HD_MAPS.includes(name)) return;
-  upgrade(material, "map", `planets/${name}`, {}, (tex) => {
-    material.emissiveMap = tex;
-    // Les anciens reliefs ne coïncident pas forcément avec les nouvelles cartes
-    material.bumpMap = null;
-    darkenNight(material);
+// Pose la carte d'un matériau créé sans texture : version légère, sinon l'ancienne
+function applyMap(material, name, oldFile, { emissive, bump, bumpScale }) {
+  const oldPath = `img/planisphere/${oldFile}`;
+  const hd = HD_MAPS.includes(name);
+  const genName = hd ? `planets/low/${name}` : `sat/${oldFile.replace(/\.\w+$/, "")}`;
+  loadWithFallback(genName, oldPath).then((result) => {
+    if (!result) return;
+    material.map = material.emissiveMap = result.tex;
+    material.color.setHex(0xffffff);
+    material.emissive.setHex(0xffffff);
+    material.emissiveIntensity = emissive;
+    if (hd && !result.old) {
+      darkenNight(material);
+    } else if (bump) {
+      material.bumpMap = new THREE.TextureLoader().load(`img/planisphere/${bump}`);
+      material.bumpScale = bumpScale;
+    }
+    material.needsUpdate = true;
   });
+}
+
+// Carte 4K, demandée seulement à l'approche
+function applyDetail(material, name) {
+  upgrade(material, "map", `planets/${name}`, {}, (tex) => (material.emissiveMap = tex));
 }
 
 // Terre : jour, lumières des villes la nuit, reflet du Soleil sur les océans
@@ -270,6 +286,7 @@ export class Planet {
     }
 
     // Construction 3D
+    this.detailTargets = [];
     this.createSurface();
 
     if (this.data.features) {
@@ -288,6 +305,13 @@ export class Planet {
     // Orbite elliptique képlérienne pré-calculée et colorée
     this.orbitLine = this.createOrbitEllipse();
     this.isTracing = false;
+  }
+
+  // Charge les cartes 4K quand le point de vue s'approche
+  requestDetail(position) {
+    if (!this.detailTargets.length) return;
+    if (position.distanceTo(this.mesh.position) > Math.max(this.visualRadius * 30, 250)) return;
+    this.detailTargets.splice(0).forEach((load) => load());
   }
 
   createSurface() {
@@ -349,31 +373,20 @@ export class Planet {
       const sunLight = new THREE.PointLight(0xfff8ec, 3.6, 0, 0);
       sunLight.castShadow = false;
       this.mesh.add(sunLight);
-    } else {
-      const texture = loader.load(`img/planisphere/${this.data.texture.map}`);
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = 8;
-
-      if (this.data.name === "earth") {
-        // Terre haute qualité avec reflet spéculaire océans + léger fill côté nuit
-        const specMap = loader.load("img/planisphere/earthspec1k.jpg");
-        material = new THREE.MeshPhongMaterial({
-          map: texture,
-          bumpMap: loader.load("img/planisphere/earthbump.jpg"),
-          bumpScale: 0.35,
-          specularMap: specMap,
-          specular: new THREE.Color(0x3a6ea5),
-          shininess: 22,
-          emissiveMap: texture,
-          emissive: new THREE.Color(0xffffff),
-          emissiveIntensity: 0.14,
-        });
-        Promise.all([
-          loadGen("planets/earth"),
-          loadGen("planets/earth-night"),
-        ]).then(([day, night]) => {
-          if (!day || !night) return;
-          this.surfaceMesh.material = new THREE.ShaderMaterial({
+    } else if (this.data.name === "earth") {
+      // Terre : reflet des océans et lumières des villes la nuit
+      const specMap = loader.load("img/planisphere/earthspec1k.jpg");
+      material = new THREE.MeshPhongMaterial({
+        color: 0x1d3a5f,
+        specular: new THREE.Color(0x3a6ea5),
+        shininess: 22,
+      });
+      Promise.all([
+        loadGen("planets/low/earth"),
+        loadGen("planets/low/earth-night"),
+      ]).then(([day, night]) => {
+        if (day && night) {
+          const earth = new THREE.ShaderMaterial({
             uniforms: {
               uDay: { value: day },
               uNight: { value: night },
@@ -382,26 +395,42 @@ export class Planet {
             vertexShader: EARTH_VERTEX_SHADER,
             fragmentShader: EARTH_FRAGMENT_SHADER,
           });
-        });
-      } else {
-        const isGas =
-          this.data.type === "gas_giant" || this.data.type === "ice_giant";
-        material = new THREE.MeshStandardMaterial({
-          map: texture,
-          roughness: isGas ? 0.85 : 0.9,
-          metalness: isGas ? 0.02 : 0.04,
-          emissiveMap: texture,
-          emissive: new THREE.Color(0xffffff),
-          emissiveIntensity: isGas ? 0.18 : 0.14,
-        });
-
-        if (this.data.texture.bump) {
-          material.bumpMap = loader.load(
-            `img/planisphere/${this.data.texture.bump}`
-          );
-          material.bumpScale = this.data.name === "mars" ? 0.35 : 0.2;
+          this.surfaceMesh.material = earth;
+          this.detailTargets.push(() => {
+            Promise.all([loadGen("planets/earth"), loadGen("planets/earth-night")]).then(([d, n]) => {
+              if (d) earth.uniforms.uDay.value = d;
+              if (n) earth.uniforms.uNight.value = n;
+            });
+          });
+          return;
         }
-        applyHdMap(material, this.data.name);
+        // Repli sur les anciennes cartes
+        const old = loader.load(`img/planisphere/${this.data.texture.map}`);
+        old.colorSpace = THREE.SRGBColorSpace;
+        material.map = material.emissiveMap = old;
+        material.color.setHex(0xffffff);
+        material.emissive.setHex(0xffffff);
+        material.emissiveIntensity = 0.14;
+        material.bumpMap = loader.load("img/planisphere/earthbump.jpg");
+        material.bumpScale = 0.35;
+        material.specularMap = specMap;
+        material.needsUpdate = true;
+      });
+    } else {
+      const isGas =
+        this.data.type === "gas_giant" || this.data.type === "ice_giant";
+      material = new THREE.MeshStandardMaterial({
+        color: 0x6b6259,
+        roughness: isGas ? 0.85 : 0.9,
+        metalness: isGas ? 0.02 : 0.04,
+      });
+      applyMap(material, this.data.name, this.data.texture.map, {
+        emissive: isGas ? 0.18 : 0.14,
+        bump: this.data.texture.bump,
+        bumpScale: this.data.name === "mars" ? 0.35 : 0.2,
+      });
+      if (HD_MAPS.includes(this.data.name)) {
+        this.detailTargets.push(() => applyDetail(material, this.data.name));
       }
     }
 
@@ -447,48 +476,43 @@ export class Planet {
       64,
       64
     );
-    const cloudMap = loader.load(`img/planisphere/${params.map}`);
-    cloudMap.colorSpace = THREE.SRGBColorSpace;
-
-    const matOpts = {
-      map: cloudMap,
+    const isEarth = this.data.name === "earth";
+    const material = new THREE.MeshStandardMaterial({
       transparent: true,
       opacity: 0.58,
       depthWrite: false,
       roughness: 0.9,
       metalness: 0,
-      emissiveMap: cloudMap,
-      emissive: new THREE.Color(0xffffff),
-      emissiveIntensity: 0.12,
-    };
-
-    if (this.data.name === "earth") {
-      matOpts.alphaMap = loader.load(
-        "img/planisphere/earthcloudmaptrans.jpg"
-      );
-      matOpts.blending = THREE.AdditiveBlending;
-    } else {
-      matOpts.blending = THREE.AdditiveBlending;
-    }
-
-    this.cloudsMesh = new THREE.Mesh(
-      geometry,
-      new THREE.MeshStandardMaterial(matOpts)
-    );
+      blending: THREE.AdditiveBlending,
+    });
+    this.cloudsMesh = new THREE.Mesh(geometry, material);
+    this.cloudsMesh.visible = false;
     this.mesh.add(this.cloudsMesh);
 
-    if (this.data.name === "earth") {
-      loadGen("planets/earth-clouds", { color: false }).then((tex) => {
-        if (!tex) return;
-        this.cloudsMesh.material = new THREE.ShaderMaterial({
-          uniforms: { uClouds: { value: tex } },
-          vertexShader: EARTH_VERTEX_SHADER,
-          fragmentShader: EARTH_CLOUDS_FRAGMENT_SHADER,
-          transparent: true,
-          depthWrite: false,
-        });
+    const useOldMaps = () => {
+      const cloudMap = loader.load(`img/planisphere/${params.map}`);
+      cloudMap.colorSpace = THREE.SRGBColorSpace;
+      material.map = material.emissiveMap = cloudMap;
+      material.emissive.setHex(0xffffff);
+      material.emissiveIntensity = 0.12;
+      if (isEarth) material.alphaMap = loader.load("img/planisphere/earthcloudmaptrans.jpg");
+      material.needsUpdate = true;
+      this.cloudsMesh.visible = true;
+    };
+
+    if (!isEarth) return useOldMaps();
+
+    loadGen("planets/earth-clouds", { color: false }).then((tex) => {
+      if (!tex) return useOldMaps();
+      this.cloudsMesh.material = new THREE.ShaderMaterial({
+        uniforms: { uClouds: { value: tex } },
+        vertexShader: EARTH_VERTEX_SHADER,
+        fragmentShader: EARTH_CLOUDS_FRAGMENT_SHADER,
+        transparent: true,
+        depthWrite: false,
       });
-    }
+      this.cloudsMesh.visible = true;
+    });
   }
 
   createRings() {
@@ -590,12 +614,6 @@ export class Planet {
 
     this.data.satellites.forEach((satData) => {
       const safeRadiusKm = satData.radius_km || 200;
-      const mapTexture =
-        satData.texture && satData.texture.map
-          ? loader.load(`img/planisphere/${satData.texture.map}`)
-          : null;
-      if (mapTexture) mapTexture.colorSpace = THREE.SRGBColorSpace;
-
       const pivot = new THREE.Group();
       let rad = this.scales.radius(safeRadiusKm);
       if (isNaN(rad)) rad = 0.5;
@@ -607,21 +625,20 @@ export class Planet {
 
       const geo = new THREE.SphereGeometry(rad, 32, 32);
       const mat = new THREE.MeshStandardMaterial({
-        map: mapTexture,
-        color: mapTexture ? 0xffffff : 0x888888,
+        color: 0x888888,
         roughness: 0.88,
         metalness: 0.04,
-        emissiveMap: mapTexture || null,
-        emissive: new THREE.Color(mapTexture ? 0xffffff : 0x222222),
-        emissiveIntensity: 0.16,
       });
-
-      if (satData.texture && satData.texture.bump) {
-        mat.bumpMap = loader.load(`img/planisphere/${satData.texture.bump}`);
-        mat.bumpScale = 0.15;
+      if (satData.texture && satData.texture.map) {
+        applyMap(mat, satData.name, satData.texture.map, {
+          emissive: 0.16,
+          bump: satData.texture.bump,
+          bumpScale: 0.15,
+        });
+        if (HD_MAPS.includes(satData.name)) {
+          this.detailTargets.push(() => applyDetail(mat, satData.name));
+        }
       }
-
-      applyHdMap(mat, satData.name);
 
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.x = dist;
