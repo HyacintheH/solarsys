@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { t, LANG, LOCALE } from "./i18n.js";
+import { loadGen } from "./TextureLibrary.js";
 
 const SQUARE_LY = 5000; // une case de la grille, environ
 
@@ -216,6 +217,19 @@ export function createGalaxyView(ctx, data, onBack) {
     ui.classList.remove("has-card");
   }
 
+  // Remplace la texture dessinée par l'image de img/gen/, si elle existe
+  function paint(material, file, done) {
+    const owner = group;
+    loadGen(file).then((tex) => {
+      if (!tex) return;
+      if (owner !== group) return tex.dispose(); // la carte a été fermée entre-temps
+      material.map?.dispose();
+      material.map = tex;
+      material.needsUpdate = true;
+      done?.();
+    });
+  }
+
   function open(id) {
     clear();
     const starwars = id === "starwars";
@@ -231,6 +245,12 @@ export function createGalaxyView(ctx, data, onBack) {
     if (starwars) {
       dust = spiral(phone ? 30000 : 90000, dot);
       group.add(dust);
+      // Vue peinte de la galaxie, sous les étoiles ; sans elle, les points suffisent
+      const disc = new THREE.Mesh(new THREE.PlaneGeometry(23.5, 23.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      disc.position.set(-1, -0.25, 0);
+      disc.visible = false;
+      group.add(disc);
+      paint(disc.material, "gx/galaxie", () => { disc.visible = true; });
     } else {
       dust = null;
       // Ciel de fond et lignes qui relient chaque étoile au Soleil
@@ -252,6 +272,8 @@ export function createGalaxyView(ctx, data, onBack) {
       const planet = new THREE.Mesh(new THREE.SphereGeometry(0.13, 40, 28), new THREE.MeshStandardMaterial({ map: planetTexture(w.kind, hash(w.name)), roughness: 0.9 }));
       planet.position.copy(position);
       group.add(planet);
+      // La Terre garde sa vraie carte
+      paint(planet.material, w.name === "Terre" ? "planets/earth" : `gx/${w.kind}`);
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: PALETTES[w.kind][2], transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
       halo.position.copy(position);
       halo.scale.setScalar(0.6);

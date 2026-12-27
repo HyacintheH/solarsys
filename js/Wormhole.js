@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { createGalaxyView } from "./GalaxyView.js";
 import { t } from "./i18n.js";
+import { loadGen } from "./TextureLibrary.js";
 import { sfx } from "./Sfx.js";
 
 const POSITION = [-6500, 5000, -5500];
@@ -50,6 +51,20 @@ export function setupWormhole(ctx) {
     mouth.updateMatrixWorld();
   };
   ctx.scene.add(mouth);
+
+  // L'image du vortex, qui tourne sur elle-même ; le tourbillon calculé reste en repli
+  loadGen("gx/vortex").then((tex) => {
+    if (!tex) return;
+    const painted = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const disc = new THREE.Mesh(mouth.geometry, painted);
+    disc.onBeforeRender = () => {
+      if (!calm) tex.rotation = performance.now() / 5000;
+    };
+    tex.center.set(0.5, 0.5);
+    mouth.material.colorWrite = false; // il reste "rendu" pour continuer à faire face à la caméra
+    disc.scale.setScalar(1.25);
+    mouth.add(disc);
+  });
 
   const world = document.getElementById("world");
   const button = document.createElement("button");
