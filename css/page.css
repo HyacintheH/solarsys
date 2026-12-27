@@ -9,3 +9,8 @@ h1 { font-size: 1.7rem; }
 article { border-top: 1px solid #1d2538; padding: 8px 0 12px; }
 article h2 { font-size: 1.15rem; margin-bottom: 2px; }
 time { color: #8592ad; font-size: 0.85rem; }
+figure { margin: 18px 0; }
+img { width: 100%; height: auto; border-radius: 10px; }
+figcaption, .source { color: #8592ad; font-size: 0.85rem; }
+.cta { display: inline-block; border: 1px solid #4fd8ff; border-radius: 24px; padding: 10px 20px; text-decoration: none; }
+.draft { border: 1px solid #f5b041; color: #f5b041; border-radius: 8px; padding: 6px 12px; }

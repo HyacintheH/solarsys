@@ -9,4 +9,5 @@
 - `img/gen/` est généré : `python3 tools/textures.py` (sources dans `art/raw/`, non versionnées).
 - Lancer ensuite `python3 tools/optimize.py` (versions légères). Les cartes 4K ne sont chargées qu'à l'approche.
 - Après toute modification de index.html : `python3 tools/build_en.py`. Textes JS : `t("fr", "en")` ; fiches anglaises : data/i18n-en.json.
+- Blog : deux fichiers `content/blog/AAAA-MM-JJ-titre.{fr,en}.md` ; `draft: true` les garde hors de la liste publique (voir /blog/brouillons/). Netlify lance tools/build_blog.py.
 - Vérification rapide : `?skip=1&goto=<id destination ou nom de planète>`.
