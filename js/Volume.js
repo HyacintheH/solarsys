@@ -45,13 +45,13 @@ export function galaxyVolume(image, width, { bulge = 0.06, thin = 0.022, map }) 
   const group = new THREE.Group();
   const points = samples(image, 20000).map((p) => {
     const rad = Math.hypot(p.u, p.v) * 2;
-    const height = gauss() * width * (thin + bulge * Math.exp(-((rad / 0.45) ** 2)));
+    const height = gauss() * width * (thin + bulge * Math.exp(-((rad / 0.55) ** 2)));
     return { at: [p.u * width, height, p.v * width], rgb: p.rgb };
   });
-  group.add(cloud(points, width * 0.0055, 0.38, map));
+  group.add(cloud(points, width * 0.006, 0.45, map));
   // Halo d'étoiles discrètes au-dessus et au-dessous du disque
   const halo = samples(image, 1500).map((p) => ({
-    at: [p.u * width * 1.05 + gauss() * width * 0.05, gauss() * width * 0.09, p.v * width * 1.05 + gauss() * width * 0.05],
+    at: [p.u * width * 1.05 + gauss() * width * 0.05, gauss() * width * 0.08, p.v * width * 1.05 + gauss() * width * 0.05],
     rgb: p.rgb,
   }));
   group.add(cloud(halo, width * 0.0045, 0.65, map));
@@ -62,7 +62,7 @@ export function galaxyVolume(image, width, { bulge = 0.06, thin = 0.022, map }) 
 export function nebulaVolume(image, width, { shell = false, map }) {
   const group = new THREE.Group();
   const depth = (p) => {
-    if (!shell) return ((p.lum - 0.35) * 0.45 + gauss() * 0.15) * width;
+    if (!shell) return ((p.lum - 0.35) * 0.55 + gauss() * 0.18) * width;
     const bubble = Math.sqrt(Math.max(0, 0.16 - p.u * p.u - p.v * p.v));
     return (Math.random() < 0.5 ? -1 : 1) * bubble * width * (0.8 + 0.2 * Math.random()) + gauss() * width * 0.04;
   };

@@ -20,6 +20,22 @@
   }
  },
  {
+  "version": "3.18",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Encore plus de relief",
+   "items": [
+    "Galaxies et nébuleuses nettement plus épaisses."
+   ]
+  },
+  "en": {
+   "title": "Even more depth",
+   "items": [
+    "Much thicker galaxies and nebulae."
+   ]
+  }
+ },
+ {
   "version": "3.17",
   "date": "2026-12-27",
   "fr": {
