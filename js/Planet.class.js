@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { loadGen, upgrade } from "./TextureLibrary.js";
 
 // Palette orbitale discrète pour chaque planète
 const ORBIT_COLORS = {
@@ -72,29 +73,23 @@ const SUN_FRAGMENT_SHADER = `
   void main() {
     vec3 p = normalize(vPosition) * 4.8;
     float t = uTime * 0.18;
-
     float n1 = fbm(p + vec3(t, -t * 0.6, t * 0.4));
     float n2 = fbm(p * 1.9 - vec3(t * 0.7, t * 0.5, -t * 0.3) + n1 * 1.3);
-    float plasma = clamp(n2 * 1.25, 0.0, 1.0);
 
-    vec3 texCol = texture2D(uMap, vUv + vec2(uTime * 0.004, 0.0)).rgb;
+    // La texture porte le détail, le bruit la déforme doucement (convection)
+    vec2 warp = vec2(n1 - 0.5, n2 - 0.5) * 0.035;
+    vec3 texCol = texture2D(uMap, vUv + vec2(uTime * 0.0015, 0.0) + warp).rgb;
 
-    // Assombrissement centre-bord (limb darkening) naturel
     float ndv = clamp(dot(normalize(vNormal), normalize(vViewDir)), 0.0, 1.0);
-    float rim = 1.0 - ndv;
+    vec3 col = texCol * (0.9 + 0.75 * n2);
+    col += vec3(0.5, 0.25, 0.04) * smoothstep(0.62, 0.9, n2) * texCol.r;
 
-    vec3 deepOrange = vec3(0.95, 0.25, 0.03);
-    vec3 gold       = vec3(1.25, 0.72, 0.16);
-    vec3 whiteHot   = vec3(1.85, 1.55, 1.05);
+    // Assombrissement centre-bord : le bord est plus rouge et plus sombre
+    col *= mix(vec3(0.55, 0.26, 0.14), vec3(1.0), pow(ndv, 0.55));
 
-    vec3 col = mix(deepOrange, gold, smoothstep(0.15, 0.65, plasma));
-    col = mix(col, whiteHot, smoothstep(0.62, 0.96, plasma));
-    col = mix(col, texCol * 1.45, 0.42);
-
-    // Légère couronne brillante sur le bord
-    col += vec3(1.4, 0.55, 0.08) * pow(rim, 3.0) * 0.9;
-
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(col * 1.05, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }
 `;
 
@@ -233,6 +228,7 @@ export class Planet {
       sunTex.wrapT = THREE.ClampToEdgeWrapping;
       sunTex.colorSpace = THREE.SRGBColorSpace;
 
+      sunTex.anisotropy = 8;
       this.sunMaterial = new THREE.ShaderMaterial({
         uniforms: {
           uTime: { value: 0 },
@@ -242,6 +238,12 @@ export class Planet {
         fragmentShader: SUN_FRAGMENT_SHADER,
       });
       material = this.sunMaterial;
+      loadGen("sun").then((tex) => {
+        if (!tex) return;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.needsUpdate = true;
+        this.sunMaterial.uniforms.uMap.value = tex;
+      });
 
       // Couronne solaire externe
       const coronaGeo = new THREE.SphereGeometry(

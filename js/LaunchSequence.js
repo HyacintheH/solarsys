@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { loadGen, upgrade } from "./TextureLibrary.js";
 
 /**
  * Séquence cinématique de décollage vertical depuis la Normandie !
@@ -175,6 +176,26 @@ export class LaunchSequence {
     return tex;
   }
 
+  /** Grain d'herbe près de la caméra (le terrain seul serait flou au ras du sol). */
+  _addGroundDetail(mat, grass) {
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uGrass = { value: grass };
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vGround;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = position;");
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform sampler2D uGrass;\nvarying vec3 vGround;")
+        .replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>
+          float near = (1.0 - smoothstep(120.0, 450.0, length(vViewPosition))) * smoothstep(-760.0, -700.0, vGround.z);
+          vec3 detail = texture2D(uGrass, vGround.xz / 22.0).rgb;
+          vec3 mean = textureLod(uGrass, vec2(0.5), 12.0).rgb;
+          diffuseColor.rgb *= mix(vec3(1.0), detail / max(mean, vec3(0.01)), near * 0.85);`
+        );
+    };
+  }
+
   _terrainHeight(x, z) {
     const dist = Math.hypot(x, z);
     const flatMask = THREE.MathUtils.smoothstep(dist, 55, 220);
@@ -207,6 +228,13 @@ export class LaunchSequence {
     });
     const terrain = new THREE.Mesh(geo, mat);
     this.scene.add(terrain);
+    this.terrainMat = mat;
+    Promise.all([loadGen("terrain"), loadGen("grass", { repeat: [1, 1] })]).then(([map, grass]) => {
+      if (!map) return;
+      mat.map = map;
+      if (grass) this._addGroundDetail(mat, grass);
+      mat.needsUpdate = true;
+    });
 
     // Arbres du bocage normand autour de la base
     const trunkGeo = new THREE.CylinderGeometry(0.45, 0.7, 3.5, 6);
@@ -461,6 +489,7 @@ export class LaunchSequence {
       });
     }
 
+    this._applyStone(cathedral, [stone, stoneDark]);
     this.scene.add(cathedral);
 
     // Petit bourg normand à colombages autour de la cathédrale
@@ -491,6 +520,34 @@ export class LaunchSequence {
       village.add(house);
     }
     this.scene.add(village);
+  }
+
+  _applyStone(cathedral, materials) {
+    cathedral.traverse((mesh) => {
+      if (!mesh.isMesh || !materials.includes(mesh.material)) return;
+      const geo = mesh.geometry.toNonIndexed();
+      geo.computeVertexNormals();
+      const pos = geo.attributes.position;
+      const nor = geo.attributes.normal;
+      const uv = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i) + mesh.position.x;
+        const y = pos.getY(i) + mesh.position.y;
+        const z = pos.getZ(i) + mesh.position.z;
+        const nx = Math.abs(nor.getX(i));
+        const ny = Math.abs(nor.getY(i));
+        const nz = Math.abs(nor.getZ(i));
+        const u = ny > nx && ny > nz ? x : nx > nz ? z : x;
+        const v = ny > nx && ny > nz ? z : y;
+        uv.set([u / 14, v / 14], i * 2);
+      }
+      geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      mesh.geometry = geo;
+    });
+    materials.forEach((m) => {
+      upgrade(m, "map", "stone", { repeat: [1, 1] });
+      upgrade(m, "bumpMap", "stone-bump", { repeat: [1, 1], color: false }, () => (m.bumpScale = 0.6));
+    });
   }
 
   _createCloudSpriteTexture() {
@@ -559,6 +616,13 @@ export class LaunchSequence {
       }
       this.scene.add(g);
       this.cloudGroups.push(g);
+      g.children.forEach((s, i) => {
+        upgrade(s.material, "map", `cloud-${1 + (i % 4)}`, {}, () => {
+          const w = s.scale.x;
+          s.scale.set(w, w * 0.8, 1);
+          s.material.rotation = (Math.random() - 0.5) * 0.25;
+        });
+      });
     });
   }
 
@@ -574,6 +638,7 @@ export class LaunchSequence {
       });
       const s = new THREE.Sprite(mat);
       this.scene.add(s);
+      upgrade(mat, "map", "cloud-4");
       this.smokeParticles.push({
         sprite: s,
         vel: new THREE.Vector3(),
@@ -645,6 +710,15 @@ export class LaunchSequence {
     this.earthCurvature = new THREE.Mesh(geo, mat);
     this.earthCurvature.position.set(0, -2520, 0);
     this.scene.add(this.earthCurvature);
+    upgrade(mat, "map", "orbit-view", {}, () => {
+      const pos = geo.attributes.position;
+      const uv = geo.attributes.uv;
+      const span = 2 * 2600 * Math.sin(Math.PI * 0.42);
+      for (let i = 0; i < pos.count; i++) {
+        uv.setXY(i, pos.getX(i) / span + 0.5, 0.5 - pos.getZ(i) / span);
+      }
+      uv.needsUpdate = true;
+    });
 
     const atmoGeo = new THREE.SphereGeometry(2675, 64, 32, 0, Math.PI * 2, 0, Math.PI * 0.42);
     this.earthAtmoMat = new THREE.ShaderMaterial({
@@ -883,6 +957,9 @@ export class LaunchSequence {
   update(dt) {
     if (!this.isActive) return false;
     this.elapsed += dt;
+    // Debug : ?launch=0.3 fige la séquence à 30 %
+    const freeze = parseFloat(new URLSearchParams(window.location.search).get("launch"));
+    if (!Number.isNaN(freeze)) this.elapsed = freeze * this.duration;
     const t = Math.min(1, this.elapsed / this.duration);
     if (this.audio) {
       const a = Math.max(0, (t - 0.08) / 0.92);
@@ -930,7 +1007,9 @@ export class LaunchSequence {
     const cloudFade = 1 - THREE.MathUtils.smoothstep(t, 0.56, 0.76);
     this.cloudGroups.forEach((g) => {
       g.children.forEach((s) => {
-        s.material.opacity = (s.userData.baseOpacity || 0.8) * cloudFade;
+        // Les nuages traversés s'estompent : le vaisseau reste lisible
+        const clear = 0.15 + 0.85 * THREE.MathUtils.smoothstep(s.position.distanceTo(this.camera.position), 60, 280);
+        s.material.opacity = (s.userData.baseOpacity || 0.8) * cloudFade * clear;
       });
     });
 
@@ -954,7 +1033,7 @@ export class LaunchSequence {
     }
 
     // === FUMÉE / VAPEUR DE DÉCOLLAGE ===
-    if (t < 0.32) {
+    if (t < 0.26) {
       this.smokeTimer += dt;
       if (this.smokeTimer > 0.03) {
         this.smokeTimer = 0;
@@ -963,15 +1042,15 @@ export class LaunchSequence {
           p.age = 0;
           p.life = 1.2 + Math.random() * 0.9;
           const ang = Math.random() * Math.PI * 2;
-          const speed = 18 + Math.random() * 28;
+          const speed = 34 + Math.random() * 40;
           p.sprite.position.set(
             (Math.random() - 0.5) * 4,
-            Math.max(3, altY - 10),
+            3,
             (Math.random() - 0.5) * 4
           );
-          p.vel.set(Math.cos(ang) * speed, 2 + Math.random() * 8, Math.sin(ang) * speed);
-          p.sprite.scale.set(16, 16, 1);
-          p.sprite.material.opacity = 0.85;
+          p.vel.set(Math.cos(ang) * speed, Math.random() * 2.5, Math.sin(ang) * speed);
+          p.sprite.scale.set(10, 7, 1);
+          p.sprite.material.opacity = 0.5;
         }
       }
     }
@@ -980,9 +1059,9 @@ export class LaunchSequence {
       p.age += dt / p.life;
       p.sprite.position.addScaledVector(p.vel, dt);
       p.vel.multiplyScalar(0.95);
-      const s = 16 + p.age * 78;
-      p.sprite.scale.set(s, s, 1);
-      p.sprite.material.opacity = (1 - p.age) * 0.72;
+      const s = 10 + p.age * 34;
+      p.sprite.scale.set(s, s * 0.6, 1);
+      p.sprite.material.opacity = (1 - p.age) * 0.5;
     });
 
     // === CAMÉRA CINÉMATIQUE ===
