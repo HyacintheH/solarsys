@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.1",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "On peut m'écrire",
+   "items": [
+    "Une adresse e-mail de contact et le lien vers le code sur GitHub, dans la page « À propos »."
+   ]
+  },
+  "en": {
+   "title": "Write to me",
+   "items": [
+    "A contact e-mail address and the link to the code on GitHub, on the About page."
+   ]
+  }
+ },
+ {
   "version": "3.0",
   "date": "2026-12-27",
   "fr": {

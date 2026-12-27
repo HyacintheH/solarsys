@@ -21,6 +21,9 @@
 			<h2>Aujourd'hui</h2>
 			<p>Depuis, le monde a un peu changé, mais l'univers, lui, pas tant que ça 😁 L'intelligence artificielle a considérablement accéléré le développement du site et m'aide à aller plus loin.</p>
 			<p>Mon souhait : un internet libre et enrichissant, où l'on apprend en s'amusant.</p>
+			<h2 id="contact">Me contacter</h2>
+			<p>Une remarque, une idée, une nouvelle de Marguerite ? Écrivez-moi :<br><a class="email">(activez JavaScript pour voir l'adresse)</a></p>
+			<p>Le code du site est ouvert, avec toute son histoire, sur <a href="https://github.com/HyacintheH/solarsys" target="_blank" rel="noopener noreferrer">mon GitHub</a>.</p>
 		</section>
 
 		<section lang="en">
@@ -32,7 +35,18 @@
 			<h2>Today</h2>
 			<p>The world has changed a bit since, but the universe, not so much 😁 Artificial intelligence has greatly sped up the site's development and helps me go further.</p>
 			<p>What I hope for: a free and enriching internet, where you learn while having fun.</p>
+			<h2>Contact me</h2>
+			<p>A remark, an idea, news of Marguerite? Write to me:<br><a class="email">(enable JavaScript to see the address)</a></p>
+			<p>The site's code is open, with its whole history, on <a href="https://github.com/HyacintheH/solarsys" target="_blank" rel="noopener noreferrer">my GitHub</a>.</p>
 		</section>
 	</main>
+	<script>
+		// Adresse assemblée ici pour échapper aux robots à spam les plus simples
+		const address = ["hyacinthe.herve", "proton.me"].join("@");
+		for (const a of document.querySelectorAll("a.email")) {
+			a.textContent = address;
+			a.href = `mailto:${address}?subject=SolarSys`;
+		}
+	</script>
 </body>
 </html>
