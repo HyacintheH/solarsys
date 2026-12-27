@@ -1,0 +1,10 @@
+# Règles pour les agents
+
+- Site statique, modules ES, Three.js 0.160 via importmap : pas de bundler, pas de framework.
+- Ne jamais pousser ni fusionner sur `master` sans accord.
+- Toute texture de `img/gen/` chargée par le site garde un repli (ancienne image ou canvas).
+- Textures de couleur en SRGBColorSpace ; bump, roughness, alpha et masques en NoColorSpace.
+- Commentaires et interface en français.
+- Ne pas affirmer qu'un rendu est bon sans l'avoir vu.
+- `img/gen/` est généré : `python3 tools/textures.py` (sources dans `art/raw/`, non versionnées).
+- Vérification rapide : `?skip=1&goto=<id destination ou nom de planète>`.
