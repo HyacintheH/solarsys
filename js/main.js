@@ -75,7 +75,17 @@ let lastMouseX = 0;
 let lastMouseY = 0;
 
 let labels = [];
-let showLabels = true; // Labels activés pour mieux se repérer en vol
+// Affichage : un seul bouton fait défiler ces cinq modes
+const VIEW_MODES = [
+  { labels: true, orbits: false, name: t("NOMS", "NAMES") },
+  { labels: true, orbits: true, name: t("NOMS + ORBITES", "NAMES + ORBITS") },
+  { labels: false, orbits: true, name: t("ORBITES", "ORBITS") },
+  { labels: false, orbits: false, name: t("SANS REPÈRES", "NO GUIDES") },
+  { labels: false, orbits: false, bare: true, name: t("SANS MENUS", "NO MENUS") },
+];
+let viewMode = 1; // noms et orbites, pour se repérer en arrivant
+let showLabels = true;
+let wasBare = false;
 
 let lastFrameTime = performance.now();
 
@@ -177,7 +187,7 @@ function init() {
   Promise.all([loadPlanets(), loadDestinations()]).then(() => {
     setupUI();
     createLabels();
-    planetObjects.forEach((p) => p.toggleOrbit(showLabels));
+    setViewMode(viewMode);
     setCameraMode("pilot");
     // Oriente la première cible vers l'Observatoire L2 (Roman & JWST) pour guider le joueur
     if (deepSpace && deepSpace.poiObjects.length > 0) {
@@ -683,6 +693,12 @@ function onGlobalKeydown(e) {
   // Pendant une scène (trou noir, mini-jeu), le clavier ne change rien d'autre
   if (document.body.classList.contains("scripted")) return;
 
+  // Sans menus, Échap les ramène et Entrée n'ouvre rien d'invisible
+  if (document.body.classList.contains("no-ui")) {
+    if (e.code === "Escape") setViewMode(1);
+    if (e.code === "Enter" || e.code === "Escape") return;
+  }
+
   // Touche V : basculer Pilotage / Orbite
   if (e.code === "KeyV" && !(nasaGallery && nasaGallery.isOpen)) {
     setCameraMode(cameraMode === "pilot" ? "orbit" : "pilot");
@@ -976,28 +992,13 @@ function setupUI() {
     });
   });
 
-  // --- SÉPARATEUR & LÉGENDE ---
-  const hr = document.createElement("hr");
-  hr.className = "menu-separator";
-  menuContainer.appendChild(hr);
-
-  const btnLegend = document.createElement("img");
-  btnLegend.src = "img/btn/btn-legend.png";
-  btnLegend.id = "btn-toggle-legend";
-  btnLegend.classList.toggle("active", showLabels);
-  btnLegend.title = t("Afficher/Masquer les noms et orbites", "Show/hide names and orbits");
-
-  btnLegend.addEventListener("click", () => {
-    showLabels = !showLabels;
-    btnLegend.classList.toggle("active", showLabels);
-
-    document.querySelectorAll(".planet-label").forEach((lbl) => {
-      lbl.classList.toggle("visible", showLabels);
-    });
-    planetObjects.forEach((p) => p.toggleOrbit(showLabels));
-  });
-
-  menuContainer.appendChild(btnLegend);
+  // --- BOUTON D'AFFICHAGE (hors du menu : il reste quand tout le reste disparaît) ---
+  const viewBtn = document.createElement("button");
+  viewBtn.id = "btn-view";
+  viewBtn.type = "button";
+  viewBtn.title = t("Changer l'affichage : noms, orbites, menus", "Change the display: names, orbits, menus");
+  viewBtn.addEventListener("click", () => setViewMode((viewMode + 1) % VIEW_MODES.length));
+  document.getElementById("world").appendChild(viewBtn);
 
   // --- PANNEAU PLANÈTE ---
   const closePlanetBtn = document.getElementById("close-planet-panel");
@@ -1072,6 +1073,21 @@ function setupUI() {
       timeScale = parseFloat(e.target.value);
       speedValue.textContent = timeScale.toFixed(1);
     });
+  }
+}
+
+function setViewMode(index) {
+  viewMode = index;
+  const mode = VIEW_MODES[index];
+  showLabels = mode.labels;
+  document.querySelectorAll(".planet-label").forEach((lbl) => lbl.classList.toggle("visible", mode.labels));
+  planetObjects.forEach((p) => p.toggleOrbit(mode.orbits));
+  document.body.classList.toggle("no-labels", !mode.labels);
+  const button = document.getElementById("btn-view");
+  if (button) button.textContent = `👁 ${mode.name}`;
+  if (document.body.classList.toggle("no-ui", !!mode.bare) !== wasBare) {
+    wasBare = !!mode.bare;
+    onWindowResize(); // le menu disparaît ou revient
   }
 }
 
