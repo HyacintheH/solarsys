@@ -1,5 +1,23 @@
 [
  {
+  "version": "3.25",
+  "date": "2026-12-28",
+  "fr": {
+   "title": "Aux commandes",
+   "items": [
+    "Dans Star Wars et Dune, pilote ton vaisseau d’un monde à l’autre, avec saut hyperespace.",
+    "La carte reste accessible d’un bouton."
+   ]
+  },
+  "en": {
+   "title": "At the controls",
+   "items": [
+    "Fly your ship from world to world in Star Wars and Dune, with hyperspace jumps.",
+    "The map is still one button away."
+   ]
+  }
+ },
+ {
   "version": "3.24",
   "date": "2026-12-27",
   "fr": {

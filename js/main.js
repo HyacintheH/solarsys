@@ -694,6 +694,7 @@ function setupPilotMouseLook(canvas) {
 }
 
 function onGlobalKeydown(e) {
+  if (wormhole?.active) return; // dans une autre galaxie, seul le pilotage répond
   if (
     e.target &&
     (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")
