@@ -190,7 +190,7 @@ function init() {
         isPoi: true,
       };
       highlightMenuButton("poi", l2.data.id);
-      openMenuSection("solar"); // au départ, on montre les planètes
+      openMenuSection("universe"); // au départ, on montre l’Univers
     }
     setupRadio(getExploreContext());
     lostCow = setupMarguerite(getExploreContext());
@@ -908,7 +908,7 @@ function setupUI() {
   menuContainer.appendChild(modeBtn);
 
   // --- VOLET SYSTÈME SOLAIRE ---
-  const solarGroup = addMenuSection(menuContainer, "solar", t("Système solaire", "Solar system"), true);
+  const solarGroup = addMenuSection(menuContainer, "solar", t("Système solaire", "Solar system"), false);
 
   planetsList.forEach((name) => {
     const img = document.createElement("img");
@@ -935,7 +935,7 @@ function setupUI() {
   });
 
   // --- VOLET UNIVERS, rangé par catégories ---
-  const universeGroup = addMenuSection(menuContainer, "universe", t("Univers", "Universe"), false);
+  const universeGroup = addMenuSection(menuContainer, "universe", t("Univers", "Universe"), true);
   const categories = [
     [["observatory", "probe"], t("Sondes", "Probes")],
     [["nebula", "remnant"], t("Nébuleuses", "Nebulae")],
