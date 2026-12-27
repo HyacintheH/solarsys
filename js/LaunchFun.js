@@ -4,43 +4,11 @@
  */
 import * as THREE from "three";
 import { t as tr } from "./i18n.js";
+import { buildCow } from "./Cow.js";
 
 export const TOUR_SECONDS = 11;
 const PAD_TOP = 2.75;
 const { smoothstep, lerp } = THREE.MathUtils;
-
-export function buildCow(spotted = true) {
-  const cow = new THREE.Group();
-  const white = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.9 });
-  const brown = new THREE.MeshStandardMaterial({ color: 0x3b2a20, roughness: 0.9 });
-  const pink = new THREE.MeshStandardMaterial({ color: 0xe8a0a0, roughness: 0.8 });
-  const box = (w, h, d, mat, x, y, z, parent = cow) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(x, y, z);
-    parent.add(m);
-    return m;
-  };
-  box(4.2, 2.1, 2, white, 0, 2.5, 0);
-  [-1.6, 1.6].forEach((x) => [-0.65, 0.65].forEach((z) => box(0.45, 1.5, 0.45, white, x, 0.75, z)));
-  if (spotted) {
-    box(1.3, 1.1, 2.04, brown, -0.9, 2.9, 0);
-    box(0.9, 0.9, 2.04, brown, 1.1, 2.1, 0);
-    box(1.1, 0.06, 1.2, brown, 0.5, 3.56, 0.2);
-  }
-  box(1.1, 0.5, 1, pink, -0.7, 1.3, 0);
-  box(0.18, 1.6, 0.18, brown, -2.2, 2.4, 0).rotation.z = -0.35;
-
-  const head = new THREE.Group();
-  head.position.set(2.1, 3.1, 0);
-  box(1.3, 1.3, 1.3, white, 0.5, 0.2, 0, head);
-  box(0.55, 0.7, 1.1, pink, 1.35, -0.05, 0, head);
-  [-0.8, 0.8].forEach((z) => box(0.35, 0.25, 0.5, brown, 0.25, 0.75, z, head));
-  [-0.45, 0.45].forEach((z) => box(0.18, 0.45, 0.18, pink, 0.4, 1.05, z, head));
-  [-0.32, 0.32].forEach((z) => box(0.06, 0.2, 0.2, brown, 1.18, 0.45, z, head));
-  cow.add(head);
-  cow.userData.head = head;
-  return cow;
-}
 
 function buildBird() {
   const bird = new THREE.Group();
@@ -82,7 +50,7 @@ export class LaunchFun {
     });
 
     this.herd = [[-58, -34], [-48, -52], [46, -56], [-20, 66], [62, 30], [-64, 24]].map(([x, z], i) => {
-      const cow = buildCow(i % 3 !== 2);
+      const cow = buildCow(i % 3 !== 2, i);
       cow.position.set(x, terrainHeight(x, z), z);
       cow.rotation.y = Math.random() * Math.PI * 2;
       cow.scale.setScalar(1.3);
@@ -146,7 +114,7 @@ export class LaunchFun {
 
     this.herd.forEach((cow, i) => {
       // Elles broutent, puis lèvent la tête pour regarder partir la fusée
-      const look = t > 0.02 ? 0.75 : -0.55 + Math.max(0, Math.sin(time * 0.7 + i * 2)) * 0.55;
+      const look = t > 0.02 ? 0.4 : -1.25 + Math.max(0, Math.sin(time * 0.7 + i * 2)) * 1.25;
       const head = cow.userData.head;
       head.rotation.z += (look - head.rotation.z) * Math.min(1, dt * 3);
     });
@@ -166,7 +134,7 @@ export class LaunchFun {
       m.rotation.z += dt * 1.1;
       m.visible = t < 0.93;
     } else {
-      m.userData.head.rotation.z = t > 0.02 ? 0.75 : Math.sin(time * 1.8) * 0.2;
+      m.userData.head.rotation.z = t > 0.02 ? 0.4 : Math.sin(time * 1.8) * 0.15;
     }
 
     let line = "";
