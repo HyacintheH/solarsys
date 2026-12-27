@@ -830,7 +830,10 @@ function setupUI() {
   // Titre / Reset
   const brand = document.createElement("div");
   brand.className = "menu-brand";
-  brand.textContent = "SOLARSYS";
+  const logo = document.createElement("img");
+  logo.src = "img/logo.png";
+  logo.alt = "";
+  brand.append(logo, "SOLARSYS");
   brand.title = t("Retourner au Système Solaire", "Back to the Solar System");
   brand.addEventListener("click", resetView);
   menuContainer.appendChild(brand);

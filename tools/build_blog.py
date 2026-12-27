@@ -94,6 +94,7 @@ def page(lang, title, description, path, other, content, draft=False):
 <meta property="og:description" content="{html.escape(description)}">
 {extra}
 <link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/css/page.css">
 </head>
 <body>
