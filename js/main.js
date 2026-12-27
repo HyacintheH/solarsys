@@ -17,6 +17,7 @@ import { setupCarnet } from "./Carnet.js";
 import { setupRealScale } from "./RealScale.js";
 import { setupAges } from "./Ages.js";
 import { setupBlackHole } from "./BlackHole.js";
+import { setupWormhole } from "./Wormhole.js";
 import { setupAsteroidRush } from "./AsteroidRush.js";
 import { Hyperspace } from "./Hyperspace.js";
 import { LaunchAudio } from "./LaunchAudio.js";
@@ -60,6 +61,7 @@ let hyperspace = null;
 let ages = null;
 let blackHole = null;
 let asteroidRush = null;
+let wormhole = null;
 let realScale;
 let destinationsData = { telescopes: {}, destinations: [] };
 
@@ -209,6 +211,7 @@ function init() {
     ages = setupAges(getExploreContext());
     blackHole = setupBlackHole(getExploreContext());
     asteroidRush = setupAsteroidRush(getExploreContext());
+    wormhole = setupWormhole(getExploreContext());
     realScale = setupRealScale({ ...getExploreContext(), controls, bloomPass });
     applyDebugParams();
   });
@@ -240,6 +243,12 @@ function getExploreContext() {
     piloting: () => cameraMode === "pilot" && !asteroidRush?.active && !nasaGallery?.isOpen,
     pilot: () => { if (cameraMode !== "pilot") setCameraMode("pilot"); document.getElementById("planet-info-panel")?.classList.add("hidden"); },
     approach: getSunlitApproachPoint,
+    // Cible libre (ex. le trou de ver)
+    aim: (name, object3D, color, id) => {
+      focusedPlanet = null;
+      activeTarget = { name, object3D, color, data: { id }, isPoi: false };
+      highlightMenuButton("poi", id);
+    },
     // Arrivée sans saut : la planète devient la cible
     arrive: (planet) => {
       focusedPlanet = planet;
@@ -255,6 +264,7 @@ function applyDebugParams() {
   const params = new URLSearchParams(window.location.search);
   if (!params.has("skip")) return;
   if (launchSequence.isActive) launchSequence.finish();
+  if (params.has("galaxy")) wormhole.cross(params.get("galaxy"));
   const goto = params.get("goto");
   if (!goto) return;
   const poi = deepSpace?.poiObjects.find((p) => p.data.id === goto);
@@ -1268,6 +1278,12 @@ function animate() {
     return;
   }
 
+  // De l'autre côté du trou de ver, le système solaire attend
+  if (wormhole?.active) {
+    wormhole.update(dt);
+    return;
+  }
+
   // Échelle réelle : seuls le Soleil, les planètes et leurs lunes sont dessinés
   if (realScale?.active) {
     if (!isPaused) planetObjects.forEach((p) => p.update(timeScale, dt));
@@ -1319,6 +1335,7 @@ function animate() {
         spaceship.updateChaseCamera(camera, dt);
       }
       blackHole?.watch();
+      wormhole?.watch();
     }
     const flash = hyperspace.update(dt, spaceship, camera, cameraMode === "pilot");
     if (bloomPass) bloomPass.strength = 0.42 + flash * 0.7;

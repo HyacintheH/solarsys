@@ -1,5 +1,25 @@
 [
  {
+  "version": "3.24",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Un trou de ver",
+   "items": [
+    "Traverse-le pour explorer la galaxie de Star Wars ou les mondes de Dune.",
+    "Cherche une planète, approche-toi, et mesure la distance d’un monde à l’autre.",
+    "Dans Star Wars : quadrillage, régions et grandes routes hyperspatiales."
+   ]
+  },
+  "en": {
+   "title": "A wormhole",
+   "items": [
+    "Cross it to explore the Star Wars galaxy or the worlds of Dune.",
+    "Search for a planet, fly close, and see how far it is from the last one.",
+    "In Star Wars: grid, regions and major hyperspace lanes."
+   ]
+  }
+ },
+ {
   "version": "3.23",
   "date": "2026-12-27",
   "fr": {

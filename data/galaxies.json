@@ -1,0 +1,492 @@
+{
+ "starwars": [
+  {
+   "name": "Coruscant",
+   "grid": "L-9",
+   "region": {
+    "fr": "Mondes du Noyau",
+    "en": "Core Worlds"
+   },
+   "kind": "city",
+   "fr": "La capitale : une planète entièrement recouverte par la ville.",
+   "en": "The capital: a planet covered entirely by one city."
+  },
+  {
+   "name": "Alderaan",
+   "grid": "M-10",
+   "region": {
+    "fr": "Mondes du Noyau",
+    "en": "Core Worlds"
+   },
+   "kind": "terran",
+   "fr": "Monde de montagnes et de paix, détruit par l'Étoile de la Mort.",
+   "en": "A world of mountains and peace, destroyed by the Death Star."
+  },
+  {
+   "name": "Corellia",
+   "grid": "M-11",
+   "region": {
+    "fr": "Mondes du Noyau",
+    "en": "Core Worlds"
+   },
+   "kind": "terran",
+   "fr": "Chantiers navals et pilotes réputés.",
+   "en": "Famous shipyards and pilots."
+  },
+  {
+   "name": "Chandrila",
+   "grid": "L-9",
+   "region": {
+    "fr": "Mondes du Noyau",
+    "en": "Core Worlds"
+   },
+   "kind": "grass",
+   "fr": "Collines et mers, berceau de sénateurs influents.",
+   "en": "Hills and seas, home of influential senators."
+  },
+  {
+   "name": "Jakku",
+   "grid": "I-13",
+   "region": {
+    "fr": "Bordure intérieure",
+    "en": "Inner Rim"
+   },
+   "kind": "desert",
+   "fr": "Désert parsemé d'épaves d'une grande bataille.",
+   "en": "A desert strewn with the wrecks of a great battle."
+  },
+  {
+   "name": "Umbara",
+   "grid": "P-10",
+   "region": {
+    "fr": "Région d'expansion",
+    "en": "Expansion Region"
+   },
+   "kind": "night",
+   "fr": "Un monde plongé dans une pénombre permanente.",
+   "en": "A world in permanent twilight."
+  },
+  {
+   "name": "Kashyyyk",
+   "grid": "P-9",
+   "region": {
+    "fr": "Bordure médiane",
+    "en": "Mid Rim"
+   },
+   "kind": "forest",
+   "fr": "Les forêts géantes des Wookiees.",
+   "en": "The giant forests of the Wookiees."
+  },
+  {
+   "name": "Naboo",
+   "grid": "O-17",
+   "region": {
+    "fr": "Bordure médiane",
+    "en": "Mid Rim"
+   },
+   "kind": "terran",
+   "fr": "Plaines, lacs et cités sous-marines.",
+   "en": "Plains, lakes and underwater cities."
+  },
+  {
+   "name": "Jedha",
+   "grid": "H-10",
+   "region": {
+    "fr": "Bordure médiane",
+    "en": "Mid Rim"
+   },
+   "kind": "desert",
+   "fr": "Lune froide et sacrée, riche en cristaux.",
+   "en": "A cold, sacred moon rich in crystals."
+  },
+  {
+   "name": "Tatooine",
+   "grid": "R-16",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "desert",
+   "fr": "Deux soleils, du sable et des fermes à humidité.",
+   "en": "Two suns, sand and moisture farms."
+  },
+  {
+   "name": "Geonosis",
+   "grid": "R-16",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "rust",
+   "fr": "Arènes et usines de droïdes sous la roche rouge.",
+   "en": "Arenas and droid factories beneath red rock."
+  },
+  {
+   "name": "Ryloth",
+   "grid": "R-17",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "rust",
+   "fr": "La planète des Twi'leks.",
+   "en": "Homeworld of the Twi'leks."
+  },
+  {
+   "name": "Hoth",
+   "grid": "K-18",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "ice",
+   "fr": "Glace à perte de vue, ancienne base rebelle.",
+   "en": "Ice as far as the eye can see, once a rebel base."
+  },
+  {
+   "name": "Bespin",
+   "grid": "K-18",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "gas",
+   "fr": "Géante gazeuse et sa cité dans les nuages.",
+   "en": "A gas giant with a city in the clouds."
+  },
+  {
+   "name": "Dagobah",
+   "grid": "M-19",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "swamp",
+   "fr": "Marécages où se cache un vieux maître.",
+   "en": "Swamps where an old master hides."
+  },
+  {
+   "name": "Endor",
+   "grid": "H-16",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "forest",
+   "fr": "La lune forestière des Ewoks.",
+   "en": "The forest moon of the Ewoks."
+  },
+  {
+   "name": "Yavin 4",
+   "grid": "P-6",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "forest",
+   "fr": "Lune de jungle aux temples anciens.",
+   "en": "A jungle moon with ancient temples."
+  },
+  {
+   "name": "Mandalore",
+   "grid": "O-7",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "rust",
+   "fr": "Monde des guerriers mandaloriens.",
+   "en": "World of the Mandalorian warriors."
+  },
+  {
+   "name": "Dathomir",
+   "grid": "O-6",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "rust",
+   "fr": "Forêts rouges et Sœurs de la Nuit.",
+   "en": "Red forests and the Nightsisters."
+  },
+  {
+   "name": "Mustafar",
+   "grid": "L-19",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "lava",
+   "fr": "Volcans et rivières de lave.",
+   "en": "Volcanoes and rivers of lava."
+  },
+  {
+   "name": "Utapau",
+   "grid": "N-19",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "rock",
+   "fr": "Des villes au fond de gouffres immenses.",
+   "en": "Cities deep inside vast sinkholes."
+  },
+  {
+   "name": "Kessel",
+   "grid": "T-10",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "rock",
+   "fr": "Les mines d'épice.",
+   "en": "The spice mines."
+  },
+  {
+   "name": "Nal Hutta",
+   "grid": "S-12",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "swamp",
+   "fr": "Le fief marécageux des Hutts.",
+   "en": "The swampy stronghold of the Hutts."
+  },
+  {
+   "name": "Mon Cala",
+   "grid": "U-6",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "ocean",
+   "fr": "L'océan des Mon Calamari et des Quarren.",
+   "en": "The ocean of the Mon Calamari and Quarren."
+  },
+  {
+   "name": "Lothal",
+   "grid": "U-7",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "grass",
+   "fr": "De grandes prairies aux confins de la galaxie.",
+   "en": "Wide grasslands at the edge of the galaxy."
+  },
+  {
+   "name": "Felucia",
+   "grid": "R-6",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "jungle",
+   "fr": "Une jungle de champignons géants.",
+   "en": "A jungle of giant fungi."
+  },
+  {
+   "name": "Scarif",
+   "grid": "S-15",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "ocean",
+   "fr": "Atolls tropicaux et archives impériales.",
+   "en": "Tropical atolls and imperial archives."
+  },
+  {
+   "name": "Christophsis",
+   "grid": "Q-16",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "ice",
+   "fr": "Un monde de cristaux.",
+   "en": "A world of crystals."
+  },
+  {
+   "name": "Nevarro",
+   "grid": "K-20",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "lava",
+   "fr": "Roche volcanique et repaire de chasseurs de primes.",
+   "en": "Volcanic rock and a haunt of bounty hunters."
+  },
+  {
+   "name": "Dantooine",
+   "grid": "L-4",
+   "region": {
+    "fr": "Bordure extérieure",
+    "en": "Outer Rim"
+   },
+   "kind": "grass",
+   "fr": "Prairies tranquilles, loin de tout.",
+   "en": "Quiet prairies, far from everything."
+  },
+  {
+   "name": "Kamino",
+   "grid": "S-15",
+   "region": {
+    "fr": "Espace sauvage",
+    "en": "Wild Space"
+   },
+   "kind": "ocean",
+   "fr": "Océan sous la tempête, où naquit l'armée des clones.",
+   "en": "A storm-swept ocean where the clone army was born."
+  },
+  {
+   "name": "Ahch-To",
+   "grid": "F-13",
+   "region": {
+    "fr": "Régions inconnues",
+    "en": "Unknown Regions"
+   },
+   "kind": "ocean",
+   "fr": "Des îles rocheuses et le premier temple Jedi.",
+   "en": "Rocky islands and the first Jedi temple."
+  },
+  {
+   "name": "Exegol",
+   "grid": "F-7",
+   "region": {
+    "fr": "Régions inconnues",
+    "en": "Unknown Regions"
+   },
+   "kind": "night",
+   "fr": "La planète cachée des Sith.",
+   "en": "The hidden planet of the Sith."
+  },
+  {
+   "name": "Ilum",
+   "grid": "G-7",
+   "region": {
+    "fr": "Régions inconnues",
+    "en": "Unknown Regions"
+   },
+   "kind": "ice",
+   "fr": "Les grottes aux cristaux kyber.",
+   "en": "The caves of kyber crystals."
+  }
+ ],
+ "dune": [
+  {
+   "name": "Terre",
+   "nameEn": "Earth",
+   "star": {
+    "fr": "Soleil",
+    "en": "Sun"
+   },
+   "ra": 0,
+   "dec": 0,
+   "ly": 0,
+   "kind": "terran",
+   "fr": "La Vieille Terre, berceau de l'humanité.",
+   "en": "Old Earth, cradle of humankind."
+  },
+  {
+   "name": "Arrakis",
+   "nameEn": "Arrakis",
+   "star": {
+    "fr": "Canopus",
+    "en": "Canopus"
+   },
+   "ra": 96.0,
+   "dec": -52.7,
+   "ly": 310,
+   "kind": "desert",
+   "fr": "La planète des sables, seule source de l'Épice.",
+   "en": "The desert planet, sole source of the Spice."
+  },
+  {
+   "name": "Caladan",
+   "nameEn": "Caladan",
+   "star": {
+    "fr": "Delta Pavonis",
+    "en": "Delta Pavonis"
+   },
+   "ra": 302.2,
+   "dec": -66.2,
+   "ly": 19.9,
+   "kind": "ocean",
+   "fr": "Le monde océanique de la maison Atréides.",
+   "en": "The ocean world of House Atreides."
+  },
+  {
+   "name": "Giedi Prime",
+   "nameEn": "Giedi Prime",
+   "star": {
+    "fr": "36 Ophiuchi B",
+    "en": "36 Ophiuchi B"
+   },
+   "ra": 258.8,
+   "dec": -26.6,
+   "ly": 19.5,
+   "kind": "night",
+   "fr": "Le monde industriel de la maison Harkonnen.",
+   "en": "The industrial world of House Harkonnen."
+  },
+  {
+   "name": "Salusa Secundus",
+   "nameEn": "Salusa Secundus",
+   "star": {
+    "fr": "Gamma Piscium",
+    "en": "Gamma Piscium"
+   },
+   "ra": 349.3,
+   "dec": 3.3,
+   "ly": 138,
+   "kind": "rust",
+   "fr": "La planète-prison où sont formés les Sardaukar.",
+   "en": "The prison planet where the Sardaukar are forged."
+  },
+  {
+   "name": "Richese",
+   "nameEn": "Richese",
+   "star": {
+    "fr": "40 Eridani A",
+    "en": "40 Eridani A"
+   },
+   "ra": 63.8,
+   "dec": -7.65,
+   "ly": 16.3,
+   "kind": "rock",
+   "fr": "Un monde réputé pour ses techniques miniaturisées.",
+   "en": "A world known for its miniaturised technology."
+  },
+  {
+   "name": "Ecaz",
+   "nameEn": "Ecaz",
+   "star": {
+    "fr": "Alpha Centauri B",
+    "en": "Alpha Centauri B"
+   },
+   "ra": 219.9,
+   "dec": -60.8,
+   "ly": 4.4,
+   "kind": "forest",
+   "fr": "Le paradis des sculpteurs et de leur bois-brume.",
+   "en": "A paradise for sculptors and their fogwood."
+  },
+  {
+   "name": "Sikun",
+   "nameEn": "Sikun",
+   "star": {
+    "fr": "70 Ophiuchi A",
+    "en": "70 Ophiuchi A"
+   },
+   "ra": 271.4,
+   "dec": 2.5,
+   "ly": 16.7,
+   "kind": "grass",
+   "fr": "Un monde agricole de l'Imperium.",
+   "en": "A farming world of the Imperium."
+  }
+ ]
+}
