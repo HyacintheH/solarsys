@@ -12,6 +12,7 @@ const POI_IMAGES = {
   andromeda: "andromeda",
   "fornax-a": "fornax-a",
   "deep-field": "galaxies-atlas",
+  "crab-nebula": "crab",
 };
 
 /**
@@ -537,6 +538,7 @@ export class DeepSpace {
       let spinner = null;
       let secondaryRing = null;
       let loadImage = null;
+      let animate = null;
 
       if (dest.category === "observatory") {
         const station = this._buildObservatoryL2(r);
@@ -553,6 +555,31 @@ export class DeepSpace {
         const glow = new THREE.Sprite(glowMat);
         glow.scale.set(r * 5.2, r * 5.2, 1);
         group.add(glow);
+      } else if (dest.category === "blackhole") {
+        const hole = this._buildBlackHole(r, dest);
+        group.add(hole.disk, hole.lens);
+        spinner = hole.disk;
+        secondaryRing = hole.lens;
+        // La vue d'artiste, toujours tournée vers la caméra, remplace le modèle simple
+        loadImage = () =>
+          loadGen("blackhole").then((tex) => {
+            if (!tex) return;
+            hole.disk.visible = false;
+            hole.lens.children.forEach((c) => { c.visible = false; });
+            const view = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+            view.scale.set(r * 2.9, r * 2.9, 1);
+            hole.lens.add(view);
+          });
+      } else if (dest.category === "system") {
+        const system = this._buildStarSystem(r);
+        group.add(system.group);
+        animate = system.animate;
+        loadImage = system.load;
+      } else if (dest.category === "comet") {
+        const comet = this._buildComet(r, group.position);
+        group.add(comet.group);
+        animate = comet.animate;
+        loadImage = comet.load;
       } else if (dest.category === "probe") {
         group.add(buildVoyager());
       } else if (dest.category === "galaxy" || dest.category === "core") {
@@ -761,7 +788,7 @@ export class DeepSpace {
           makeLayer(tex2, 1.7, 0.14, -0.3, 0.12, -0.35),
           makeLayer(tex2, 1.3, 0.1, 0.34, -0.16, 0.35),
         ];
-        loadImage = () =>
+        loadImage = POI_IMAGES[dest.id] && (() =>
           loadGen(POI_IMAGES[dest.id]).then((tex) => {
             if (!tex) return;
             main.material.map = tex;
@@ -772,7 +799,14 @@ export class DeepSpace {
               v.material.opacity = 0.07;
               v.material.needsUpdate = true;
             });
-          });
+          }));
+
+        // Le pulsar au cœur du reste de supernova
+        if (dest.category === "remnant") {
+          const pulsar = this._glow(0xdff6ff, r * 0.22);
+          nebGroup.add(pulsar);
+          animate = (dt, time) => { pulsar.material.opacity = 0.25 + 0.75 * Math.max(0, Math.sin(time * 11)) ** 4; };
+        }
 
         // Jeunes étoiles : beaucoup de petites, quelques grosses
         [[170, r * 0.011], [14, r * 0.03]].forEach(([pCount, size]) => {
@@ -831,6 +865,7 @@ export class DeepSpace {
         data: dest,
         mesh: group,
         spinner,
+        animate,
         beaconRing,
         secondaryRing,
         interactionRadius: Math.max(2600, r * 3.6),
@@ -840,6 +875,134 @@ export class DeepSpace {
         },
       });
     });
+  }
+
+  _glow(color, size, opacity = 1) {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: this.starTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    sprite.scale.set(size, size, 1);
+    return sprite;
+  }
+
+  /** Trou noir : ombre, anneau de photons face à la caméra et disque d'accrétion incliné. */
+  _buildBlackHole(r, dest) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 512;
+    const ctx = c.getContext("2d");
+    for (let i = 0; i < 520; i++) {
+      const k = Math.random();
+      const start = Math.random() * Math.PI * 2;
+      ctx.strokeStyle = `hsla(${48 - k * 34}, 100%, ${80 - k * 45}%, ${0.55 * (1 - k * 0.6)})`;
+      ctx.lineWidth = 1 + Math.random() * 4;
+      ctx.beginPath();
+      ctx.arc(256, 256, 108 + k * 140, start, start + 0.5 + Math.random() * 2.5);
+      ctx.stroke();
+    }
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const disk = new THREE.Group();
+    const plate = new THREE.Mesh(
+      new THREE.PlaneGeometry(r * 2.6, r * 2.6).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ map, transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    disk.add(plate);
+    disk.rotation.set(0.28, 0, 0.12);
+
+    const lens = new THREE.Group();
+    lens.add(new THREE.Mesh(new THREE.SphereGeometry(r * 0.4, 48, 48), new THREE.MeshBasicMaterial({ color: 0x000000 })));
+    const ring = (radius, tube, color, opacity) => new THREE.Mesh(
+      new THREE.TorusGeometry(radius, tube, 16, 128),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    lens.add(
+      ring(r * 0.43, r * 0.014, new THREE.Color(dest.secondaryColor), 0.95),
+      ring(r * 0.5, r * 0.05, new THREE.Color(dest.color), 0.45),
+      this._glow(new THREE.Color(dest.color), r * 2.4, 0.18)
+    );
+    return { disk, lens };
+  }
+
+  /** TRAPPIST-1 : une naine rouge et ses sept planètes, les plus proches tournant le plus vite. */
+  _buildStarSystem(r) {
+    const group = new THREE.Group();
+    group.add(
+      new THREE.Mesh(new THREE.SphereGeometry(r * 0.3, 48, 48), new THREE.MeshBasicMaterial({ color: 0xff5a2e })),
+      this._glow(0xff6b3d, r * 1.6, 0.8)
+    );
+    const colors = [0xc9a27e, 0xd8c6a0, 0x8fb3c9, 0x7fc4a8, 0x6f9fd8, 0xb9d4e6, 0xdfe8ee];
+    const planets = colors.map((color, i) => {
+      const orbit = r * (0.55 + i * 0.2);
+      const line = new THREE.Mesh(
+        new THREE.RingGeometry(orbit - 1, orbit + 1, 128).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: 0xffb59a, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false })
+      );
+      const planet = new THREE.Mesh(
+        new THREE.SphereGeometry(r * (0.045 + (i % 3) * 0.008), 24, 24),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.8, emissive: color, emissiveIntensity: 0.25 })
+      );
+      group.add(line, planet);
+      return { planet, orbit, angle: i * 2.4, speed: 0.9 / Math.pow(1 + i * 0.45, 1.5) };
+    });
+    const animate = (dt) => planets.forEach((p) => {
+      p.angle += p.speed * dt;
+      p.planet.position.set(Math.cos(p.angle) * p.orbit, 0, Math.sin(p.angle) * p.orbit);
+    });
+    animate(0);
+    const load = () => planets.forEach((p, i) =>
+      loadGen(`trappist/${i + 1}`).then((tex) => {
+        if (!tex) return;
+        const m = p.planet.material;
+        m.map = m.emissiveMap = tex;
+        m.color.set(0xffffff);
+        m.emissive.set(0xffffff);
+        m.emissiveIntensity = 0.35;
+        m.needsUpdate = true;
+      }));
+    return { group, animate, load };
+  }
+
+  /** Comète : noyau irrégulier et queue poussée à l'opposé du Soleil. */
+  _buildComet(r, position) {
+    const group = new THREE.Group();
+    const geo = new THREE.IcosahedronGeometry(r * 0.32, 4);
+    const pos = geo.attributes.position;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      const bump = 1 + 0.22 * Math.sin(v.x * 0.11) * Math.cos(v.y * 0.13) + 0.12 * Math.sin(v.z * 0.21 + v.x * 0.07);
+      pos.setXYZ(i, v.x * bump * 1.5, v.y * bump * 0.85, v.z * bump);
+    }
+    geo.computeVertexNormals();
+    const nucleus = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x6b625a, roughness: 1, emissive: 0x171412, flatShading: true }));
+    group.add(nucleus, this._glow(0x9be7ff, r * 2.2, 0.28));
+
+    const away = position.clone().normalize();
+    const count = 1400;
+    const points = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const d = Math.pow(Math.random(), 1.6);
+      const spread = r * (0.15 + d * 0.9);
+      v.copy(away).multiplyScalar(r * (0.4 + d * 6));
+      v.x += (Math.random() - 0.5) * spread;
+      v.y += (Math.random() - 0.5) * spread;
+      v.z += (Math.random() - 0.5) * spread;
+      points.set([v.x, v.y, v.z], i * 3);
+    }
+    const tail = new THREE.BufferGeometry();
+    tail.setAttribute("position", new THREE.BufferAttribute(points, 3));
+    group.add(new THREE.Points(tail, new THREE.PointsMaterial({
+      size: r * 0.11, map: this.starTex, color: 0xbfe9ff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false,
+    })));
+    const load = () =>
+      loadGen("comet").then((tex) => {
+        if (!tex) return;
+        nucleus.material.map = tex;
+        nucleus.material.color.set(0xffffff);
+        nucleus.material.emissive.set(0x222428);
+        nucleus.material.needsUpdate = true;
+      });
+    return { group, load, animate: (dt) => { nucleus.rotation.y += dt * 0.2; nucleus.rotation.x += dt * 0.07; } };
   }
 
   /** Répartit les étoiles d'une galaxie selon la luminosité de son image. */
@@ -880,6 +1043,7 @@ export class DeepSpace {
       if (ship && ship.group.position.distanceTo(poi.mesh.position) < (poi.data.visualRadius || 2000) * 8) {
         poi.load();
       }
+      poi.animate?.(dt, this.clock);
       if (poi.spinner) {
         poi.spinner.rotation.y +=
           dt * (poi.data.category === "observatory" ? 0.28 : 0.035);

@@ -851,6 +851,7 @@ function highlightMenuButton(type, id) {
   const el = document.querySelector(selector);
   if (!el) return;
   el.classList.add("active");
+  setTimeout(() => el.scrollIntoView({ block: "nearest" }));
   const group = el.closest(".menu-group");
   if (group) openMenuSection(group.id.replace("menu-", ""));
 }
