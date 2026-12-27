@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.9",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Le carnet de vol",
+   "items": [
+    "Seize tampons à collectionner en explorant, et un diplôme de Commandant quand le carnet est complet."
+   ]
+  },
+  "en": {
+   "title": "Flight logbook",
+   "items": [
+    "Sixteen stamps to collect as you explore, and a Commander's diploma once the logbook is full."
+   ]
+  }
+ },
+ {
   "version": "3.8",
   "date": "2026-12-27",
   "fr": {
