@@ -1,6 +1,6 @@
 [
  {
-  "version": "3.17",
+  "version": "3.19",
   "date": "2026-12-27",
   "fr": {
    "title": "À la bonne échelle",
@@ -16,6 +16,22 @@
     "Distances between planets are closer to reality.",
     "Moons are better spaced and orbits are tilted.",
     "New “True scale” button to see how empty space is."
+   ]
+  }
+ },
+ {
+  "version": "3.17",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Des galaxies en relief",
+   "items": [
+    "Les galaxies et les nébuleuses ont désormais de l’épaisseur : tournez autour."
+   ]
+  },
+  "en": {
+   "title": "Galaxies in 3D",
+   "items": [
+    "Galaxies and nebulae now have real depth: fly around them."
    ]
   }
  },
