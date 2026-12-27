@@ -157,6 +157,7 @@ export function createGalaxyView(ctx, data, onBack) {
   let worlds = [];
   let selected = null;
   let dust = null; // poussière d'étoiles de la spirale
+  let disc = null; // vue peinte de la galaxie
   let route = null;
   let flight = 0;
   const goalTarget = new THREE.Vector3(), goalCamera = new THREE.Vector3();
@@ -246,13 +247,15 @@ export function createGalaxyView(ctx, data, onBack) {
       dust = spiral(phone ? 30000 : 90000, dot);
       group.add(dust);
       // Vue peinte de la galaxie, sous les étoiles ; sans elle, les points suffisent
-      const disc = new THREE.Mesh(new THREE.PlaneGeometry(23.5, 23.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      disc = new THREE.Mesh(new THREE.PlaneGeometry(23.5, 23.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
       disc.position.set(-1, -0.25, 0);
       disc.visible = false;
       group.add(disc);
-      paint(disc.material, "gx/galaxie", () => { disc.visible = true; });
+      const painted = disc;
+      paint(painted.material, "gx/galaxie", () => { painted.visible = true; });
     } else {
       dust = null;
+      disc = null;
       // Ciel de fond et lignes qui relient chaque étoile au Soleil
       group.add(galaxyPoints(phone ? 4000 : 9000, dot, 0.22, 11, (rnd, color) => {
         const v = new THREE.Vector3().randomDirection().multiplyScalar(30 + rnd() * 50);
@@ -327,6 +330,8 @@ export function createGalaxyView(ctx, data, onBack) {
     controls.update();
     // De près, les grains du disque s'affinent pour ne pas devenir des bulles
     if (dust) dust.material.size = 0.09 * THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) / 14, 0.12, 1);
+    // De près, l'image serait floue : elle s'efface
+    if (disc) disc.material.opacity = 0.7 * THREE.MathUtils.clamp((camera.position.distanceTo(controls.target) - 2) / 10, 0.1, 1);
     worlds.forEach((w) => { w.planet.rotation.y += dt * 0.25; });
     renderer.render(scene, camera);
 
