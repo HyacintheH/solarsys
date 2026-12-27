@@ -283,7 +283,7 @@ export class LaunchSequence {
 
     const cathedral = new THREE.Group();
     cathedral.position.set(cx, baseY, cz);
-    cathedral.scale.setScalar(1.25);
+    cathedral.scale.setScalar(1.45);
     const dir = new THREE.Vector3(-cx, 0, -cz).normalize();
     cathedral.rotation.y = Math.atan2(-dir.x, -dir.z);
 
@@ -311,8 +311,8 @@ export class LaunchSequence {
     };
 
     // Parvis & socle profond (épouse le relief du bocage)
-    box(36, 10, 76, stoneDark, 0, 1, 4);
-    box(30, 0.5, 70, stone, 0, 6.1, 4);
+    box(36, 10, 82, stoneDark, 0, 1, 1);
+    box(30, 0.5, 76, stone, 0, 6.1, 1);
 
     // Nef (croix latine) + toiture à deux versants
     box(13, 15, 42, stone, 0, 10, 4);
@@ -345,70 +345,109 @@ export class LaunchSequence {
     apseRoof.position.set(0, 19.6, 35.5);
     cathedral.add(apseRoof);
 
-    // Façade occidentale : triple portail sous porche
-    box(15.5, 17, 3.6, stone, 0, 11, -18.6);
-    box(16.5, 1, 5.2, stoneDark, 0, 3.2, -20.2);
-    const portals = [
-      { x: 0, w: 4.6, h: 7.4 },
-      { x: -6.2, w: 3.2, h: 6.0 },
-      { x: 6.2, w: 3.2, h: 6.0 },
-    ];
-    portals.forEach((p) => {
-      box(p.w, p.h, 0.5, shadow, p.x, 3 + p.h / 2, -20.5);
-      box(p.w + 1.1, 0.8, 1.2, stoneDark, p.x, 3 + p.h + 0.4, -20.7);
-      const arch = new THREE.Mesh(new THREE.ConeGeometry(p.w * 0.72, 2.2, 4), stoneDark);
-      arch.rotation.y = Math.PI / 4;
-      arch.position.set(p.x, 3 + p.h + 1.2, -20.6);
-      cathedral.add(arch);
-    });
+    // Façade occidentale : ce qui fait reconnaître Sées, ce sont le porche profond
+    // à trois arches, les gros contreforts et deux flèches très effilées.
+    const add = (geo, mat, x, y, z) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      cathedral.add(m);
+      return m;
+    };
+    // Arc brisé (ogive) : largeur w, piédroits de hauteur h
+    const ogive = (w, h, path = new THREE.Shape()) => {
+      path.moveTo(-w / 2, 0);
+      path.lineTo(-w / 2, h);
+      path.quadraticCurveTo(-w / 2, h + w * 0.62, 0, h + w * 0.95);
+      path.quadraticCurveTo(w / 2, h + w * 0.62, w / 2, h);
+      path.lineTo(w / 2, 0);
+      return path;
+    };
+    const extrude = (shape, depth) =>
+      new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 10 });
+    const lancet = (w, h, x, y, z) => add(new THREE.ShapeGeometry(ogive(w, h), 10), glass, x, y, z).rotateY(Math.PI);
+    const triangle = (w, h) => {
+      const t = new THREE.Shape();
+      t.moveTo(-w / 2, 0);
+      t.lineTo(0, h);
+      t.lineTo(w / 2, 0);
+      return t;
+    };
+    const pinnacle = (x, y, z, h = 5, r = 0.8) => {
+      box(r * 1.3, h * 0.55, r * 1.3, stoneDark, x, y + h * 0.27, z);
+      const tip = add(new THREE.ConeGeometry(r, h, 4), stone, x, y + h * 0.55 + h / 2, z);
+      tip.rotation.y = Math.PI / 4;
+    };
 
-    // Grand rosace de façade
-    const westRose = new THREE.Mesh(new THREE.CircleGeometry(2.7, 24), glass);
-    westRose.position.set(0, 14.5, -20.5);
-    cathedral.add(westRose);
-    const westRoseRing = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.3, 8, 24), stoneDark);
-    westRoseRing.position.copy(westRose.position);
-    cathedral.add(westRoseRing);
+    // Massif central : mur, galerie d'arcatures, rose et grand pignon
+    box(8, 22, 3.6, stone, 0, 14, -18.6);
+    [-2.7, -0.9, 0.9, 2.7].forEach((x) => lancet(1.1, 2.6, x, 16, -20.45));
+    box(8.4, 0.6, 4.4, stoneDark, 0, 15.6, -18.8);
+    box(8.4, 0.6, 4.4, stoneDark, 0, 20.4, -18.8);
+    add(new THREE.CircleGeometry(2.4, 24), glass, 0, 23, -20.46).rotation.y = Math.PI;
+    add(new THREE.TorusGeometry(2.4, 0.35, 8, 24), stoneDark, 0, 23, -20.5);
+    add(extrude(triangle(10, 9.5), 1.4), stone, 0, 25.6, -20);
+    box(0.35, 2.6, 0.35, gold, 0, 36.2, -19.3);
+    box(1.5, 0.35, 0.35, gold, 0, 36.5, -19.3);
 
-    // Deux tours-jumelles de 70 m couronnées de flèches ajourées
-    [-6.2, 6.2].forEach((tx) => {
-      box(7.4, 24.5, 7.4, stone, tx, 15, -20);
-      // Contreforts d'angle & bandeaux
-      [-1, 1].forEach((ax) => [-1, 1].forEach((az) => {
-        box(1.25, 25, 1.25, stoneDark, tx + ax * 3.5, 15, -20 + az * 3.5);
-        const pin = new THREE.Mesh(new THREE.ConeGeometry(0.85, 3.6, 4), stone);
-        pin.rotation.y = Math.PI / 4;
-        pin.position.set(tx + ax * 3.5, 29.5, -20 + az * 3.5);
-        cathedral.add(pin);
-      }));
-      [11, 19, 26.5].forEach((by) => box(8.3, 0.7, 8.3, stoneDark, tx, by, -20));
-
-      // Baies lancettes du beffroi
-      box(1.5, 5.2, 0.35, glass, tx - 1.8, 21.5, -23.8);
-      box(1.5, 5.2, 0.35, glass, tx + 1.8, 21.5, -23.8);
-      box(0.35, 5.2, 1.5, glass, tx + (tx < 0 ? -3.8 : 3.8), 21.5, -20);
-
-      // Flèche octogonale de pierre (ajourée) + clocheton & finial doré
-      const spire = new THREE.Mesh(new THREE.ConeGeometry(4.9, 15.5, 8), stone);
-      spire.position.set(tx, 33.6, -20);
-      spire.rotation.y = Math.PI / 8;
-      cathedral.add(spire);
-      [-1, 1].forEach((k) => {
-        const lucarne = new THREE.Mesh(new THREE.ConeGeometry(0.8, 3.0, 4), stoneDark);
-        lucarne.rotation.y = Math.PI / 4;
-        lucarne.position.set(tx + k * 2.9, 29.2, -22.9);
-        cathedral.add(lucarne);
+    // Porche : trois grandes arches en saillie, chacune sous son gâble pointu
+    [{ x: 0, w: 6.4, h: 8.5, d: 6 }, { x: -7.3, w: 4.6, h: 7, d: 5 }, { x: 7.3, w: 4.6, h: 7, d: 5 }].forEach((p) => {
+      const outer = ogive(p.w + 1.8, p.h + 0.4);
+      outer.holes.push(ogive(p.w, p.h, new THREE.Path()));
+      add(extrude(outer, p.d), stone, p.x, 3, -20.4 - p.d);
+      // Voussures en retrait
+      [0.72, 0.5].forEach((k, i) => {
+        const ring = ogive(p.w, p.h);
+        ring.holes.push(ogive(p.w * k, p.h * (0.93 - i * 0.07), new THREE.Path()));
+        add(extrude(ring, 0.5), stoneDark, p.x, 3, -23 + i * 1.3);
       });
-      const finial = new THREE.Mesh(new THREE.ConeGeometry(0.35, 2.4, 6), gold);
-      finial.position.set(tx, 42.2, -20);
-      cathedral.add(finial);
+      add(new THREE.ShapeGeometry(ogive(p.w, p.h), 10), shadow, p.x, 3, -20.5).rotateY(Math.PI);
+      add(extrude(triangle(p.w + 2.2, p.w * 0.95), 0.9), stoneDark, p.x, 3 + p.h + p.w * 0.75, -20.4 - p.d - 0.05);
+      pinnacle(p.x, 3 + p.h + p.w * 1.65, -20.4 - p.d + 0.4, 2.2, 0.4);
+    });
+    // Les deux gros contreforts à ressauts qui encadrent le portail central
+    [-4.3, 4.3].forEach((x) => {
+      box(1.8, 14, 8, stoneDark, x, 10, -24);
+      box(1.6, 9, 5.5, stone, x, 21.5, -22.8);
+      box(1.4, 5, 3.6, stoneDark, x, 28.5, -21.9);
+      pinnacle(x, 31, -21.9, 5.5, 0.9);
+      pinnacle(x, 17, -26.8, 4, 0.7);
     });
 
-    // Pignon central, balustrade & pinacles
-    const gable = new THREE.Mesh(new THREE.ConeGeometry(4.6, 4.5, 4), stone);
-    gable.rotation.y = Math.PI / 4;
-    gable.position.set(0, 20.5, -19);
-    cathedral.add(gable);
+    // Deux tours : base carrée, étage octogonal, flèche de pierre de 70 m
+    [-8, 8].forEach((tx) => {
+      const out = Math.sign(tx);
+      box(7.2, 25, 7.2, stone, tx, 15.5, -18.6);
+      [-1, 1].forEach((ax) => [-1, 1].forEach((az) => {
+        box(1.3, 26, 1.3, stoneDark, tx + ax * 3.6, 15.5, -18.6 + az * 3.6);
+      }));
+      [15.6, 27.8].forEach((by) => box(8.4, 0.7, 8.4, stoneDark, tx, by, -18.6));
+      [-1.6, 1.6].forEach((dx) => {
+        lancet(1.5, 7, tx + dx, 17.5, -22.3);
+        box(0.35, 8, 1.5, glass, tx + out * 3.65, 21.5, -18.6 + dx);
+      });
+      // Étage octogonal, avec ses quatre clochetons d'angle
+      add(new THREE.CylinderGeometry(3.5, 3.6, 9, 8), stone, tx, 32.6, -18.6).rotation.y = Math.PI / 8;
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        const bay = lancet(1.2, 4.6, tx + Math.sin(a) * 3.42, 29.4, -18.6 - Math.cos(a) * 3.42);
+        bay.rotation.y = Math.PI - a;
+      }
+      [-1, 1].forEach((ax) => [-1, 1].forEach((az) => pinnacle(tx + ax * 3.1, 28.2, -18.6 + az * 3.1, 8.5, 0.95)));
+      box(7.4, 0.6, 7.4, stoneDark, tx, 37.3, -18.6).rotation.y = Math.PI / 8;
+      // Flèche effilée, ajourée de petites ouvertures
+      add(new THREE.ConeGeometry(3.4, 24, 8), stone, tx, 49.3, -18.6).rotation.y = Math.PI / 8;
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        [[40.5, 2.2], [45.5, 1.7], [50.5, 1.2]].forEach(([y, h]) => {
+          const r = 3.4 * (1 - (y + h / 2 - 37.3) / 24) * Math.cos(Math.PI / 8) + 0.12;
+          const slit = box(h * 0.22, h, 0.15, shadow, tx + Math.sin(a) * r, y, -18.6 - Math.cos(a) * r);
+          slit.rotation.order = "YXZ";
+          slit.rotation.set(Math.atan(3.14 / 24), -a, 0);
+        });
+      }
+      box(0.3, 3, 0.3, gold, tx, 62.6, -18.6);
+      box(1.4, 0.3, 0.3, gold, tx, 63, -18.6);
+    });
 
     // Arcs-boutants puissants le long de la nef (6 travées de chaque côté)
     for (let i = 0; i < 6; i++) {
@@ -452,7 +491,7 @@ export class LaunchSequence {
   _applyStone(cathedral, materials) {
     cathedral.traverse((mesh) => {
       if (!mesh.isMesh || !materials.includes(mesh.material)) return;
-      const geo = mesh.geometry.toNonIndexed();
+      const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
       geo.computeVertexNormals();
       const pos = geo.attributes.position;
       const nor = geo.attributes.normal;

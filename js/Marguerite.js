@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { t, LANG, LOCALE } from "./i18n.js";
-import { buildCow } from "./LaunchFun.js";
+import { buildCow } from "./Cow.js";
 
 // Cachettes : derrière une planète (vue du Soleil) ou près d'une destination
 const HIDEOUTS = [
