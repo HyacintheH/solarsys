@@ -137,6 +137,10 @@ def keyed(name, size, wrap=False):
     im = source(name)
     if not im:
         return
+    # On garde la bande du bas, au format voulu, sans écraser une image trop haute
+    band = im.width * size[1] // size[0]
+    if im.height > band:
+        im = im.crop((0, im.height - band, im.width, im.height))
     a = arr(im, size)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     excess = np.clip(np.minimum(r, b) - g, 0, 255)
@@ -147,6 +151,9 @@ def keyed(name, size, wrap=False):
         rgba = wrap_axis(np.dstack([a, alpha * 255]), 1, 0.06)
     else:
         rgba = np.dstack([a, alpha * 255])
+    if name == "horizon":  # trouée vers la Manche au milieu du panorama
+        u = np.linspace(0, 1, rgba.shape[1])
+        rgba[..., 3] *= smooth(0.04, 0.12, np.abs(u - 0.5))[None, :]
     im = Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA")
     save(im.resize(size, Image.LANCZOS), name, 86)
 
