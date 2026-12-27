@@ -1,5 +1,23 @@
 [
  {
+  "version": "3.17",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Un trou de ver",
+   "items": [
+    "Traverse-le pour explorer la galaxie de Star Wars ou les mondes de Dune.",
+    "Cherche une planète, approche-toi, et mesure la distance d’un monde à l’autre."
+   ]
+  },
+  "en": {
+   "title": "A wormhole",
+   "items": [
+    "Cross it to explore the Star Wars galaxy or the worlds of Dune.",
+    "Search for a planet, fly close, and see how far it is from the last one."
+   ]
+  }
+ },
+ {
   "version": "3.16",
   "date": "2026-12-27",
   "fr": {
