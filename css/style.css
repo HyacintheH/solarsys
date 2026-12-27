@@ -1207,6 +1207,27 @@ canvas.pilot-cursor:active {
     background: rgba(0, 210, 255, 0.35);
 }
 
+.menu-blog-link {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    color: rgba(0, 210, 255, 0.85);
+    text-decoration: none;
+    padding: 6px 10px;
+    border: 1px solid rgba(0, 210, 255, 0.35);
+    border-radius: 999px;
+    background: rgba(0, 210, 255, 0.06);
+    transition: all 0.2s;
+}
+
+.menu-blog-link:hover {
+    color: #fff;
+    border-color: #00d2ff;
+    background: rgba(0, 210, 255, 0.2);
+    box-shadow: 0 0 12px rgba(0, 210, 255, 0.3);
+}
+
 /* --- BOUTON SON --- */
 .sound-toggle-btn {
     font-family: 'Orbitron', sans-serif;

@@ -836,6 +836,13 @@ function setupUI() {
 
   menuContainer.appendChild(btnLegend);
 
+  const blogLink = document.createElement("a");
+  blogLink.href = "blog/";
+  blogLink.className = "menu-blog-link";
+  blogLink.textContent = "BLOG";
+  blogLink.title = "Actualités et articles spatiaux";
+  menuContainer.appendChild(blogLink);
+
   // --- PANNEAU PLANÈTE ---
   const closePlanetBtn = document.getElementById("close-planet-panel");
   if (closePlanetBtn) {
