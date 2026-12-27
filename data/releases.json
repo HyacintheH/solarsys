@@ -1,6 +1,6 @@
 [
  {
-  "version": "3.17",
+  "version": "3.22",
   "date": "2026-12-27",
   "fr": {
    "title": "Un trou de ver",
@@ -14,6 +14,94 @@
    "items": [
     "Cross it to explore the Star Wars galaxy or the worlds of Dune.",
     "Search for a planet, fly close, and see how far it is from the last one."
+   ]
+  }
+ },
+ {
+  "version": "3.21",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Un matin en Normandie",
+   "items": [
+    "Le décor du décollage est refait : lumière dorée, bocage, haies et collines à l'horizon.",
+    "Nouveau portique de lancement, maisons à colombages et pas de tir en béton.",
+    "L'écran d'accueil dégage la fusée."
+   ]
+  },
+  "en": {
+   "title": "A morning in Normandy",
+   "items": [
+    "The lift-off scenery has been rebuilt: golden light, hedgerows and hills on the horizon.",
+    "New launch tower, half-timbered houses and concrete launch pad.",
+    "The welcome screen no longer hides the rocket."
+   ]
+  }
+ },
+ {
+  "version": "3.20",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "L’espace à ta façon",
+   "items": [
+    "Un seul bouton 👁 pour choisir : noms, orbites, les deux, aucun repère ou aucun menu."
+   ]
+  },
+  "en": {
+   "title": "Space your way",
+   "items": [
+    "One 👁 button to choose: names, orbits, both, no guides or no menus."
+   ]
+  }
+ },
+ {
+  "version": "3.19",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "À la bonne échelle",
+   "items": [
+    "Les distances entre planètes sont mieux respectées.",
+    "Les lunes sont plus espacées et les orbites inclinées.",
+    "Nouveau bouton « Échelle réelle » pour voir à quel point l'espace est vide."
+   ]
+  },
+  "en": {
+   "title": "Better to scale",
+   "items": [
+    "Distances between planets are closer to reality.",
+    "Moons are better spaced and orbits are tilted.",
+    "New “True scale” button to see how empty space is."
+   ]
+  }
+ },
+ {
+  "version": "3.18",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Encore plus de relief",
+   "items": [
+    "Galaxies et nébuleuses nettement plus épaisses."
+   ]
+  },
+  "en": {
+   "title": "Even more depth",
+   "items": [
+    "Much thicker galaxies and nebulae."
+   ]
+  }
+ },
+ {
+  "version": "3.17",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Des galaxies en relief",
+   "items": [
+    "Les galaxies et les nébuleuses ont désormais de l’épaisseur : tournez autour."
+   ]
+  },
+  "en": {
+   "title": "Galaxies in 3D",
+   "items": [
+    "Galaxies and nebulae now have real depth: fly around them."
    ]
   }
  },

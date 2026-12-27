@@ -2,6 +2,10 @@ import * as THREE from "three";
 import { t as tr, LOCALE } from "./i18n.js";
 import { loadGen, upgrade } from "./TextureLibrary.js";
 import { LaunchFun, TOUR_SECONDS } from "./LaunchFun.js";
+import { buildVegetation, buildHorizon, buildHouse, buildPad, buildGantry, setupShadows } from "./LaunchDecor.js";
+
+const SUN_DIR = new THREE.Vector3(0.85, 0.36, -0.22).normalize();
+const HAZE = 0xe9dfd2; // brume dorée du matin, raccordée à l'horizon du ciel
 
 /**
  * Séquence cinématique de décollage vertical depuis la Normandie !
@@ -65,13 +69,26 @@ export class LaunchSequence {
 
     this._buildSky();
     this._buildNormandyTerrain();
-    this._buildLaunchPad();
+    buildPad(this.scene);
+    this.gantry = buildGantry(this.scene);
     this._buildSeesCathedral();
     this._buildClouds();
     this._buildSmoke();
     this._buildCurvedEarthHorizon();
     this._buildStars();
-    this.fun = new LaunchFun(this.scene, (x, z) => this._terrainHeight(x, z), { x: -160, z: -30 });
+    const height = (x, z) => this._terrainHeight(x, z);
+    const cathedral = { x: -160, z: -30 };
+    this.horizon = buildHorizon(this.scene);
+    buildVegetation(this.scene, height, cathedral);
+    this.fun = new LaunchFun(this.scene, height, cathedral);
+    this.fun.birds.forEach((b) => b.scale.setScalar(0.6));
+    this.scene.fog = new THREE.Fog(HAZE, 170, 1900);
+    this.scene.traverse((o) => {
+      if (o.isSprite || o.isPoints) o.material.fog = false;
+    });
+    this.earthCurvature.material.fog = false;
+    this.shadows = !window.matchMedia("(pointer: coarse)").matches;
+    if (this.shadows) setupShadows(this.scene, this.sunLight);
     this.touring = false;
     this.tourTime = 0;
     this.clock = 0;
@@ -84,7 +101,7 @@ export class LaunchSequence {
       depthWrite: false,
       uniforms: {
         uProgress: { value: 0.0 }, // 0 = sol Normandie, 1 = espace noir
-        uSunDir: { value: new THREE.Vector3(0.55, 0.42, -0.72).normalize() },
+        uSunDir: { value: SUN_DIR.clone() },
       },
       vertexShader: `
         varying vec3 vDir;
@@ -105,9 +122,9 @@ export class LaunchSequence {
           float sunDot = max(dot(d, uSunDir), 0.0);
 
           // 1. Matin normand : diffusion Rayleigh douce
-          vec3 dayHorizon = vec3(0.80, 0.90, 0.98);
-          vec3 dayMid     = vec3(0.32, 0.62, 0.94);
-          vec3 dayZenith  = vec3(0.09, 0.30, 0.70);
+          vec3 dayHorizon = vec3(0.914, 0.875, 0.824);
+          vec3 dayMid     = vec3(0.42, 0.66, 0.90);
+          vec3 dayZenith  = vec3(0.10, 0.28, 0.62);
           vec3 dayCol = mix(dayHorizon, dayMid, smoothstep(0.0, 0.32, h));
           dayCol = mix(dayCol, dayZenith, smoothstep(0.28, 0.95, h));
 
@@ -124,6 +141,8 @@ export class LaunchSequence {
 
           float zenithFade = smoothstep(0.16, 0.72, p + h * 0.32);
           float horizonFade = smoothstep(0.54, 0.96, p);
+          // Lueur chaude du côté du soleil, au ras de l'horizon
+          dayCol += vec3(0.20, 0.08, -0.05) * pow(sunDot, 3.0) * (1.0 - smoothstep(0.0, 0.35, h));
           vec3 col = mix(dayCol, stratoCol, zenithFade);
           col = mix(col, spaceCol, horizonFade);
 
@@ -138,11 +157,11 @@ export class LaunchSequence {
     this.scene.add(new THREE.Mesh(geo, this.skyMat));
 
     // Lumières solaires & ciel de Normandie
-    this.sunLight = new THREE.DirectionalLight(0xfff4dd, 2.6);
-    this.sunLight.position.set(160, 220, -180);
+    this.sunLight = new THREE.DirectionalLight(0xffdfae, 3.2);
+    this.sunLight.position.copy(SUN_DIR).multiplyScalar(340);
     this.scene.add(this.sunLight);
 
-    this.hemiLight = new THREE.HemisphereLight(0x9ec9ff, 0x3f6b36, 1.15);
+    this.hemiLight = new THREE.HemisphereLight(0xbcd6ff, 0x55603a, 1.05);
     this.scene.add(this.hemiLight);
   }
 
@@ -255,107 +274,6 @@ export class LaunchSequence {
       if (grass) this._addGroundDetail(mat, grass);
       mat.needsUpdate = true;
     });
-
-    // Arbres du bocage normand autour de la base
-    const trunkGeo = new THREE.CylinderGeometry(0.45, 0.7, 3.5, 6);
-    const crownGeo = new THREE.DodecahedronGeometry(3.2, 1);
-    const treeMat = new THREE.MeshStandardMaterial({ color: 0x2c5a27, roughness: 0.95 });
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4b3621, roughness: 0.95 });
-
-    const treeGroup = new THREE.Group();
-    for (let i = 0; i < 120; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const r = 68 + Math.random() * 290;
-      const x = Math.cos(ang) * r;
-      const z = Math.sin(ang) * r;
-      if (z < -680) continue;
-
-      const s = 0.75 + Math.random() * 1.1;
-      const t = new THREE.Mesh(trunkGeo, trunkMat);
-      t.position.set(x, 1.5 * s, z);
-      t.scale.setScalar(s);
-      treeGroup.add(t);
-
-      const cr = new THREE.Mesh(crownGeo, treeMat);
-      cr.position.set(x, 4.4 * s, z);
-      cr.scale.set(s * 1.15, s * 0.9, s * 1.1);
-      treeGroup.add(cr);
-    }
-    this.scene.add(treeGroup);
-  }
-
-  _buildLaunchPad() {
-    const padGroup = new THREE.Group();
-
-    // Grande plateforme béton circulaire + marquages aérospatiaux
-    const pad = new THREE.Mesh(
-      new THREE.CylinderGeometry(36, 42, 3.2, 48),
-      new THREE.MeshStandardMaterial({ color: 0x4c545e, roughness: 0.85 })
-    );
-    pad.position.y = 1.1;
-    padGroup.add(pad);
-
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(18, 20.5, 64).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0xf5b041 })
-    );
-    ring.position.y = 2.75;
-    padGroup.add(ring);
-
-    const innerRing = new THREE.Mesh(
-      new THREE.RingGeometry(9, 10, 48).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0x00d2ff })
-    );
-    innerRing.position.y = 2.76;
-    padGroup.add(innerRing);
-
-    // Tour de lancement / portique métallique élégant sur le côté
-    const gantryMat = new THREE.MeshStandardMaterial({
-      color: 0x6c7a89,
-      metalness: 0.65,
-      roughness: 0.4,
-    });
-    const tower = new THREE.Mesh(
-      new THREE.BoxGeometry(4.2, 34, 4.2),
-      gantryMat
-    );
-    tower.position.set(-22, 18, 0);
-    padGroup.add(tower);
-
-    const arm = new THREE.Mesh(
-      new THREE.BoxGeometry(16, 1.4, 1.8),
-      gantryMat
-    );
-    arm.position.set(-13, 21, 0);
-    padGroup.add(arm);
-
-    // Balise rouge aviation au sommet de la tour
-    const beacon = new THREE.Mesh(
-      new THREE.SphereGeometry(0.8, 10, 10),
-      new THREE.MeshBasicMaterial({ color: 0xff3b5c })
-    );
-    beacon.position.set(-22, 35.8, 0);
-    padGroup.add(beacon);
-
-    // Projecteurs du pas de tir
-    [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach((a) => {
-      const lamp = new THREE.Mesh(
-        new THREE.SphereGeometry(0.9, 10, 10),
-        new THREE.MeshBasicMaterial({ color: 0xfff3c4 })
-      );
-      lamp.position.set(Math.cos(a) * 32, 3.6, Math.sin(a) * 32);
-      padGroup.add(lamp);
-    });
-
-    // Petite route d'accès vers la campagne normande
-    const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(14, 520).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: 0x3b4048, roughness: 0.95 })
-    );
-    road.position.set(0, 0.35, 290);
-    padGroup.add(road);
-
-    this.scene.add(padGroup);
   }
 
   _buildSeesCathedral() {
@@ -371,11 +289,11 @@ export class LaunchSequence {
 
     const stone = new THREE.MeshStandardMaterial({
       color: 0xe8dfc9, roughness: 0.82, metalness: 0.02,
-      emissive: 0x3a3020, emissiveIntensity: 0.45,
+      emissive: 0x3a3020, emissiveIntensity: 0.12,
     });
     const stoneDark = new THREE.MeshStandardMaterial({
       color: 0xc4b79d, roughness: 0.88,
-      emissive: 0x2a2216, emissiveIntensity: 0.4,
+      emissive: 0x2a2216, emissiveIntensity: 0.1,
     });
     const slate = new THREE.MeshStandardMaterial({ color: 0x3a4450, roughness: 0.78 });
     const glass = new THREE.MeshStandardMaterial({
@@ -514,9 +432,6 @@ export class LaunchSequence {
 
     // Petit bourg normand à colombages autour de la cathédrale
     const village = new THREE.Group();
-    const plaster = new THREE.MeshStandardMaterial({ color: 0xe8e0cf, roughness: 0.9 });
-    const timber = new THREE.MeshStandardMaterial({ color: 0x4c3824, roughness: 0.9 });
-    const houseRoof = new THREE.MeshStandardMaterial({ color: 0x3f4a56, roughness: 0.85 });
     for (let i = 0; i < 22; i++) {
       const a = (i / 22) * Math.PI * 2 + Math.random() * 0.2;
       const r = 44 + Math.random() * 48;
@@ -526,17 +441,9 @@ export class LaunchSequence {
       const w = 5 + Math.random() * 4;
       const h = 4 + Math.random() * 3;
       const d = 6 + Math.random() * 4;
-      const house = new THREE.Group();
+      const house = buildHouse(w, h, d);
       house.position.set(hx, hy, hz);
       house.rotation.y = Math.random() * Math.PI * 2;
-      box(w, h, d, plaster, 0, h / 2, 0, house);
-      box(w + 0.2, 0.28, 0.25, timber, 0, h * 0.52, d / 2 + 0.08, house);
-      box(0.25, h, 0.25, timber, -w / 2, h / 2, d / 2 + 0.08, house);
-      box(0.25, h, 0.25, timber, w / 2, h / 2, d / 2 + 0.08, house);
-      const roofL = box(w * 0.72, 0.3, d + 0.6, houseRoof, -w * 0.26, h + 1.4, 0, house);
-      roofL.rotation.z = 0.68;
-      const roofR = box(w * 0.72, 0.3, d + 0.6, houseRoof, w * 0.26, h + 1.4, 0, house);
-      roofR.rotation.z = -0.68;
       village.add(house);
     }
     this.scene.add(village);
@@ -960,6 +867,14 @@ export class LaunchSequence {
     this.choiceEl?.classList.toggle("hidden", !this.waiting);
     this.countEl?.classList.add("hidden");
 
+    this.renderer.shadowMap.enabled = this.shadows;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (this.shadows) {
+      this.launchShip.traverse((o) => {
+        if (o.isMesh && !o.material.transparent) o.castShadow = true;
+      });
+    }
+
     this.resize(window.innerWidth, window.innerHeight);
   }
 
@@ -1036,6 +951,7 @@ export class LaunchSequence {
   finish() {
     if (!this.isActive) return;
     this.isActive = false;
+    this.renderer.shadowMap.enabled = false;
     this.waiting = false;
     this.holding = false;
     this.touring = false;
@@ -1135,6 +1051,13 @@ export class LaunchSequence {
       });
     });
 
+    // La brume et l'horizon lointain s'effacent en prenant de l'altitude
+    const climb = altY - 11.8;
+    this.scene.fog.near = 170 + climb * 5;
+    this.scene.fog.far = 1900 + climb * 14;
+    this.horizon.material.opacity = 1 - THREE.MathUtils.smoothstep(t, 0.3, 0.55);
+    this.gantry.swing(this.waiting || this.touring ? 0 : t);
+
     const earthFade = THREE.MathUtils.smoothstep(t, 0.58, 0.84);
     if (this.earthCurvature) {
       this.earthCurvature.material.opacity = earthFade * 0.95;
@@ -1148,10 +1071,10 @@ export class LaunchSequence {
       this.earthAtmoMat.uniforms.uOpacity.value = earthFade * 0.95;
     }
     if (this.hemiLight) {
-      this.hemiLight.intensity = THREE.MathUtils.lerp(1.15, 0.18, skyProgress);
+      this.hemiLight.intensity = THREE.MathUtils.lerp(1.05, 0.18, skyProgress);
     }
     if (this.sunLight) {
-      this.sunLight.intensity = THREE.MathUtils.lerp(2.6, 3.3, skyProgress);
+      this.sunLight.intensity = THREE.MathUtils.lerp(3.2, 3.3, skyProgress);
     }
 
     // === FUMÉE / VAPEUR DE DÉCOLLAGE ===
