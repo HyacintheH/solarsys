@@ -1957,7 +1957,7 @@ body.in-galaxy #planet-menu { display: none; }
 #wormhole-menu { position: absolute; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center; background: rgba(2, 4, 12, 0.6); }
 #wormhole-menu > div { width: min(360px, calc(100% - 32px)); display: flex; flex-direction: column; gap: 10px; padding: 22px; background: rgba(6, 12, 22, 0.95); border: 1px solid #9d7bff; border-radius: 14px; }
 #wormhole-menu h2 { font: 600 14px 'Orbitron', sans-serif; color: #fff; text-align: center; }
-#wormhole-menu button, #galaxy-ui [data-back] { padding: 11px 14px; font: 600 11px 'Orbitron', sans-serif; color: #fff; background: rgba(157, 123, 255, 0.16); border: 1px solid rgba(157, 123, 255, 0.6); border-radius: 8px; cursor: pointer; }
+#wormhole-menu button, #galaxy-ui [data-back], #galaxy-ui [data-map] { padding: 11px 14px; font: 600 11px 'Orbitron', sans-serif; color: #fff; background: rgba(157, 123, 255, 0.16); border: 1px solid rgba(157, 123, 255, 0.6); border-radius: 8px; cursor: pointer; }
 #wormhole-menu p, #galaxy-ui p { font: 12px/1.5 'Inter', sans-serif; color: #a9bbd4; text-align: justify; hyphens: auto; }
 #wormhole-menu.hidden, #galaxy-ui.hidden, #galaxy-ui .hidden { display: none; }
 #galaxy-ui { position: absolute; inset: 0; z-index: 1100; pointer-events: none; overflow: hidden; font-family: 'Inter', sans-serif; color: #e8f1ff; }

@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { t, LANG, LOCALE } from "./i18n.js";
 import { loadGen } from "./TextureLibrary.js";
+import { galaxyMap } from "./GalaxyMap.js";
 
 const SQUARE_LY = 5000; // une case de la grille, environ
 
@@ -145,6 +146,7 @@ export function createGalaxyView(ctx, data, onBack) {
     <div class="galaxy-tools">
       <button type="button" data-back>${t("↩ Retour au système solaire", "↩ Back to the solar system")}</button>
       <input type="search" placeholder="${t("Chercher un monde…", "Find a world…")}" aria-label="${t("Chercher un monde", "Find a world")}">
+      <button type="button" data-map aria-pressed="true"></button>
       <ul></ul>
     </div>
     <article class="galaxy-card hidden" aria-live="polite"><h3></h3><small></small><p></p></article>`;
@@ -152,6 +154,15 @@ export function createGalaxyView(ctx, data, onBack) {
   const $ = (s) => ui.querySelector(s);
   const labels = $(".galaxy-labels"), list = $("ul"), search = $("input"), card = $(".galaxy-card");
   $("[data-back]").addEventListener("click", () => onBack());
+  // Quadrillage, régions et routes : affichés ou non
+  const mapButton = $("[data-map]");
+  let chart = null, showChart = true;
+  const showMap = () => {
+    mapButton.textContent = showChart ? t("🗺 Masquer la carte", "🗺 Hide the map") : t("🗺 Afficher la carte", "🗺 Show the map");
+    mapButton.setAttribute("aria-pressed", showChart);
+    if (chart) chart.visible = showChart;
+  };
+  mapButton.addEventListener("click", () => { showChart = !showChart; showMap(); });
 
   let group = null;
   let worlds = [];
@@ -240,7 +251,7 @@ export function createGalaxyView(ctx, data, onBack) {
 
     $("header strong").textContent = starwars ? t("La galaxie de Star Wars", "The Star Wars galaxy") : t("L'univers de Dune", "The Dune universe");
     $("header p").textContent = starwars
-      ? t("Les mondes sont placés dans leur case de la grille galactique officielle. Carte de fan, non affiliée à Lucasfilm ni à Disney.", "Worlds sit in their square of the official galactic grid. Fan-made map, not affiliated with Lucasfilm or Disney.")
+      ? t("Les mondes sont placés dans leur case de la grille galactique officielle ; les régions et les routes sont schématiques. Carte de fan, non affiliée à Lucasfilm ni à Disney.", "Worlds sit in their square of the official galactic grid; regions and lanes are schematic. Fan-made map, not affiliated with Lucasfilm or Disney.")
       : t("Dune se déroule dans notre Voie lactée : voici ses mondes autour de vraies étoiles, dans leur vraie direction (distances resserrées). Carte de fan, non affiliée aux ayants droit.", "Dune takes place in our own Milky Way: its worlds orbit real stars, shown in their true direction (distances compressed). Fan-made map, not affiliated with the rights holders.");
 
     if (starwars) {
@@ -253,9 +264,12 @@ export function createGalaxyView(ctx, data, onBack) {
       group.add(disc);
       const painted = disc;
       paint(painted.material, "gx/galaxie", () => { painted.visible = true; });
+      chart = galaxyMap(phone ? 1.6 : 1);
+      group.add(chart);
     } else {
       dust = null;
       disc = null;
+      chart = null;
       // Ciel de fond et lignes qui relient chaque étoile au Soleil
       group.add(galaxyPoints(phone ? 4000 : 9000, dot, 0.22, 11, (rnd, color) => {
         const v = new THREE.Vector3().randomDirection().multiplyScalar(30 + rnd() * 50);
@@ -263,6 +277,9 @@ export function createGalaxyView(ctx, data, onBack) {
         return v.toArray();
       }));
     }
+
+    mapButton.classList.toggle("hidden", !starwars);
+    showMap();
 
     const shared = {};
     worlds = data[id].map((w) => {
@@ -332,6 +349,7 @@ export function createGalaxyView(ctx, data, onBack) {
     if (dust) dust.material.size = 0.09 * THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) / 14, 0.12, 1);
     // De près, l'image serait floue : elle s'efface
     if (disc) disc.material.opacity = 0.7 * THREE.MathUtils.clamp((camera.position.distanceTo(controls.target) - 2) / 10, 0.1, 1);
+    chart?.userData.fade(camera.position.distanceTo(controls.target));
     worlds.forEach((w) => { w.planet.rotation.y += dt * 0.25; });
     renderer.render(scene, camera);
 
