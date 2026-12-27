@@ -132,6 +132,25 @@ def tile(name, bump=True):
         save(np.repeat(rough[..., None], 3, axis=2), "hull-rough")
 
 
+def keyed(name, size, wrap=False):
+    """Découpe un fond magenta uni (#FF00FF) : horizon et planche d'arbres du décollage."""
+    im = source(name)
+    if not im:
+        return
+    a = arr(im, size)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    excess = np.clip(np.minimum(r, b) - g, 0, 255)
+    alpha = 1 - smooth(30, 110, excess)
+    a[..., 0] = r - excess * (r > g)  # retire le liseré magenta
+    a[..., 2] = b - excess * (b > g)
+    if wrap:
+        rgba = wrap_axis(np.dstack([a, alpha * 255]), 1, 0.06)
+    else:
+        rgba = np.dstack([a, alpha * 255])
+    im = Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA")
+    save(im.resize(size, Image.LANCZOS), name, 86)
+
+
 def plain(name, size, q=82):
     im = source(name)
     if im:
@@ -170,6 +189,10 @@ if __name__ == "__main__":
     for n in ("grass", "hull", "heatshield", "asteroid", "stone"):
         tile(n)
     plain("terrain", (2048, 2048), 86)
+    keyed("horizon", (4096, 512), wrap=True)
+    keyed("trees-atlas", (2048, 512))
+    plain("colombage", (1024, 768), 86)
+    plain("pad-concrete", (2048, 2048), 84)
     plain("orbit-view", (2048, 2048))
     planets()
     print(f"total : {sum(p.stat().st_size for p in OUT.rglob('*.webp')) / 1e6:.1f} Mo")

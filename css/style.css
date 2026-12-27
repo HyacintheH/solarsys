@@ -1300,17 +1300,32 @@ body.launching #sector-toast {
 #launch-choice {
     position: absolute;
     left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+    bottom: 24px;
+    width: min(900px, calc(100vw - 24px));
+    transform: translateX(-50%);
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     pointer-events: auto;
     z-index: 5;
 }
 
 #launch-choice.hidden, #launch-count.hidden { display: none; }
+
+#launch-title {
+    margin: 0;
+    flex-basis: 100%;
+    text-align: center;
+    text-wrap: balance;
+    font: 700 clamp(19px, 2.2vw, 30px)/1.25 'Orbitron', sans-serif;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75), 0 0 28px rgba(0, 0, 0, 0.7);
+}
+
+/* Écran d'accueil : la télémétrie, encore à zéro, laisse la place au titre */
+#launch-hud:has(#launch-choice:not(.hidden)) .launch-bottom { visibility: hidden; }
 
 #launch-choice button {
     font: 700 13px 'Orbitron', sans-serif;
@@ -1327,7 +1342,7 @@ body.launching #sector-toast {
 
 #btn-launch-voice { background: #00b4d8 !important; border-color: #00e5ff !important; color: #021018 !important; font-size: 16px !important; padding: 16px 30px !important; }
 
-#launch-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; width: max-content; max-width: calc(100vw - 100px); margin-top: 4px; }
+#launch-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; flex-basis: 100%; max-width: calc(100vw - 100px); margin: 4px auto 0; }
 
 #launch-links a {
     font: 600 13px system-ui, sans-serif;
@@ -1822,7 +1837,9 @@ body.compact #planet-info-panel {
     body.compact.menu-open #btn-credits,
     body.compact.menu-open #btn-sound-toggle { right: 156px; }
     body.compact.menu-open #btn-about { top: 168px; }
-    body.compact #launch-choice { top: 46%; }
+    body.compact #launch-choice { bottom: 6px; gap: 6px; }
+    body.compact #launch-title { font-size: 18px; max-width: none; }
+    body.compact #btn-launch-voice { padding: 10px 22px !important; }
     body.compact .launch-bottom { flex-direction: row; }
 }
 
