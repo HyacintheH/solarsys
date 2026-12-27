@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { t as tr } from "./i18n.js";
 import { loadGen } from "./TextureLibrary.js";
+import { galaxyVolume, nebulaVolume } from "./Volume.js";
 
 // Images des destinations (img/gen/)
 const POI_IMAGES = {
@@ -539,6 +540,7 @@ export class DeepSpace {
       let secondaryRing = null;
       let loadImage = null;
       let animate = null;
+      let facing = null;
 
       if (dest.category === "observatory") {
         const station = this._buildObservatoryL2(r);
@@ -672,10 +674,16 @@ export class DeepSpace {
           loadGen(POI_IMAGES[dest.id]).then((tex) => {
             if (!tex) return;
             disk.material.map = tex;
-            disk.material.opacity = 1;
+            // L'image reste en fond discret ; le relief vient des étoiles placées en 3D
+            disk.material.opacity = 0.7;
             disk.material.needsUpdate = true;
             coreSprite.visible = false;
-            this._starsFromImage(stars, tex.image, r);
+            stars.visible = false;
+            gGroup.add(galaxyVolume(tex.image, r * 2.5, {
+              map: this.starTex,
+              bulge: dest.id === "fornax-a" ? 0.11 : 0.06,
+              thin: dest.id === "fornax-a" ? 0.05 : 0.018,
+            }));
           });
       } else if (dest.category === "deepfield") {
         // Champ profond réaliste : mini-galaxies spirales + anneaux d'Einstein
@@ -792,13 +800,20 @@ export class DeepSpace {
           loadGen(POI_IMAGES[dest.id]).then((tex) => {
             if (!tex) return;
             main.material.map = tex;
-            main.material.opacity = 0.95;
+            main.material.opacity = 0.6;
             main.material.needsUpdate = true;
-            veils.forEach((v) => {
-              v.material.map = tex;
-              v.material.opacity = 0.07;
-              v.material.needsUpdate = true;
-            });
+            veils.forEach((v) => { v.visible = false; });
+            // Le relief ne tourne pas : sa face avant regarde le système solaire
+            const volume = nebulaVolume(tex.image, r * 2.4, { map: this.starTex, shell: dest.category === "remnant" });
+            volume.lookAt(group.position.clone().negate());
+            group.add(volume);
+            // Vue de face, l'image garde ses détails ; de côté, elle s'efface au profit du relief
+            const home = group.position.clone().negate().normalize();
+            const view = new THREE.Vector3();
+            facing = (camera) => {
+              const d = view.copy(camera.position).sub(group.position).normalize().dot(home);
+              main.material.opacity = 0.06 + 0.54 * THREE.MathUtils.smoothstep(d, 0.5, 0.98);
+            };
           }));
 
         // Le pulsar au cœur du reste de supernova
@@ -866,6 +881,7 @@ export class DeepSpace {
         mesh: group,
         spinner,
         animate,
+        face: (camera) => facing?.(camera),
         beaconRing,
         secondaryRing,
         interactionRadius: Math.max(2600, r * 3.6),
@@ -1013,31 +1029,6 @@ export class DeepSpace {
   }
 
   /** Répartit les étoiles d'une galaxie selon la luminosité de son image. */
-  _starsFromImage(points, image, r) {
-    const n = 256;
-    const c = document.createElement("canvas");
-    c.width = c.height = n;
-    const ctx = c.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(image, 0, 0, n, n);
-    const data = ctx.getImageData(0, 0, n, n).data;
-    const pos = points.geometry.attributes.position;
-    const col = points.geometry.attributes.color;
-    const count = Math.min(600, pos.count);
-    let placed = 0;
-    for (let tries = 0; placed < count && tries < 40000; tries++) {
-      const x = Math.floor(Math.random() * n);
-      const y = Math.floor(Math.random() * n);
-      const i = (y * n + x) * 4;
-      const lum = (data[i] + data[i + 1] + data[i + 2]) / 765;
-      if (lum < 0.08 || Math.random() > lum) continue;
-      pos.setXYZ(placed, (x / n - 0.5) * r * 2.5, (Math.random() - 0.5) * r * 0.07, (y / n - 0.5) * r * 2.5);
-      col.setXYZ(placed, data[i] / 255, data[i + 1] / 255, data[i + 2] / 255);
-      placed++;
-    }
-    points.geometry.setDrawRange(0, placed);
-    pos.needsUpdate = col.needsUpdate = true;
-  }
-
   update(dt, ship, camera) {
     this.clock += dt;
 
@@ -1051,6 +1042,7 @@ export class DeepSpace {
         poi.load();
       }
       poi.animate?.(dt, this.clock);
+      if (camera) poi.face?.(camera);
       if (poi.spinner) {
         poi.spinner.rotation.y +=
           dt * (poi.data.category === "observatory" ? 0.28 : 0.035);
