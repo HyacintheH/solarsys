@@ -4,65 +4,203 @@ html {
     padding: 0;
     height: 100%;
     overflow: hidden;
-    background: black;
+    background: #000;
+    color: #eee;
+    font-family: 'Inter', 'Arial', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
 }
 
 .main-layout {
     display: flex;
-    /* Active la disposition Gauche/Droite */
     height: 100vh;
-    /* Prend tout l'écran */
 }
 
+/* --- MENU LATÉRAL --- */
 #planet-menu {
-    width: 100px;
-    /* Largeur de ta colonne de boutons */
-    background: #111;
-    /* Fond sombre */
+    width: 112px;
+    background: linear-gradient(180deg, #0b101a 0%, #090c12 100%);
     display: flex;
     flex-direction: column;
-    /* Empile les images verticalement */
     align-items: center;
-    /* Centre les images dans la colonne */
-    padding: 10px 0;
+    padding: 12px 6px 18px;
     overflow-y: auto;
-    /* Scroll si trop de planètes */
-    border-right: 1px solid #333;
-    gap: 10px;
-    /* Espace entre les boutons */
+    overflow-x: hidden;
+    border-right: 1px solid rgba(0, 210, 255, 0.2);
+    gap: 8px;
+    flex-shrink: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #243447 #090c12;
 }
 
-/* Style des boutons images */
-.planet-btn {
-    width: 60px;
-    /* Taille des boutons */
-    height: 60px;
-    border-radius: 50%;
-    /* Boutons ronds */
+.menu-brand {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #00d2ff;
+    text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+    margin-bottom: 4px;
     cursor: pointer;
-    border: 2px solid transparent;
-    transition: transform 0.2s;
+    user-select: none;
+}
+
+.menu-section-title {
+    width: 100%;
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    color: rgba(255, 255, 255, 0.45);
+    text-transform: uppercase;
+    margin: 6px 0 2px;
+}
+
+/* Bouton mode Pilotage / Orbite */
+.mode-toggle-btn {
+    width: 92px;
+    padding: 8px 6px;
+    border-radius: 10px;
+    background: rgba(0, 210, 255, 0.1);
+    color: #00d2ff;
+    border: 1px solid rgba(0, 210, 255, 0.45);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.3;
+    transition: all 0.2s;
+}
+
+.mode-toggle-btn:hover {
+    background: rgba(0, 210, 255, 0.22);
+    box-shadow: 0 0 12px rgba(0, 210, 255, 0.35);
+    color: #fff;
+}
+
+.mode-toggle-btn.pilot-active {
+    background: linear-gradient(135deg, rgba(245, 176, 65, 0.22), rgba(0, 210, 255, 0.22));
+    border-color: #f5b041;
+    color: #ffd166;
+    box-shadow: 0 0 14px rgba(245, 176, 65, 0.3);
+}
+
+/* Style des boutons images planètes */
+.planet-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
     object-fit: cover;
-    /* S'assure que l'image remplit bien le cercle */
+    flex-shrink: 0;
 }
 
 .planet-btn:hover {
-    transform: scale(1.1);
+    transform: scale(1.08);
     border-color: #aaa;
 }
 
 .planet-btn.active {
     border-color: #00d2ff;
-    /* Bordure bleue quand actif */
-    box-shadow: 0 0 10px #00d2ff;
+    box-shadow: 0 0 12px #00d2ff;
 }
 
+/* Boutons Espace Profond (Télescopes) */
+.poi-btn {
+    width: 94px;
+    padding: 7px 6px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #dce6f2;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.poi-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--poi-color, #00d2ff);
+    transform: translateY(-1px);
+}
+
+.poi-btn.active {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--poi-color, #00d2ff);
+    box-shadow: 0 0 12px var(--poi-color, #00d2ff);
+    color: #fff;
+}
+
+.poi-btn-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    line-height: 1.25;
+    letter-spacing: 0.3px;
+}
+
+.poi-btn-dots {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.tel-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* Séparateur */
+.menu-separator {
+    width: 82%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    border: none;
+    margin: 8px 0;
+    flex-shrink: 0;
+}
+
+#btn-toggle-legend {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 2px solid #445;
+    transition: all 0.2s;
+    background-color: #161d29;
+    padding: 4px;
+    flex-shrink: 0;
+}
+
+#btn-toggle-legend:hover {
+    border-color: #00d2ff;
+    transform: scale(1.08);
+}
+
+#btn-toggle-legend.active {
+    background-color: #00d2ff;
+    border-color: white;
+}
+
+/* --- SCÈNE 3D --- */
 #world {
     position: relative;
-    /* INDISPENSABLE : Définit les limites pour les enfants en absolute */
     flex-grow: 1;
     overflow: hidden;
-    /* Empêche les scrollbars si le canvas dépasse un peu */
+    background: #000;
 }
 
 canvas {
@@ -73,176 +211,274 @@ canvas {
     width: 100%;
     height: 100%;
     z-index: 1;
-    /* Inférieur à 1000 */
 }
 
-/* Bouton Reset spécifique */
-#btn-reset {
-    margin-bottom: 15px;
-    /* Séparation avec les planètes */
-    background-color: #e74c3c;
-    /* Rouge pour "Stop/Reset" */
-    color: white;
-    font-weight: bold;
-    font-family: 'Orbitron', sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 20px;
-    border: 2px solid #c0392b;
+canvas.pilot-cursor {
+    cursor: grab;
 }
 
-#btn-reset:hover {
-    background-color: #c0392b;
-    transform: scale(1.1);
+canvas.pilot-cursor:active {
+    cursor: grabbing;
 }
 
-/* --- BOUTON CRÉDITS (Bas Droite) --- */
-#btn-credits {
+/* --- HUD COCKPIT (HAUT CENTRE) --- */
+#ship-hud {
     position: absolute;
-    /* Il flotte par dessus */
-    bottom: 20px;
-    /* Collé en bas */
-    right: 20px;
-    /* Collé à droite */
-    z-index: 1000;
-    /* FORCE L'AFFICHAGE AU DESSUS DU CANVAS */
-
-    /* Ton style visuel */
-    background: rgba(0, 0, 0, 0.6);
-    color: rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    padding: 8px 15px;
-    border-radius: 20px;
-    cursor: pointer;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 11px;
-    /* Un peu plus petit pour rester discret */
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 900;
+    display: flex;
+    gap: 10px;
+    pointer-events: none;
 }
 
-#btn-credits:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
-    border-color: white;
+.hud-pill {
+    background: rgba(6, 12, 22, 0.72);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 210, 255, 0.35);
+    border-radius: 8px;
+    padding: 6px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 130px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
 
-/* --- MODALE / POPUP --- */
-.hidden {
-    display: none !important;
+.hud-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: rgba(0, 210, 255, 0.8);
+    margin-bottom: 2px;
 }
 
-#credits-modal {
+.hud-pill > span:last-child {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.hud-sector {
+    border-color: rgba(245, 176, 65, 0.45);
+}
+
+.hud-sector .hud-label {
+    color: #f5b041;
+}
+
+/* Toast transition secteur */
+#sector-toast {
+    position: absolute;
+    top: 86px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 950;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #ffd166;
+    background: rgba(10, 14, 24, 0.82);
+    border: 1px solid #f5b041;
+    box-shadow: 0 0 24px rgba(245, 176, 65, 0.35);
+    padding: 10px 24px;
+    border-radius: 30px;
+    pointer-events: none;
+    animation: toastFade 3.4s ease forwards;
+    white-space: nowrap;
+}
+
+@keyframes toastFade {
+    0% { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+    12% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    80% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+}
+
+/* --- BALISE DIRECTIONNELLE 2D (WAYPOINT) --- */
+#waypoint-marker {
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.8);
-    /* Fond sombre derrière la popup */
+    z-index: 400;
+    pointer-events: none;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
-    z-index: 200;
-}
-
-.modal-content {
-    background: #1a1a1a;
-    padding: 30px;
-    border-radius: 10px;
-    text-align: center;
-    color: #eee;
+    transform: translate(-50%, -50%);
+    color: #f5b041;
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.95);
     font-family: 'Orbitron', sans-serif;
-    border: 1px solid #444;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-    max-width: 300px;
-    border: 1px solid #00d2ff;
-    /* Bordure néon bleu */
-    box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
 }
 
-.modal-content h2 {
-    margin-top: 0;
-    color: #00d2ff;
-    text-transform: uppercase;
-    letter-spacing: 2px;
+.wp-arrow {
+    font-size: 16px;
+    line-height: 1;
+    margin-bottom: 2px;
 }
 
-.modal-content a {
-    color: #00d2ff;
-    text-decoration: none;
+.wp-label {
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(5, 10, 18, 0.72);
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    padding: 2px 6px;
+    white-space: nowrap;
 }
 
-#close-credits {
+.wp-dist {
+    font-size: 9px;
+    color: #fff;
+    margin-top: 2px;
+    background: rgba(0, 0, 0, 0.55);
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+
+/* --- INVITE DE PROXIMITÉ --- */
+#proximity-prompt {
+    position: absolute;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 950;
+    background: rgba(8, 14, 26, 0.88);
+    backdrop-filter: blur(10px);
+    border: 1px solid #f5b041;
+    box-shadow: 0 0 28px rgba(245, 176, 65, 0.28);
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    max-width: calc(100% - 40px);
+}
+
+.prox-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.prox-kicker {
     font-family: 'Orbitron', sans-serif;
-    text-transform: uppercase;
-    margin-top: 20px;
-    padding: 8px 20px;
-    background: #333;
-    color: white;
-    border: none;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+    color: #f5b041;
+}
+
+.prox-info strong {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px;
+    color: #fff;
+}
+
+.prox-badges {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+}
+
+#btn-open-poi {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid #ffd166;
+    background: linear-gradient(135deg, #f5b041, #ff6b35);
+    color: #090d14;
     cursor: pointer;
-    border-radius: 5px;
+    white-space: nowrap;
+    transition: transform 0.15s, box-shadow 0.15s;
 }
 
-#close-credits:hover {
-    background: #555;
+#btn-open-poi:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 18px rgba(245, 176, 65, 0.6);
 }
 
-/* --- SÉPARATEUR DANS LE MENU --- */
-.menu-separator {
-    width: 80%;
-    height: 1px;
-    background-color: #444;
-    border: none;
-    margin: 15px 0;
+/* --- AIDE COMMANDES (BAS GAUCHE) --- */
+#flight-controls-bar {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
 }
 
-/* --- LE BOUTON LÉGENDE --- */
-#btn-toggle-legend {
-    width: 50px;
-    height: 50px;
-    border-radius: 10px;
-    /* Un peu carré comme demandé */
+#btn-toggle-help {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    background: rgba(6, 12, 22, 0.72);
+    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 16px;
+    padding: 5px 12px;
     cursor: pointer;
-    border: 2px solid #555;
     transition: all 0.2s;
-    background-color: #222;
-    padding: 5px;
 }
 
-#btn-toggle-legend:hover {
+#btn-toggle-help:hover {
     border-color: #00d2ff;
-    transform: scale(1.1);
+    color: #00d2ff;
 }
 
-#btn-toggle-legend.active {
-    background-color: #00d2ff;
-    border-color: white;
+#flight-controls-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 560px;
+    background: rgba(6, 12, 22, 0.72);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 11px;
+    color: #cfd8e3;
 }
 
-/* --- LES ÉTIQUETTES (LABELS) --- */
+#flight-controls-list kbd {
+    display: inline-block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    padding: 1px 5px;
+    margin-right: 2px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+}
+
+/* --- LABELS 3D --- */
 .planet-label {
     position: absolute;
     top: 0;
     left: 0;
     color: white;
     font-family: 'Orbitron', sans-serif;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: bold;
     text-shadow: 0 0 5px black, 0 0 10px black;
-    /* Contour noir pour lisibilité */
     pointer-events: none;
-    /* IMPORTANT : Permet de cliquer à travers le texte */
     user-select: none;
-    background: rgba(0, 0, 0, 0.4);
+    background: rgba(0, 0, 0, 0.5);
     padding: 2px 6px;
     border-radius: 4px;
     opacity: 0;
-    /* Caché par défaut */
-    transition: opacity 0.3s;
+    transition: opacity 0.25s;
     transform: translate(-50%, -100%);
-    /* Pour centrer le texte au-dessus du point */
     white-space: nowrap;
     z-index: 100;
 }
@@ -251,48 +487,63 @@ canvas {
     opacity: 1;
 }
 
-/* --- LÉGENDE SPÉCIFIQUE POUR LES SATELLITES --- */
 .satellite-label {
     font-size: 10px !important;
-    /* Plus petit que les 14px des planètes */
     color: #cccccc;
-    /* Un blanc un peu plus gris pour hiérarchiser */
-    border-color: rgba(255, 255, 255, 0.2);
-    /* Bordure plus discrète */
     padding: 2px 5px;
-    pointer-events: none;
+}
+
+.poi-label {
+    font-size: 12px !important;
+    color: #ffd166;
+    border: 1px solid rgba(245, 176, 65, 0.5);
+    background: rgba(8, 12, 22, 0.72);
+}
+
+/* --- CONTRÔLES TEMPS & CRÉDITS (BAS DROITE) --- */
+#btn-credits {
+    position: absolute;
+    bottom: 18px;
+    right: 20px;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.65);
+    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 7px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 10px;
+    font-family: 'Orbitron', sans-serif;
+}
+
+#btn-credits:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+    border-color: white;
 }
 
 #btn-pause {
     position: absolute;
-    bottom: 60px;
-    /* 20px (crédits) + 40px (hauteur + marge) */
+    bottom: 56px;
     right: 20px;
-    /* Aligné à droite comme les crédits */
     z-index: 1000;
-
-    /* Style SF Néon */
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.65);
     color: #00d2ff;
-    /* Bleu cyan */
-    border: 1px solid rgba(0, 210, 255, 0.3);
-    padding: 8px 15px;
+    border: 1px solid rgba(0, 210, 255, 0.35);
+    padding: 7px 14px;
     border-radius: 20px;
-    /* Arrondi */
     cursor: pointer;
-
     font-family: 'Orbitron', sans-serif;
     text-transform: uppercase;
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 1px;
-    transition: all 0.3s;
-
-    /* Pour centrer le texte/icone */
+    transition: all 0.25s;
     display: flex;
     justify-content: center;
     align-items: center;
-    min-width: 80px;
-    /* Largeur fixe pour ne pas bouger quand le texte change */
+    min-width: 90px;
 }
 
 #btn-pause:hover {
@@ -304,31 +555,26 @@ canvas {
 
 #speed-controls {
     position: absolute;
-    bottom: 110px;
-    /* 60px (pause) + 50px de marge */
+    bottom: 102px;
     right: 20px;
-    width: 150px;
+    width: 145px;
     z-index: 1000;
-
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    /* Aligné à droite */
     font-family: 'Orbitron', sans-serif;
 }
 
 #speed-controls label {
     color: #00d2ff;
-    font-size: 12px;
+    font-size: 10px;
     margin-bottom: 5px;
     text-shadow: 0 0 5px rgba(0, 210, 255, 0.5);
     letter-spacing: 1px;
 }
 
-/* --- Style du Slider (Input Range) --- */
 #speed-slider {
     -webkit-appearance: none;
-    /* Supprime le style par défaut */
     width: 100%;
     height: 4px;
     background: rgba(255, 255, 255, 0.2);
@@ -337,7 +583,6 @@ canvas {
     cursor: pointer;
 }
 
-/* Le curseur (Thumb) */
 #speed-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
@@ -348,10 +593,8 @@ canvas {
     box-shadow: 0 0 10px #00d2ff;
     border: 2px solid white;
     margin-top: -5px;
-    /* Pour centrer verticalement */
 }
 
-/* Firefox */
 #speed-slider::-moz-range-thumb {
     width: 14px;
     height: 14px;
@@ -364,92 +607,881 @@ canvas {
 
 #date-display {
     position: absolute;
-    bottom: 160px;
-    /* 110px (slider) + hauteur slider + marge */
+    bottom: 146px;
     right: 20px;
     z-index: 1000;
-
     font-family: 'Orbitron', sans-serif;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
     color: #ffffff;
     text-shadow: 0 0 10px #00d2ff;
-
-    background: rgba(0, 0, 0, 0.6);
-    border: 1px solid rgba(0, 210, 255, 0.5);
-    padding: 10px 20px;
-    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(0, 210, 255, 0.45);
+    padding: 8px 16px;
+    border-radius: 6px;
     min-width: 120px;
     text-align: center;
-    letter-spacing: 2px;
+    letter-spacing: 1.5px;
 }
 
+/* --- PANNEAU INFOS PLANÈTE --- */
 #planet-info-panel {
     position: absolute;
     top: 20px;
     right: 20px;
     width: 300px;
-    background: rgba(0, 0, 0, 0.85);
-    /* Fond très sombre pour lire le texte */
+    background: rgba(6, 12, 22, 0.88);
+    backdrop-filter: blur(10px);
     border: 1px solid #00d2ff;
-    border-radius: 10px;
-    padding: 20px;
+    border-radius: 12px;
+    padding: 18px;
     color: #eee;
-    font-family: 'Orbitron', sans-serif;
     z-index: 1000;
-    box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
-
-    /* Animation d'apparition */
-    transition: opacity 0.5s, transform 0.5s;
-    opacity: 1;
-    transform: translateX(0);
+    box-shadow: 0 0 24px rgba(0, 210, 255, 0.22);
+    max-height: calc(100vh - 230px);
+    overflow-y: auto;
 }
 
-/* État caché */
-#planet-info-panel.hidden {
-    display: none;
-    /* Ou opacity: 0 si tu veux juste fondre */
-    opacity: 0;
-    transform: translateX(50px);
-    /* Petit effet de glissement */
-    pointer-events: none;
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
 }
 
 #planet-info-panel h2 {
-    margin-top: 0;
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
     color: #00d2ff;
     text-transform: uppercase;
-    border-bottom: 1px solid #444;
-    padding-bottom: 10px;
-    text-shadow: 0 0 10px #00d2ff;
+    text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+}
+
+#close-planet-panel {
+    background: none;
+    border: none;
+    color: #aaa;
+    font-size: 22px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+#close-planet-panel:hover {
+    color: #fff;
 }
 
 #info-img {
     width: 100%;
-    height: 200px;
+    height: 170px;
     object-fit: cover;
-    border-radius: 5px;
-    margin-bottom: 15px;
-    border: 1px solid #555;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 #info-desc {
-    font-family: 'Arial', sans-serif;
-    /* Plus lisible pour les paragraphes */
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.5;
-    color: #ccc;
-    margin-bottom: 15px;
+    color: #cfd8e3;
+    margin: 0 0 12px;
 }
 
 #info-stats {
     list-style: none;
     padding: 0;
-    font-size: 13px;
+    margin: 0 0 14px;
+    font-size: 12px;
     color: #00d2ff;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-family: 'Orbitron', sans-serif;
 }
 
 #info-stats li span {
     color: white;
-    font-weight: bold;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+}
+
+.panel-cta-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 210, 255, 0.6);
+    background: rgba(0, 210, 255, 0.14);
+    color: #fff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.panel-cta-btn:hover {
+    background: rgba(0, 210, 255, 0.3);
+    box-shadow: 0 0 12px rgba(0, 210, 255, 0.4);
+}
+
+/* --- MODALES COMMUNES --- */
+.hidden {
+    display: none !important;
+}
+
+.modal-close-btn {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(15, 22, 36, 0.85);
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    z-index: 10;
+}
+
+.modal-close-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: #fff;
+}
+
+/* --- MODALE GALERIE TÉLESCOPES --- */
+#telescope-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 14, 0.84);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    z-index: 2000;
+}
+
+.tel-modal-content {
+    position: relative;
+    width: min(1080px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #0e1624 0%, #090e18 100%);
+    border: 1px solid rgba(245, 176, 65, 0.45);
+    border-radius: 16px;
+    padding: 28px 30px;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 210, 255, 0.12);
+    scrollbar-width: thin;
+    scrollbar-color: #2c415d #090e18;
+}
+
+.tel-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding-bottom: 18px;
+    padding-right: 40px;
+}
+
+.tel-kicker {
+    margin: 0 0 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    color: #f5b041;
+}
+
+.tel-header h2 {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    color: #fff;
+}
+
+.tel-subtitle {
+    margin: 4px 0 0;
+    color: #8fb6d9;
+    font-size: 14px;
+}
+
+.tel-meta-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.tel-meta-grid > div {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 8px 14px;
+    min-width: 130px;
+}
+
+.tel-meta-grid span {
+    display: block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px;
+    letter-spacing: 1.2px;
+    color: rgba(255, 255, 255, 0.55);
+    margin-bottom: 3px;
+}
+
+.tel-meta-grid strong {
+    font-size: 13px;
+    color: #fff;
+}
+
+.tel-overview {
+    margin: 18px 0;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 18px;
+    align-items: start;
+}
+
+#tel-desc {
+    margin: 0;
+    line-height: 1.65;
+    font-size: 14px;
+    color: #d6e0ea;
+}
+
+#tel-highlights {
+    margin: 0;
+    padding: 12px 16px 12px 30px;
+    background: rgba(245, 176, 65, 0.07);
+    border: 1px solid rgba(245, 176, 65, 0.25);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #f3dfb8;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tel-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.tel-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tel-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #cfd8e3;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tel-tab:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.tel-tab.active {
+    background: rgba(0, 210, 255, 0.18);
+    border-color: #00d2ff;
+    color: #fff;
+    box-shadow: 0 0 12px rgba(0, 210, 255, 0.25);
+}
+
+.tel-ext-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tel-ext-link {
+    text-decoration: none;
+    color: #fff;
+    font-size: 11px;
+    font-family: 'Orbitron', sans-serif;
+    padding: 6px 11px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.04);
+    transition: background 0.2s;
+}
+
+.tel-ext-link:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.tel-status {
+    margin: 6px 0 16px;
+    font-size: 13px;
+    color: #9ab3cc;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tel-status.error {
+    color: #ff8a80;
+}
+
+.tel-status.empty {
+    color: #ffd166;
+}
+
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(0, 210, 255, 0.25);
+    border-top-color: #00d2ff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.tel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.tel-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.tel-card:hover {
+    transform: translateY(-3px);
+    border-color: #00d2ff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.tel-card-img-wrap {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: #05080f;
+    overflow: hidden;
+}
+
+.tel-card-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s;
+}
+
+.tel-card:hover .tel-card-img-wrap img {
+    transform: scale(1.06);
+}
+
+.tel-badge {
+    display: inline-block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #070b12;
+    padding: 3px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+}
+
+.tel-card .tel-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.tel-card-body {
+    padding: 10px 12px;
+}
+
+.tel-card-body h4 {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f0f4f8;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.tel-card-date {
+    font-size: 11px;
+    color: #8aa1b8;
+}
+
+/* --- LIGHTBOX PLEIN ÉCRAN --- */
+#tel-lightbox {
+    position: absolute;
+    inset: 0;
+    z-index: 2500;
+    background: rgba(2, 5, 12, 0.94);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+}
+
+.lb-content {
+    max-width: 92vw;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+}
+
+.lb-img-wrap {
+    max-height: 68vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#lb-img {
+    max-width: 82vw;
+    max-height: 68vh;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.85);
+}
+
+.lb-caption {
+    max-width: 820px;
+    width: 100%;
+    background: rgba(12, 18, 30, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 14px 18px;
+}
+
+.lb-caption-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: #9bb3cb;
+    margin-bottom: 6px;
+}
+
+#lb-link {
+    margin-left: auto;
+    color: #00d2ff;
+    text-decoration: none;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+}
+
+#lb-link:hover {
+    text-decoration: underline;
+}
+
+#lb-title {
+    margin: 0 0 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    color: #fff;
+}
+
+#lb-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #cbd5e1;
+}
+
+.lb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(15, 22, 36, 0.75);
+    color: #fff;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.lb-prev { left: 20px; }
+.lb-next { right: 20px; }
+
+.lb-nav:hover {
+    background: rgba(0, 210, 255, 0.25);
+    border-color: #00d2ff;
+}
+
+/* --- MODALE CRÉDITS --- */
+#credits-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2200;
+}
+
+.modal-content {
+    background: #101724;
+    padding: 28px;
+    border-radius: 12px;
+    text-align: center;
+    color: #eee;
+    font-size: 13px;
+    line-height: 1.55;
+    max-width: 380px;
+    border: 1px solid #00d2ff;
+    box-shadow: 0 0 28px rgba(0, 210, 255, 0.22);
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    color: #00d2ff;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.modal-content a {
+    color: #00d2ff;
+    text-decoration: none;
+}
+
+.modal-content a:hover {
+    text-decoration: underline;
+}
+
+#close-credits {
+    font-family: 'Orbitron', sans-serif;
+    text-transform: uppercase;
+    margin-top: 16px;
+    padding: 8px 22px;
+    background: rgba(0, 210, 255, 0.2);
+    color: white;
+    border: 1px solid #00d2ff;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+#close-credits:hover {
+    background: rgba(0, 210, 255, 0.35);
+}
+
+/* --- BOUTON SON --- */
+.sound-toggle-btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    color: #d8f6ff;
+    background: rgba(8, 18, 32, 0.62);
+    border: 1px solid rgba(0, 210, 255, 0.45);
+    border-radius: 999px;
+    padding: 9px 16px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s;
+    pointer-events: auto;
+}
+
+.sound-toggle-btn:hover {
+    background: rgba(0, 210, 255, 0.22);
+    border-color: #00d2ff;
+    color: #fff;
+    box-shadow: 0 0 14px rgba(0, 210, 255, 0.35);
+}
+
+.sound-toggle-btn.sound-on {
+    border-color: #f5b041;
+    color: #ffd166;
+}
+
+#btn-sound-toggle {
+    position: absolute;
+    bottom: 18px;
+    right: 134px;
+    z-index: 1000;
+    padding: 7px 13px;
+    font-size: 9px;
+}
+
+/* --- SÉQUENCE DE DÉCOLLAGE (NORMANDIE → ESPACE) --- */
+#launch-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    pointer-events: none;
+}
+
+body.launching #launch-overlay {
+    display: block;
+}
+
+body.launching #planet-menu {
+    display: none;
+}
+
+body.launching #ship-hud,
+body.launching #flight-controls-bar,
+body.launching #date-display,
+body.launching #speed-controls,
+body.launching #btn-pause,
+body.launching #btn-sound-toggle,
+body.launching #btn-credits,
+body.launching #planet-info-panel,
+body.launching #waypoint-marker,
+body.launching #proximity-prompt,
+body.launching #sector-toast {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#launch-hud {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28px 36px;
+    background: linear-gradient(180deg, rgba(3, 9, 20, 0.58) 0%, transparent 22%, transparent 72%, rgba(3, 9, 20, 0.65) 100%);
+}
+
+.launch-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.launch-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-left: 2px solid #00d2ff;
+    padding-left: 14px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+
+.launch-kicker {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #00d2ff;
+}
+
+.launch-brand strong {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #fff;
+}
+
+.launch-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#btn-skip-launch {
+    pointer-events: auto;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    color: #d8f6ff;
+    background: rgba(8, 18, 32, 0.62);
+    border: 1px solid rgba(0, 210, 255, 0.45);
+    border-radius: 999px;
+    padding: 9px 18px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s;
+}
+
+#btn-skip-launch:hover {
+    background: rgba(0, 210, 255, 0.22);
+    border-color: #00d2ff;
+    color: #fff;
+    box-shadow: 0 0 16px rgba(0, 210, 255, 0.4);
+}
+
+.launch-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.launch-phase-block {
+    flex: 1;
+    max-width: 460px;
+    background: rgba(6, 14, 26, 0.55);
+    border: 1px solid rgba(0, 210, 255, 0.25);
+    border-left: 3px solid #f5b041;
+    border-radius: 8px;
+    padding: 12px 18px 14px;
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.launch-phase-block strong {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    color: #fff;
+}
+
+.launch-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #00d2ff;
+}
+
+.launch-progress-track {
+    height: 3px;
+    width: 100%;
+    margin-top: 4px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+#launch-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00d2ff, #f5b041);
+    box-shadow: 0 0 10px rgba(0, 210, 255, 0.8);
+}
+
+.launch-telemetry {
+    display: flex;
+    gap: 12px;
+}
+
+.launch-metric {
+    min-width: 138px;
+    background: rgba(6, 14, 26, 0.55);
+    border: 1px solid rgba(0, 210, 255, 0.25);
+    border-radius: 8px;
+    padding: 10px 16px;
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: right;
+}
+
+.launch-metric strong {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #ffd166;
+    text-shadow: 0 0 12px rgba(245, 176, 65, 0.35);
+}
+
+#launch-fade {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.7s ease-out;
+    background: radial-gradient(circle at 50% 45%, rgba(215, 240, 255, 0.9) 0%, rgba(80, 160, 235, 0.55) 45%, rgba(3, 8, 20, 0.9) 100%);
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 820px) {
+    #planet-menu {
+        width: 84px;
+        padding: 10px 4px;
+    }
+    .mode-toggle-btn, .poi-btn {
+        width: 74px;
+        font-size: 8px;
+    }
+    .tel-overview {
+        grid-template-columns: 1fr;
+    }
+    #ship-hud {
+        top: 10px;
+        gap: 6px;
+    }
+    .hud-pill {
+        min-width: 90px;
+        padding: 5px 8px;
+    }
+    #flight-controls-list {
+        max-width: 280px;
+        font-size: 10px;
+    }
+    #launch-hud {
+        padding: 16px;
+    }
+    .launch-brand strong {
+        font-size: 14px;
+    }
+    .launch-bottom {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .launch-phase-block {
+        max-width: none;
+    }
+    .launch-metric {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 10px;
+    }
+    .launch-metric strong {
+        font-size: 13px;
+    }
 }

@@ -1,0 +1,260 @@
+export class LaunchAudio {
+  constructor() {
+    this.ctx = null;
+    this.master = null;
+    this.muted = false;
+    this.unlocked = false;
+    this.launchActive = false;
+    this.phase = -1;
+    this.onUnlock = null;
+    this.nodes = {};
+    this._bindUnlock();
+  }
+
+  _bindUnlock() {
+    const tryUnlock = () => this.unlock();
+    ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+      window.addEventListener(evt, tryUnlock, { passive: true });
+    });
+  }
+
+  _createNoiseBuffer() {
+    const len = this.ctx.sampleRate * 2;
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.02 * white) / 1.02;
+      data[i] = last * 3.2;
+    }
+    return buf;
+  }
+
+  _buildGraph() {
+    const ctx = this.ctx;
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+    this.master = master;
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = this._createNoiseBuffer();
+    noise.loop = true;
+
+    const rumbleFilter = ctx.createBiquadFilter();
+    rumbleFilter.type = "lowpass";
+    rumbleFilter.frequency.value = 110;
+    const rumbleGain = ctx.createGain();
+    rumbleGain.gain.value = 0;
+    noise.connect(rumbleFilter).connect(rumbleGain).connect(master);
+
+    const airFilter = ctx.createBiquadFilter();
+    airFilter.type = "bandpass";
+    airFilter.frequency.value = 420;
+    airFilter.Q.value = 0.7;
+    const airGain = ctx.createGain();
+    airGain.gain.value = 0;
+    noise.connect(airFilter).connect(airGain).connect(master);
+
+    const whooshFilter = ctx.createBiquadFilter();
+    whooshFilter.type = "bandpass";
+    whooshFilter.frequency.value = 600;
+    whooshFilter.Q.value = 1.2;
+    const whooshGain = ctx.createGain();
+    whooshGain.gain.value = 0;
+    noise.connect(whooshFilter).connect(whooshGain).connect(master);
+
+    const boomFilter = ctx.createBiquadFilter();
+    boomFilter.type = "highpass";
+    boomFilter.frequency.value = 300;
+    const boomGain = ctx.createGain();
+    boomGain.gain.value = 0;
+    noise.connect(boomFilter).connect(boomGain).connect(master);
+
+    noise.start();
+
+    const subGain = ctx.createGain();
+    subGain.gain.value = 0;
+    [38, 57.3].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = i === 0 ? "sine" : "triangle";
+      osc.frequency.value = f;
+      osc.connect(subGain);
+      osc.start();
+    });
+    subGain.connect(master);
+
+    const padGain = ctx.createGain();
+    padGain.gain.value = 0;
+    const padFilter = ctx.createBiquadFilter();
+    padFilter.type = "lowpass";
+    padFilter.frequency.value = 620;
+    [73.42, 110.0, 174.61, 293.66].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = i === 3 ? "triangle" : "sine";
+      osc.frequency.value = f;
+      const g = ctx.createGain();
+      g.gain.value = i === 3 ? 0.08 : 0.32 / (i + 1);
+      osc.connect(g).connect(padFilter);
+      osc.start();
+    });
+    padFilter.connect(padGain).connect(master);
+
+    this.nodes = {
+      rumbleFilter, rumbleGain,
+      airFilter, airGain,
+      whooshFilter, whooshGain,
+      boomGain,
+      subGain,
+      padGain,
+    };
+  }
+
+  unlock() {
+    try {
+      if (!this.ctx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        this.ctx = new Ctx();
+        this._buildGraph();
+      }
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().then(() => {
+          this.unlocked = true;
+          this._applyMaster();
+          if (this.onUnlock) this.onUnlock();
+        }).catch(() => {});
+      } else {
+        this.unlocked = true;
+        this._applyMaster();
+        if (this.onUnlock) this.onUnlock();
+      }
+    } catch (err) {
+      console.warn("Audio indisponible:", err);
+    }
+  }
+
+  _applyMaster() {
+    if (!this.ctx || !this.master) return;
+    const now = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setTargetAtTime(
+      this.unlocked && !this.muted ? 0.85 : 0,
+      now,
+      0.12
+    );
+  }
+
+  setMuted(muted) {
+    this.muted = muted;
+    if (!muted) this.unlock();
+    this._applyMaster();
+  }
+
+  toggleMute() {
+    this.setMuted(!this.muted);
+    return !this.muted;
+  }
+
+  startLaunch() {
+    this.launchActive = true;
+    this.phase = -1;
+    this.unlock();
+  }
+
+  _set(param, value, tau = 0.08) {
+    if (!this.ctx || !param) return;
+    param.setTargetAtTime(value, this.ctx.currentTime, tau);
+  }
+
+  _chime(freq = 660, duration = 0.45, level = 0.08) {
+    if (!this.ctx || !this.unlocked || this.muted) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + duration);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(level, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(g).connect(this.master);
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+  }
+
+  _sonicBoom() {
+    if (!this.ctx || !this.unlocked || this.muted) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(110, now);
+    osc.frequency.exponentialRampToValueAtTime(32, now + 0.75);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.35, now + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+    osc.connect(g).connect(this.master);
+    osc.start(now);
+    osc.stop(now + 0.95);
+
+    this.nodes.boomGain.gain.cancelScheduledValues(now);
+    this.nodes.boomGain.gain.setValueAtTime(0.0001, now);
+    this.nodes.boomGain.gain.linearRampToValueAtTime(0.22, now + 0.06);
+    this.nodes.boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+  }
+
+  update(t, speedNorm) {
+    if (!this.ctx || !this.unlocked || !this.nodes.rumbleGain) return;
+    const n = this.nodes;
+
+    if (this.launchActive) {
+      const ignition = Math.min(1, Math.max(0, (t - 0.05) / 0.07));
+      const airDensity = 1 - Math.min(1, Math.max(0, (t - 0.2) / 0.55));
+      const engine = ignition * (0.35 + speedNorm * 0.65);
+
+      this._set(n.rumbleGain.gain, engine * airDensity * 0.52, 0.1);
+      this._set(n.rumbleFilter.frequency, 95 + speedNorm * 220 * airDensity, 0.15);
+      this._set(n.subGain.gain, engine * airDensity * 0.19, 0.12);
+      this._set(n.airGain.gain, engine * airDensity * 0.26, 0.12);
+      this._set(n.airFilter.frequency, 380 + speedNorm * 1350, 0.15);
+
+      const inClouds =
+        Math.min(1, Math.max(0, (t - 0.26) / 0.08)) *
+        (1 - Math.min(1, Math.max(0, (t - 0.56) / 0.1)));
+      this._set(n.whooshGain.gain, inClouds * (0.18 + speedNorm * 0.24), 0.12);
+      this._set(n.whooshFilter.frequency, 320 + Math.sin(t * 22) * 180 + speedNorm * 700, 0.08);
+
+      const spacePad = Math.min(1, Math.max(0, (t - 0.62) / 0.3));
+      this._set(n.padGain.gain, 0.16 * spacePad, 0.3);
+    } else {
+      this._set(n.rumbleGain.gain, 0.0001, 0.4);
+      this._set(n.airGain.gain, 0.0001, 0.4);
+      this._set(n.whooshGain.gain, 0.0001, 0.3);
+      this._set(n.subGain.gain, 0.0001, 0.4);
+      this._set(n.padGain.gain, 0.11, 0.6);
+    }
+
+    const phase = t < 0.11 ? 0 : t < 0.34 ? 1 : t < 0.56 ? 2 : t < 0.8 ? 3 : 4;
+    if (this.launchActive && phase !== this.phase) {
+      this.phase = phase;
+      if (phase === 0) this._chime(523.25, 0.5, 0.07);
+      else if (phase === 2) this._chime(659.25, 0.4, 0.06);
+      else if (phase === 3) {
+        this._sonicBoom();
+        this._chime(783.99, 0.6, 0.07);
+      } else if (phase === 4) this._chime(987.77, 0.8, 0.07);
+    }
+  }
+
+  endLaunch() {
+    this.launchActive = false;
+    if (this.ctx && this.nodes.whooshGain) {
+      this.update(1, 0);
+      this._chime(1174.66, 0.9, 0.06);
+    }
+  }
+}

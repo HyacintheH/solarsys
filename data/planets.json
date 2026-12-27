@@ -63,7 +63,8 @@
       "rotation_period_hours": -5832.5,
       "axial_tilt_deg": 177.3,
       "texture": {
-        "map": "venusmap.jpg"
+        "map": "venusmap.jpg",
+        "bump": "venusbump.jpg"
       },
       "features": {
         "atmosphere": {
@@ -192,7 +193,7 @@
           "radius_km": 1821,
           "distance_from_parent_km": 421700,
           "orbital_period_days": 1.76,
-          "texture": { "map": "iomap.jpg" }
+          "texture": { "map": "Iomap.jpg" }
         },
         {
           "name": "europa",
@@ -321,6 +322,12 @@
         "atmosphere": {
           "color": "0x88ffff",
           "opacity": 0.3
+        },
+        "rings": {
+          "inner_radius_km": 38000,
+          "outer_radius_km": 51149,
+          "map": "uranusringcolour.jpg",
+          "alpha": "uranusringtrans.gif"
         }
       },
       "eccentricity": 0.0472,
@@ -404,7 +411,7 @@
         "description": "Pluton est le plus grand objet de la ceinture de Kuiper et une planète naine. Elle a été reclassée en 2006, mais reste un monde fascinant avec un cœur de glace d'azote en forme de cœur ('Tombaugh Regio'). Son orbite est très excentrique (elliptique), la faisant parfois s'approcher du Soleil plus que Neptune. Elle possède une atmosphère fine qui gèle et s'effondre lorsqu'elle s'éloigne du Soleil.",
         "temp_avg": "-230°C",
         "composition": "Glace (Azote, Méthane, Monoxyde de carbone) et Roche",
-        "image": "https://images-assets.nasa.gov/image/PIA02210/PIA02210~orig.jpg"
+        "image": "https://images-assets.nasa.gov/image/PIA19952/PIA19952~orig.jpg"
       },
       "type": "dwarf_planet",
       "radius_km": 1188,

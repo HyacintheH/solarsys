@@ -1,230 +1,385 @@
 import * as THREE from "three";
 
+// Palette orbitale discrète pour chaque planète
+const ORBIT_COLORS = {
+  mercury: 0x9aa5b1,
+  venus: 0xe6b97a,
+  earth: 0x38bdf8,
+  mars: 0xe07a5f,
+  jupiter: 0xd4a373,
+  saturn: 0xe9c46a,
+  uranus: 0x67e8f9,
+  neptune: 0x60a5fa,
+  pluto: 0xc4b5fd,
+};
+
+// Shader GLSL de plasma solaire animé (granulation + convection)
+const SUN_VERTEX_SHADER = `
+  varying vec2 vUv;
+  varying vec3 vNormal;
+  varying vec3 vPosition;
+  varying vec3 vViewDir;
+
+  void main() {
+    vUv = uv;
+    vPosition = position;
+    vNormal = normalize(normalMatrix * normal);
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    vViewDir = normalize(-mvPos.xyz);
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const SUN_FRAGMENT_SHADER = `
+  uniform float uTime;
+  uniform sampler2D uMap;
+  varying vec2 vUv;
+  varying vec3 vNormal;
+  varying vec3 vPosition;
+  varying vec3 vViewDir;
+
+  // Hash & 3D noise légers pour animer la photosphère
+  float hash(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+  }
+
+  float noise(vec3 x) {
+    vec3 i = floor(x);
+    vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+          mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+      mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+          mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+      f.z
+    );
+  }
+
+  float fbm(vec3 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+      v += a * noise(p);
+      p = p * 2.04 + vec3(13.1, 7.7, 3.3);
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  void main() {
+    vec3 p = normalize(vPosition) * 4.8;
+    float t = uTime * 0.18;
+
+    float n1 = fbm(p + vec3(t, -t * 0.6, t * 0.4));
+    float n2 = fbm(p * 1.9 - vec3(t * 0.7, t * 0.5, -t * 0.3) + n1 * 1.3);
+    float plasma = clamp(n2 * 1.25, 0.0, 1.0);
+
+    vec3 texCol = texture2D(uMap, vUv + vec2(uTime * 0.004, 0.0)).rgb;
+
+    // Assombrissement centre-bord (limb darkening) naturel
+    float ndv = clamp(dot(normalize(vNormal), normalize(vViewDir)), 0.0, 1.0);
+    float rim = 1.0 - ndv;
+
+    vec3 deepOrange = vec3(0.95, 0.25, 0.03);
+    vec3 gold       = vec3(1.25, 0.72, 0.16);
+    vec3 whiteHot   = vec3(1.85, 1.55, 1.05);
+
+    vec3 col = mix(deepOrange, gold, smoothstep(0.15, 0.65, plasma));
+    col = mix(col, whiteHot, smoothstep(0.62, 0.96, plasma));
+    col = mix(col, texCol * 1.45, 0.42);
+
+    // Légère couronne brillante sur le bord
+    col += vec3(1.4, 0.55, 0.08) * pow(rim, 3.0) * 0.9;
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+// Couronne solaire externe (Fresnel additif doux)
+const CORONA_FRAGMENT_SHADER = `
+  uniform float uTime;
+  uniform vec3 uColor;
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+
+  void main() {
+    float viewDot = clamp(dot(-normalize(vNormal), normalize(vViewDir)), 0.0, 1.0);
+    float intensity = pow(1.0 - viewDot, 3.6);
+    float pulse = 0.92 + 0.08 * sin(uTime * 2.1);
+    gl_FragColor = vec4(uColor * 1.6, intensity * 0.65 * pulse);
+  }
+`;
+
+// Shader d'atmosphère réaliste (réagit à la direction du Soleil à l'origine 0,0,0)
+const ATMO_VERTEX_SHADER = `
+  varying vec3 vWorldNormal;
+  varying vec3 vWorldPos;
+
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    vWorldNormal = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const ATMO_FRAGMENT_SHADER = `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  varying vec3 vWorldNormal;
+  varying vec3 vWorldPos;
+
+  void main() {
+    vec3 viewDir = normalize(cameraPosition - vWorldPos);
+    vec3 sunDir = normalize(-vWorldPos); // Le Soleil est à l'origine (0, 0, 0)
+
+    // BackSide : le limbe apparaît là où dot(-N, V) est proche de 0
+    float rim = 1.0 - clamp(dot(-normalize(vWorldNormal), viewDir), 0.0, 1.0);
+    float glow = pow(rim, 2.8);
+
+    // Éclairage côté jour + fin crépuscule sur le terminateur
+    float sunFactor = smoothstep(-0.35, 0.55, dot(normalize(vWorldNormal), sunDir));
+    float alpha = glow * uOpacity * (0.28 + 0.95 * sunFactor);
+
+    gl_FragColor = vec4(uColor * (1.0 + sunFactor * 0.55), alpha);
+  }
+`;
+
 export class Planet {
   constructor(data, scalingSystem) {
     this.data = data;
-    this.scales = scalingSystem; // On stocke les outils de conversion
+    this.scales = scalingSystem;
     this.mesh = new THREE.Group();
+    this.shaderTime = Math.random() * 100;
+    this.sunMaterial = null;
+    this.coronaMaterial = null;
 
-    // --- 1. CALCULS DES PROPRIÉTÉS VISUELLES ---
-
-    // On force l'existence des propriétés critiques avant de calculer quoi que ce soit
     if (!this.data.radius_km || isNaN(this.data.radius_km)) {
-      console.error(
-        `❌ CRITICAL DATA ERROR: Radius missing for ${this.data.name}.`
-      );
-      this.data.radius_km = 1188; // Taille de Pluton par défaut
+      this.data.radius_km = 1188;
     }
-
-    // On s'assure que distance_from_sun_km existe aussi pour éviter NaN sur la position
     if (isNaN(this.data.distance_from_sun_km)) {
       this.data.distance_from_sun_km = 5900000000;
     }
 
-    // --- MAINTENANT ON CALCULE LES ÉCHELLES ---
     this.visualRadius = this.scales.radius(Number(this.data.radius_km));
     this.semiMajorAxisKm = Number(this.data.distance_from_sun_km);
+    if (isNaN(this.visualRadius)) this.visualRadius = 1;
 
-    // EXTRA SAFETY: If scaling returns NaN (e.g. scale factor is 0/undefined)
-    if (isNaN(this.visualRadius)) {
-      console.error(
-        `❌ SCALING ERROR: Visual radius is NaN for ${this.data.name}.`
-      );
-      this.visualRadius = 1; // Minimum safe visual size
-    }
-
-    // Distance au Soleil (ou au parent si c'est une lune)
-    // Note: La position sera calculée dans update()
     this.orbitDistance = this.scales.distance(this.data.distance_from_sun_km);
-
-    // Vitesses
     this.orbitSpeed = this.scales.orbitalSpeed(this.data.orbital_period_days);
     this.rotationSpeed = this.scales.rotationSpeed(
       this.data.rotation_period_hours
     );
 
-    // --- CALCUL DE LA POSITION RÉELLE (AUJOURD'HUI) ---
-
-    // 1. Définition de la date de référence (J2000 : 1er Janvier 2000 à midi)
+    // Position réelle approximative (référence J2000)
     const J2000_TIMESTAMP = 946728000000;
-    const now = new Date().getTime();
-
-    // 2. Calcul du nombre de jours écoulés depuis J2000
-    const daysSinceJ2000 = (now - J2000_TIMESTAMP) / (1000 * 60 * 60 * 24);
-
-    // 3. Récupération de la position de départ (J2000) depuis le JSON
-    // Si la donnée manque, on met 0 par défaut
+    const now = Date.now();
+    const daysSinceJ2000 = (now - J2000_TIMESTAMP) / 86400000;
     const startDeg = this.data.mean_anomaly_deg || Math.random() * 360;
-
-    // 4. Calcul de l'angle actuel
-    // Formule : Position Départ + (Nombre de tours effectués * 360)
-    // Nombre de tours = Jours écoulés / Période orbitale
     const totalDegrees =
       startDeg + (daysSinceJ2000 / this.data.orbital_period_days) * 360;
-
-    // 5. Conversion en Radians pour Three.js
-    // On utilise le modulo (%) pour garder un angle propre, même si c'est pas obligatoire pour Math.cos
     this.angle = (totalDegrees % 360) * (Math.PI / 180);
 
-    // Pour les satellites, on garde l'aléatoire car c'est moins critique visuellement
-    // et on n'a pas les données précises dans le JSON
-    this.satAngleOffset = Math.random() * Math.PI * 2;
-
-    // Inclinaison (Axial Tilt)
-    // Conversion Degrés -> Radians
-    this.mesh.rotation.z = this.data.axial_tilt_deg * (Math.PI / 180);
-
-    // On récupère l'excentricité (0 par défaut si non précisé, donc cercle)
+    this.mesh.rotation.z = (this.data.axial_tilt_deg || 0) * (Math.PI / 180);
     this.eccentricity = this.data.eccentricity || 0;
 
-    // --- 2. CONSTRUCTION ---
-    this.createSurface();
-
-    // On vérifie les "Features" dans le JSON
-    if (this.data.features) {
-      if (this.data.features.atmosphere) this.createAtmosphere();
-      if (this.data.features.clouds) this.createClouds();
-      if (this.data.features.rings) this.createRings();
-      if (this.data.features.emissive) this.makeEmissive(); // Pour le Soleil
+    // Position initiale immédiate pour éviter tout flash à (0,0,0)
+    if (this.semiMajorAxisKm > 0) {
+      const e = this.eccentricity;
+      const r =
+        (this.orbitDistance * (1 - e * e)) / (1 + e * Math.cos(this.angle));
+      this.mesh.position.x = Math.cos(this.angle) * r;
+      this.mesh.position.z = Math.sin(this.angle) * r;
     }
 
-    // Satellites
+    // Construction 3D
+    this.createSurface();
+
+    if (this.data.features) {
+      if (this.data.features.atmosphere && this.data.type !== "star") {
+        this.createAtmosphere();
+      }
+      if (this.data.features.clouds) this.createClouds();
+      if (this.data.features.rings) this.createRings();
+    }
+
     this.satellites = [];
     if (this.data.satellites) {
       this.createSatellites();
     }
 
-    // --- 3. PRÉPARATION DE L'ORBITE (TRAÎNÉE) ---
-    this.orbitPointsCount = 0;
-    // On prévoit un buffer large (ex: 5000 points) pour faire un tour complet
-    this.maxOrbitPoints = 10000;
-
-    // Création de la géométrie vide
-    const geometry = new THREE.BufferGeometry();
-    // Tableau stockant les positions (x, y, z) * maxPoints
-    const positions = new Float32Array(this.maxOrbitPoints * 3);
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geometry.setDrawRange(0, 0); // Rien à dessiner au début
-
-    // Matériau de la ligne (Gris discret, un peu transparent)
-    const material = new THREE.LineBasicMaterial({
-      color: 0xffffff,
-      opacity: 0.3,
-      transparent: true,
-    });
-
-    this.orbitLine = new THREE.Line(geometry, material);
-
-    // IMPORTANT : On ne l'ajoute pas à "this.mesh" (qui bouge),
-    // mais on le laisse dispo pour l'ajouter à la scène principale.
-    // On désactive le frustumCulled pour éviter que la ligne disparaisse sous certains angles
-    this.orbitLine.frustumCulled = false;
-
+    // Orbite elliptique képlérienne pré-calculée et colorée
+    this.orbitLine = this.createOrbitEllipse();
     this.isTracing = false;
   }
 
   createSurface() {
     const loader = new THREE.TextureLoader();
-    const geometry = new THREE.SphereGeometry(this.visualRadius, 64, 64);
-
+    const geometry = new THREE.SphereGeometry(this.visualRadius, 96, 96);
     let material;
 
-    // --- SAFEGUARD: Check if texture data exists ---
-    // If this.data.texture is undefined, we use a placeholder "Error Material"
     if (!this.data.texture || !this.data.texture.map) {
-      console.warn(
-        `Texture missing for: ${this.data.name || "Unknown Planet"}`
-      );
       material = new THREE.MeshBasicMaterial({
         color: 0xff0000,
         wireframe: true,
       });
+    } else if (this.data.type === "star") {
+      // Soleil animé par shader GLSL de plasma
+      const sunTex = loader.load(`img/planisphere/${this.data.texture.map}`);
+      sunTex.wrapS = THREE.RepeatWrapping;
+      sunTex.wrapT = THREE.ClampToEdgeWrapping;
+      sunTex.colorSpace = THREE.SRGBColorSpace;
+
+      this.sunMaterial = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uMap: { value: sunTex },
+        },
+        vertexShader: SUN_VERTEX_SHADER,
+        fragmentShader: SUN_FRAGMENT_SHADER,
+      });
+      material = this.sunMaterial;
+
+      // Couronne solaire externe
+      const coronaGeo = new THREE.SphereGeometry(
+        this.visualRadius * 1.18,
+        64,
+        64
+      );
+      this.coronaMaterial = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uColor: { value: new THREE.Color(0xff9b26) },
+        },
+        vertexShader: SUN_VERTEX_SHADER,
+        fragmentShader: CORONA_FRAGMENT_SHADER,
+        side: THREE.BackSide,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const corona = new THREE.Mesh(coronaGeo, this.coronaMaterial);
+      this.mesh.add(corona);
+
+      // Lumière solaire principale (couvrant tout le système, sans ombres buggées à grande distance)
+      const sunLight = new THREE.PointLight(0xfff8ec, 3.6, 0, 0);
+      sunLight.castShadow = false;
+      this.mesh.add(sunLight);
     } else {
-      // Normal Logic if texture exists
-      const texturePath = `img/planisphere/${this.data.texture.map}`;
+      const texture = loader.load(`img/planisphere/${this.data.texture.map}`);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 8;
 
-      if (this.data.type === "star") {
-        material = new THREE.MeshBasicMaterial({
-          map: loader.load(`img/planisphere/${this.data.texture.map}`),
-          color: 0xffffff,
+      if (this.data.name === "earth") {
+        // Terre haute qualité avec reflet spéculaire océans + léger fill côté nuit
+        const specMap = loader.load("img/planisphere/earthspec1k.jpg");
+        material = new THREE.MeshPhongMaterial({
+          map: texture,
+          bumpMap: loader.load("img/planisphere/earthbump.jpg"),
+          bumpScale: 0.35,
+          specularMap: specMap,
+          specular: new THREE.Color(0x3a6ea5),
+          shininess: 22,
+          emissiveMap: texture,
+          emissive: new THREE.Color(0xffffff),
+          emissiveIntensity: 0.14,
         });
-
-        const sunLight = new THREE.PointLight(0xffffff, 2.5, 0, 0);
-
-        sunLight.castShadow = true;
-
-        // Optimisation des ombres (optionnel mais conseillé pour éviter les artefacts)
-        sunLight.shadow.mapSize.width = 2048;
-        sunLight.shadow.mapSize.height = 2048;
-        sunLight.shadow.bias = -0.0001;
-
-        this.mesh.add(sunLight);
       } else {
         const isGas =
           this.data.type === "gas_giant" || this.data.type === "ice_giant";
-
-        material = new THREE.MeshLambertMaterial({
-          map: loader.load(texturePath),
+        material = new THREE.MeshStandardMaterial({
+          map: texture,
+          roughness: isGas ? 0.85 : 0.9,
+          metalness: isGas ? 0.02 : 0.04,
+          emissiveMap: texture,
+          emissive: new THREE.Color(0xffffff),
+          emissiveIntensity: isGas ? 0.18 : 0.14,
         });
 
-        // Check for bump map specifically
         if (this.data.texture.bump) {
           material.bumpMap = loader.load(
             `img/planisphere/${this.data.texture.bump}`
           );
-          material.bumpScale = 0.05;
+          material.bumpScale = this.data.name === "mars" ? 0.35 : 0.2;
         }
       }
     }
 
-    // Matériaux pour le Highlight
-    this.realisticMaterial = material;
-    this.highlightMaterial = new THREE.MeshBasicMaterial({
-      // If the map exists use it, otherwise use grey color
-      map: material.map || null,
-      color: material.map ? 0xbbbbbb : 0x888888,
-    });
-
     this.surfaceMesh = new THREE.Mesh(geometry, material);
-
-    if (this.data.type !== "star") {
-      this.surfaceMesh.castShadow = true;
-      this.surfaceMesh.receiveShadow = false;
-    }
-
+    // Important : pas d'auto-ombrage PointLight à grande échelle (évite les planètes noires)
+    this.surfaceMesh.castShadow = false;
+    this.surfaceMesh.receiveShadow = false;
     this.mesh.add(this.surfaceMesh);
   }
 
   createAtmosphere() {
     const params = this.data.features.atmosphere;
-    const geometry = new THREE.SphereGeometry(this.visualRadius * 1.05, 64, 64);
-    const material = new THREE.MeshPhongMaterial({
-      color: new THREE.Color(parseInt(params.color, 16)),
-      transparent: true,
-      opacity: params.opacity,
+    const baseColor = new THREE.Color(parseInt(params.color, 16));
+    const scaleMult = this.data.name === "venus" ? 1.09 : 1.065;
+
+    const geometry = new THREE.SphereGeometry(
+      this.visualRadius * scaleMult,
+      64,
+      64
+    );
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: baseColor },
+        uOpacity: { value: Math.max(0.45, Math.min(1.0, params.opacity * 2.2)) },
+      },
+      vertexShader: ATMO_VERTEX_SHADER,
+      fragmentShader: ATMO_FRAGMENT_SHADER,
       side: THREE.BackSide,
+      transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    this.mesh.add(new THREE.Mesh(geometry, material));
+
+    this.atmosphereMesh = new THREE.Mesh(geometry, material);
+    this.mesh.add(this.atmosphereMesh);
   }
 
   createClouds() {
     const params = this.data.features.clouds;
     const loader = new THREE.TextureLoader();
-    const geometry = new THREE.SphereGeometry(this.visualRadius * 1.02, 64, 64);
-    const material = new THREE.MeshStandardMaterial({
-      map: loader.load(`img/planisphere/${params.map}`),
+    const geometry = new THREE.SphereGeometry(
+      this.visualRadius * 1.018,
+      64,
+      64
+    );
+    const cloudMap = loader.load(`img/planisphere/${params.map}`);
+    cloudMap.colorSpace = THREE.SRGBColorSpace;
+
+    const matOpts = {
+      map: cloudMap,
       transparent: true,
-      opacity: 0.8,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-    });
-    this.cloudsMesh = new THREE.Mesh(geometry, material);
+      opacity: 0.58,
+      depthWrite: false,
+      roughness: 0.9,
+      metalness: 0,
+      emissiveMap: cloudMap,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.12,
+    };
+
+    if (this.data.name === "earth") {
+      matOpts.alphaMap = loader.load(
+        "img/planisphere/earthcloudmaptrans.jpg"
+      );
+      matOpts.blending = THREE.AdditiveBlending;
+    } else {
+      matOpts.blending = THREE.AdditiveBlending;
+    }
+
+    this.cloudsMesh = new THREE.Mesh(
+      geometry,
+      new THREE.MeshStandardMaterial(matOpts)
+    );
     this.mesh.add(this.cloudsMesh);
   }
-
-  // Dans Planet.class.js
 
   createRings() {
     const params = this.data.features.rings;
@@ -233,272 +388,212 @@ export class Planet {
     const inner = this.scales.radius(params.inner_radius_km);
     const outer = this.scales.radius(params.outer_radius_km);
 
-    const geometry = new THREE.RingGeometry(inner, outer, 128);
+    const geometry = new THREE.RingGeometry(inner, outer, 192, 2);
 
-    // --- CHARGEMENT DES TEXTURES ---
+    // CORRECTION CRITIQUE DES UVs : mapping radial pour des anneaux nets (Division de Cassini !)
+    const pos = geometry.attributes.position;
+    const uv = geometry.attributes.uv;
+    const v3 = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v3.fromBufferAttribute(pos, i);
+      const dist = v3.length();
+      const u = THREE.MathUtils.clamp((dist - inner) / (outer - inner), 0, 1);
+      uv.setXY(i, u, 0.5);
+    }
+    uv.needsUpdate = true;
+
     const colorMap = loader.load(`img/planisphere/${params.map}`);
+    colorMap.colorSpace = THREE.SRGBColorSpace;
+    colorMap.anisotropy = 8;
 
-    // --- MATÉRIAU "GLACE" AMÉLIORÉ ---
-    const material = new THREE.MeshLambertMaterial({
+    const material = new THREE.MeshStandardMaterial({
       map: colorMap,
-      color: 0xffffff, // Base blanche
-
-      // LE SECRET DE LA LUMINOSITÉ :
-      // On force les anneaux à émettre de la lumière (couleur glace)
-      // Cela évite qu'ils soient noirs s'ils ne sont pas face au soleil
-      emissive: 0x999999,
-      emissiveMap: colorMap, // Les détails de la texture guident l'émission
-      emissiveIntensity: 0.8, // Puissance de l'éclat
-
-      side: THREE.DoubleSide, // Visible des deux côtés (Dessus/Dessous)
+      color: 0xffffff,
+      emissive: 0xd9cbb0,
+      emissiveMap: colorMap,
+      emissiveIntensity: this.data.name === "saturn" ? 0.65 : 0.45,
+      roughness: 0.82,
+      metalness: 0.04,
+      side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.9,
+      opacity: this.data.name === "saturn" ? 0.94 : 0.52,
+      depthWrite: false,
     });
 
     if (params.alpha) {
       const alphaMap = loader.load(`img/planisphere/${params.alpha}`);
       material.alphaMap = alphaMap;
-      material.alphaTest = 0.1; // Aide à découper proprement les bords transparents
+      material.alphaTest = 0.05;
     }
 
-    // Important : on stocke le mesh dans une variable de classe pour pouvoir l'animer
     this.ringsMesh = new THREE.Mesh(geometry, material);
-
-    // Orientation correcte
     this.ringsMesh.rotation.x = -Math.PI / 2;
-
-    // OMBRES :
-    // Les anneaux doivent projeter de l'ombre sur la planète
-    this.ringsMesh.castShadow = true;
-    // Pour éviter qu'ils ne deviennent noirs à cause de leur propre ombre,
-    // on peut désactiver receiveShadow, OU compter sur l'emissive qu'on vient d'ajouter.
-    // Essayons avec TRUE d'abord, si c'est trop sombre, passez à FALSE.
+    this.ringsMesh.castShadow = false;
     this.ringsMesh.receiveShadow = false;
 
     this.mesh.add(this.ringsMesh);
   }
 
-  makeEmissive() {
-    // Safety check
-    if (!this.surfaceMesh) return;
-
-    const material = this.surfaceMesh.material;
-
-    // Case 1: Standard Material (e.g., a planet with lava, city lights, or just slightly glowing)
-    // We set the emissive property so the texture glows in the dark.
-    if (material.isMeshStandardMaterial) {
-      material.emissiveMap = material.map; // Use the texture as the emission map
-      material.emissive = new THREE.Color(0xffffff); // White emission color (full brightness of the texture)
-      material.emissiveIntensity = 1; // Strength of the glow
-    }
-  }
-
   createSatellites() {
     const loader = new THREE.TextureLoader();
+    let safeZoneRadius = this.visualRadius;
 
-    // 1. On calcule la limite visuelle de la planète (Surface ou Anneaux)
-    let safeZoneRadius = this.visualRadius; // Par défaut : la surface
-
-    // Si la planète a des anneaux, la "zone sûre" est le bord extérieur des anneaux
     if (this.data.features && this.data.features.rings) {
-      // On convertit le rayon réel de l'anneau (km) en rayon visuel (scène)
-      // On utilise la même échelle que pour dessiner l'anneau (scales.radius)
       const outerRingVisual = this.scales.radius(
         this.data.features.rings.outer_radius_km
       );
-
-      // On prend la plus grande valeur pour être sûr
       safeZoneRadius = Math.max(safeZoneRadius, outerRingVisual);
     }
-
-    // On ajoute une petite marge de sécurité (ex: +10% ou +2 unités)
-    safeZoneRadius *= 1.1;
+    safeZoneRadius *= 1.12;
 
     this.data.satellites.forEach((satData) => {
-      // ... (Vos vérifications de sécurité radius_km / texture existantes) ...
-
-      let safeRadiusKm = satData.radius_km || 200;
-      let mapTexture =
+      const safeRadiusKm = satData.radius_km || 200;
+      const mapTexture =
         satData.texture && satData.texture.map
           ? loader.load(`img/planisphere/${satData.texture.map}`)
           : null;
+      if (mapTexture) mapTexture.colorSpace = THREE.SRGBColorSpace;
 
       const pivot = new THREE.Group();
-
       let rad = this.scales.radius(safeRadiusKm);
       if (isNaN(rad)) rad = 0.5;
 
-      // --- CALCUL ET CORRECTION DE LA DISTANCE ---
-
-      // 1. Calcul théorique selon votre formule actuelle
       let dist = this.scales.satelliteDistance(satData.distance_from_parent_km);
-
-      // 2. CORRECTION : Si la lune tombe dans la "Zone Interdite", on la pousse dehors
       if (dist < safeZoneRadius) {
-        // On la place à la limite de la zone sûre
-        // L'astuce : pour garder l'ordre des lunes (Mimas < Encelade),
-        // on peut ajouter une toute petite valeur basée sur leur distance réelle
         dist = safeZoneRadius + satData.distance_from_parent_km * 0.00001;
       }
 
-      // -------------------------------------------
-
       const geo = new THREE.SphereGeometry(rad, 32, 32);
-
-      const mat = new THREE.MeshLambertMaterial({
+      const mat = new THREE.MeshStandardMaterial({
         map: mapTexture,
         color: mapTexture ? 0xffffff : 0x888888,
+        roughness: 0.88,
+        metalness: 0.04,
+        emissiveMap: mapTexture || null,
+        emissive: new THREE.Color(mapTexture ? 0xffffff : 0x222222),
+        emissiveIntensity: 0.16,
       });
 
-      // Matériaux Highlight/Realistic (si vous les utilisez encore)
-      const highMat = new THREE.MeshBasicMaterial({
-        map: mapTexture,
-        color: mapTexture ? 0xbbbbbb : 0xff0000,
-      });
+      if (satData.texture && satData.texture.bump) {
+        mat.bumpMap = loader.load(`img/planisphere/${satData.texture.bump}`);
+        mat.bumpScale = 0.15;
+      }
 
       const mesh = new THREE.Mesh(geo, mat);
-
-      mesh.position.x = dist; // On utilise la distance corrigée
-
-      mesh.castShadow = true;
-      mesh.receiveShadow = false; // Important pour éviter les lunes noires
+      mesh.position.x = dist;
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
 
       pivot.add(mesh);
       this.mesh.add(pivot);
 
       this.satellites.push({
         data: satData,
-        pivot: pivot,
-        mesh: mesh,
+        pivot,
+        mesh,
         angle: Math.random() * Math.PI * 2,
         speed: this.scales.orbitalSpeed(satData.orbital_period_days) * 10,
         rotSpeed: this.scales.rotationSpeed(
           satData.rotation_period_hours || 100
         ),
-        realisticMaterial: mat,
-        highlightMaterial: highMat,
       });
     });
   }
 
-  update(timeScale = 1) {
-    // <--- Ajout du paramètre (1 par défaut)
+  createOrbitEllipse() {
+    if (this.semiMajorAxisKm <= 0) {
+      const empty = new THREE.Line(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ visible: false })
+      );
+      empty.visible = false;
+      return empty;
+    }
 
-    // 1. POSITION ORBITALE
+    const segments = 256;
+    const positions = new Float32Array((segments + 1) * 3);
+    const e = this.eccentricity;
+
+    for (let i = 0; i <= segments; i++) {
+      const theta = (i / segments) * Math.PI * 2;
+      const r = (this.orbitDistance * (1 - e * e)) / (1 + e * Math.cos(theta));
+      positions[i * 3] = Math.cos(theta) * r;
+      positions[i * 3 + 1] = 0;
+      positions[i * 3 + 2] = Math.sin(theta) * r;
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+
+    const color = ORBIT_COLORS[this.data.name] || 0x88aacc;
+    const material = new THREE.LineBasicMaterial({
+      color,
+      transparent: true,
+      opacity: 0.28,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+
+    const line = new THREE.Line(geometry, material);
+    line.frustumCulled = false;
+    return line;
+  }
+
+  update(timeScale = 1, dt = 0.016) {
+    this.shaderTime += dt;
+
+    // Animation shaders du Soleil
+    if (this.sunMaterial) {
+      this.sunMaterial.uniforms.uTime.value = this.shaderTime;
+    }
+    if (this.coronaMaterial) {
+      this.coronaMaterial.uniforms.uTime.value = this.shaderTime;
+    }
+
+    // 1. Position orbitale képlérienne
     if (this.semiMajorAxisKm > 0) {
-      // Calcul de la vitesse instantanée (Kepler)
-      // C'est ICI qu'on applique le multiplicateur du slider
-      let currentSpeed = this.orbitSpeed;
-
-      // Si on a l'effet Kepler (loi des aires)
-      const a = this.orbitDistance; // ou semiMajorAxisKm selon ton code précédent
-      // Attention : assure-toi d'utiliser les variables que tu as définies dans ton code final
-      // Si tu utilises la version simple :
-      // this.angle += this.orbitSpeed * timeScale;
-
-      // Si tu utilises la version Kepler (Loi des aires) :
-      // On recalcule le rayon actuel pour la physique
       const e = this.eccentricity;
-      const r_visual =
+      const rKm =
         (this.semiMajorAxisKm * (1 - e * e)) / (1 + e * Math.cos(this.angle));
-      // On convertit en visuel pour le calcul de proportion (ou on garde les proportions mathématiques)
-      // Simplification : On applique timeScale à la vitesse de base calculée
-
       const instantSpeed =
         this.orbitSpeed *
-        ((this.semiMajorAxisKm * this.semiMajorAxisKm) / (r_visual * r_visual)); // Si tu utilises r_visual, attention à l'échelle.
-      // LE PLUS SIMPLE ET SÛR :
+        ((this.semiMajorAxisKm * this.semiMajorAxisKm) / (rKm * rKm));
 
-      // Appliquer le facteur temps au résultat final de la vitesse
-      // Si tu avais : this.angle += instantSpeed;
-      // Cela devient :
       this.angle += instantSpeed * timeScale;
 
-      // ... Recalcul de la position X/Z ...
       const finalRadius =
-        (this.orbitDistance * (1 - e * e)) / (1 + e * Math.cos(this.angle)); // Si tu utilises orbitDistance (visuel)
-
+        (this.orbitDistance * (1 - e * e)) / (1 + e * Math.cos(this.angle));
       this.mesh.position.x = Math.cos(this.angle) * finalRadius;
       this.mesh.position.z = Math.sin(this.angle) * finalRadius;
-
-      this.updateOrbit();
     }
 
-    // 2. ROTATION SUR SOI-MÊME
+    // 2. Rotation sur soi-même
     if (this.surfaceMesh) {
-      // On accélère aussi la rotation jour/nuit
       this.surfaceMesh.rotation.y += this.rotationSpeed * timeScale;
     }
-
-    // ... Nuages ...
     if (this.cloudsMesh) {
-      this.cloudsMesh.rotation.y += this.rotationSpeed * 1.2 * timeScale;
+      this.cloudsMesh.rotation.y += this.rotationSpeed * 1.25 * timeScale;
     }
 
-    // 3. SATELLITES
+    // 3. Satellites
     if (this.satellites.length > 0) {
       this.satellites.forEach((sat) => {
-        // On accélère l'orbite de la lune
         sat.angle += sat.speed * timeScale;
         sat.pivot.rotation.y = sat.angle;
-        // On accélère la rotation de la lune
         sat.mesh.rotation.y += sat.rotSpeed * timeScale;
       });
     }
 
-    // 4. ANIMATION DES ANNEAUX
-    // Si la planète possède des anneaux (on vérifie si ringsMesh existe)
+    // 4. Rotation subtile des anneaux
     if (this.ringsMesh) {
-      // On fait tourner le mesh sur son axe Z local (qui est l'axe "vertical" par rapport au plan des anneaux)
-      // La vitesse est arbitraire ici, ajustez 0.001 selon votre goût.
-      // Le signe '-' assure le bon sens de rotation (anti-horaire).
-      this.ringsMesh.rotation.z -= 0.001 * timeScale;
+      this.ringsMesh.rotation.z -= 0.0006 * timeScale;
     }
   }
 
-  updateOrbit() {
-    if (!this.isTracing) return;
-
-    // Si on a rempli le buffer, on arrête de dessiner (ou on boucle, mais arrêter est plus simple)
-    if (this.orbitPointsCount >= this.maxOrbitPoints) return;
-
-    // On récupère la position actuelle dans le tableau
-    const positions = this.orbitLine.geometry.attributes.position.array;
-
-    // On ajoute x, y, z à l'index courant
-    const index = this.orbitPointsCount * 3;
-    positions[index] = this.mesh.position.x;
-    positions[index + 1] = this.mesh.position.y;
-    positions[index + 2] = this.mesh.position.z;
-
-    this.orbitPointsCount++;
-
-    // On dit à Three.js de dessiner jusqu'à ce point
-    this.orbitLine.geometry.setDrawRange(0, this.orbitPointsCount);
-    // On signale que les données ont changé
-    this.orbitLine.geometry.attributes.position.needsUpdate = true;
-  }
-
-  // Méthode pour activer/désactiver le traçage
   toggleOrbit(isActive) {
     this.isTracing = isActive;
-
-    if (isActive) {
-      this.orbitLine.visible = true;
-      // Optionnel : Si tu veux que ça reparte de zéro à chaque fois :
-      // this.orbitPointsCount = 0;
-      // this.orbitLine.geometry.setDrawRange(0, 0);
-
-      // Si tu veux que ça reprenne là où c'était, ne fais rien ici.
-      // Mais pour l'effet "se dessine au fur et à mesure", le reset est mieux :
-      if (this.orbitPointsCount === 0) {
-        // Premier démarrage ou reset
-      }
-    } else {
-      this.orbitLine.visible = false;
-      // On reset pour la prochaine fois
-      this.orbitPointsCount = 0;
-      this.orbitLine.geometry.setDrawRange(0, 0);
+    if (this.orbitLine && this.semiMajorAxisKm > 0) {
+      this.orbitLine.visible = isActive;
     }
   }
 }

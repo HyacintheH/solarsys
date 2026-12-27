@@ -1,0 +1,259 @@
+{
+  "telescopes": {
+    "roman": {
+      "id": "roman",
+      "name": "Nancy Grace Roman",
+      "shortName": "Roman",
+      "color": "#f5b041",
+      "launch": "30 août 2026",
+      "orbit": "Point de Lagrange L2",
+      "wavelength": "Proche infrarouge (champ large 100× Hubble)",
+      "galleryUrl": "https://science.nasa.gov/mission/roman-space-telescope/images/"
+    },
+    "jwst": {
+      "id": "jwst",
+      "name": "James Webb (JWST)",
+      "shortName": "JWST",
+      "color": "#ff6b35",
+      "launch": "25 décembre 2021",
+      "orbit": "Point de Lagrange L2",
+      "wavelength": "Infrarouge proche & moyen",
+      "galleryUrl": "https://science.nasa.gov/mission/webb/multimedia/images/"
+    },
+    "hubble": {
+      "id": "hubble",
+      "name": "Hubble",
+      "shortName": "Hubble",
+      "color": "#00d2ff",
+      "launch": "24 avril 1990",
+      "orbit": "Orbite terrestre basse (~535 km)",
+      "wavelength": "Ultraviolet, visible & proche infrarouge",
+      "galleryUrl": "https://science.nasa.gov/mission/hubble/multimedia/hubble-images/"
+    }
+  },
+  "destinations": [
+    {
+      "id": "lagrange-l2",
+      "name": "Observatoire L2",
+      "subtitle": "Roman & James Webb",
+      "category": "observatory",
+      "distanceLabel": "1,5 million km",
+      "constellation": "Point de Lagrange Soleil-Terre L2",
+      "type": "Station orbitale de télescopes",
+      "position": [0, 1800, 23500],
+      "visualRadius": 450,
+      "color": "#f5b041",
+      "secondaryColor": "#00d2ff",
+      "description": "Situé à 1,5 million de kilomètres de la Terre dans la direction opposée au Soleil, le point de Lagrange L2 offre un environnement thermique ultra-stable idéal pour l'astronomie infrarouge. C'est ici qu'opèrent le James Webb (JWST) et le nouveau télescope spatial Nancy Grace Roman, lancé en août 2026.",
+      "highlights": [
+        "Premières images publiques de Roman dévoilées en décembre 2026",
+        "Champ de vision 100× plus vaste que Hubble en infrarouge",
+        "Orbite en halo autour de L2 à l'abri de la chaleur terrestre"
+      ],
+      "telescopes": ["roman", "jwst", "hubble"],
+      "nasaQueries": {
+        "roman": ["Nancy Grace Roman Space Telescope", "Roman Space Telescope"],
+        "jwst": ["James Webb Space Telescope L2", "JWST telescope mirror"],
+        "hubble": ["Hubble Space Telescope orbit"]
+      }
+    },
+    {
+      "id": "orion-nebula",
+      "name": "Nébuleuse d'Orion",
+      "subtitle": "M42 — Pouponnière d'étoiles",
+      "category": "nebula",
+      "distanceLabel": "1 344 AL",
+      "constellation": "Orion",
+      "type": "Nébuleuse en émission",
+      "position": [-28000, 4500, 32000],
+      "visualRadius": 1900,
+      "color": "#ff6fa3",
+      "secondaryColor": "#6ec6ff",
+      "description": "La nébuleuse d'Orion (M42) est la région de formation d'étoiles massives la plus proche de la Terre. Roman en a livré un relevé infrarouge grand champ spectaculairement rapide fin 2026, complétant les vues détaillées de Hubble et de James Webb sur les disques protoplanétaires.",
+      "highlights": [
+        "Cible emblématique des premières images de Roman (décembre 2026)",
+        "Abrite plus de 700 étoiles en formation active",
+        "Disques protoplanétaires révélés en visible et en infrarouge"
+      ],
+      "telescopes": ["roman", "jwst", "hubble"],
+      "nasaQueries": {
+        "roman": ["Roman Orion Nebula", "Nancy Grace Roman Orion"],
+        "jwst": ["Webb Orion Nebula", "JWST Orion Bar"],
+        "hubble": ["Hubble Orion Nebula M42"]
+      }
+    },
+    {
+      "id": "pillars-of-creation",
+      "name": "Piliers de la Création",
+      "subtitle": "M16 — Nébuleuse de l'Aigle",
+      "category": "nebula",
+      "distanceLabel": "6 500 AL",
+      "constellation": "Serpent",
+      "type": "Colonnes de gaz et poussière",
+      "position": [36000, 6200, -18000],
+      "visualRadius": 2000,
+      "color": "#ff8f3f",
+      "secondaryColor": "#2ec4b6",
+      "description": "Immortalisés par Hubble en 1995 puis en 2014, et transpercés par le regard infrarouge du James Webb en 2022, les Piliers de la Création sont de gigantesques colonnes de gaz froid et de poussière interstellaire au cœur de la nébuleuse de l'Aigle où naissent de nouvelles étoiles.",
+      "highlights": [
+        "Environ 4 à 5 années-lumière de hauteur",
+        "Contraste saisissant entre lumière visible (Hubble) et infrarouge (JWST)",
+        "Idéal pour comparer deux générations de télescopes"
+      ],
+      "telescopes": ["jwst", "hubble"],
+      "nasaQueries": {
+        "jwst": ["Webb Pillars of Creation", "JWST Pillars of Creation NIRCam"],
+        "hubble": ["Hubble Pillars of Creation", "Eagle Nebula M16 Hubble"]
+      }
+    },
+    {
+      "id": "carina-nebula",
+      "name": "Nébuleuse de la Carène",
+      "subtitle": "NGC 3372 / Falaises Cosmiques",
+      "category": "nebula",
+      "distanceLabel": "8 500 AL",
+      "constellation": "Carène",
+      "type": "Complexe de formation stellaire",
+      "position": [22000, -7500, 48000],
+      "visualRadius": 2600,
+      "color": "#ff9f1c",
+      "secondaryColor": "#4cc9f0",
+      "description": "En décembre 2026, Nancy Grace Roman a marqué l'histoire en assemblant une mosaïque d'un milliard de pixels du complexe de la Carène en seulement 9 heures ! Associée aux célèbres 'Falaises Cosmiques' de JWST et aux vues de Hubble, la Carène illustre toute la puissance de l'astrophysique moderne.",
+      "highlights": [
+        "Mosaïque d'un milliard de pixels par Roman en 9 heures (déc. 2026)",
+        "Falaises Cosmiques (NGC 3324) révélées par James Webb",
+        "Bulle Gum 31 et étoiles super-massives"
+      ],
+      "telescopes": ["roman", "jwst", "hubble"],
+      "nasaQueries": {
+        "roman": ["Roman Carina Nebula", "Nancy Grace Roman Carina"],
+        "jwst": ["Webb Carina Nebula Cosmic Cliffs", "JWST NGC 3324"],
+        "hubble": ["Hubble Carina Nebula", "Mystic Mountain Carina Hubble"]
+      }
+    },
+    {
+      "id": "milky-way-core",
+      "name": "Cœur de la Voie Lactée",
+      "subtitle": "Sagittarius A* & Bulbe galactique",
+      "category": "core",
+      "distanceLabel": "26 000 AL",
+      "constellation": "Sagittaire",
+      "type": "Centre galactique & trou noir supermassif",
+      "position": [-48000, -4000, -36000],
+      "visualRadius": 2800,
+      "color": "#ffd166",
+      "secondaryColor": "#ff5d8f",
+      "description": "Le centre de notre galaxie abrite des dizaines de millions d'étoiles densément groupées autour du trou noir supermassif Sagittarius A*. Le télescope Roman cartographie ce bulbe galactique à grande vitesse pour détecter des exoplanètes par microlentille gravitationnelle.",
+      "highlights": [
+        "Relevé grand champ du cœur galactique par Roman (déc. 2026)",
+        "Traque de milliers d'exoplanètes froides et errantes",
+        "Région fortement voilée par la poussière en lumière visible"
+      ],
+      "telescopes": ["roman", "jwst", "hubble"],
+      "nasaQueries": {
+        "roman": ["Roman Milky Way", "Nancy Grace Roman galactic center"],
+        "jwst": ["Webb Milky Way center Sagittarius", "JWST Sagittarius C"],
+        "hubble": ["Hubble Milky Way center galactic core"]
+      }
+    },
+    {
+      "id": "large-magellanic-cloud",
+      "name": "Grand Nuage de Magellan",
+      "subtitle": "LMC & Nébuleuse de la Tarentule",
+      "category": "galaxy",
+      "distanceLabel": "163 000 AL",
+      "constellation": "Dorade / Table",
+      "type": "Galaxie satellite naine",
+      "position": [-66000, -14000, 32000],
+      "visualRadius": 3600,
+      "color": "#64dfdf",
+      "secondaryColor": "#f72585",
+      "description": "Plus grande galaxie satellite de la Voie Lactée, le Grand Nuage de Magellan a fait partie des toutes premières images de Roman en décembre 2026 avec un panorama vertigineux de plus de 10 millions d'étoiles. Il abrite aussi la nébuleuse de la Tarentule, étudiée par JWST et Hubble.",
+      "highlights": [
+        "Panorama colossal de 2,8 To capturé par Roman (déc. 2026)",
+        "Plus de 10 millions d'étoiles résolues en un seul champ",
+        "Abrite la nébuleuse de la Tarentule (30 Doradus)"
+      ],
+      "telescopes": ["roman", "jwst", "hubble"],
+      "nasaQueries": {
+        "roman": ["Roman Large Magellanic Cloud", "Nancy Grace Roman Magellanic"],
+        "jwst": ["Webb Tarantula Nebula", "JWST Large Magellanic Cloud"],
+        "hubble": ["Hubble Large Magellanic Cloud Tarantula"]
+      }
+    },
+    {
+      "id": "andromeda",
+      "name": "Galaxie d'Andromède",
+      "subtitle": "M31 — Notre grande voisine",
+      "category": "galaxy",
+      "distanceLabel": "2,5 millions AL",
+      "constellation": "Andromède",
+      "type": "Galaxie spirale",
+      "position": [88000, 14000, -52000],
+      "visualRadius": 4500,
+      "color": "#90e0ef",
+      "secondaryColor": "#f4a261",
+      "description": "Plus grande galaxie du Groupe Local avec près de mille milliards d'étoiles, Andromède (M31) est la cible favorite des grandes mosaïques astronomiques. Hubble y a réalisé un panorama géant de plus de 1,5 milliard de pixels, que l'infrarouge de JWST et Roman prolonge aujourd'hui.",
+      "highlights": [
+        "Plus de 220 000 années-lumière de diamètre",
+        "Célèbre mosaïque PHAT de Hubble",
+        "Se rapproche de la Voie Lactée à ~110 km/s"
+      ],
+      "telescopes": ["hubble", "jwst", "roman"],
+      "nasaQueries": {
+        "hubble": ["Hubble Andromeda Galaxy M31"],
+        "jwst": ["Webb Andromeda Galaxy M31", "JWST Andromeda"],
+        "roman": ["Roman Andromeda Galaxy", "Nancy Grace Roman Andromeda"]
+      }
+    },
+    {
+      "id": "fornax-a",
+      "name": "Fornax A (NGC 1316)",
+      "subtitle": "Galaxie issue d'une fusion",
+      "category": "galaxy",
+      "distanceLabel": "62 millions AL",
+      "constellation": "Fourneau",
+      "type": "Galaxie elliptique lenticulaire",
+      "position": [76000, -16000, 82000],
+      "visualRadius": 3800,
+      "color": "#e0aaff",
+      "secondaryColor": "#ffd166",
+      "description": "Fornax A est une spectaculaire galaxie née de la fusion de plusieurs galaxies spirales riches en poussière. Ses coquilles fantomatiques et filaments sombres ont été dévoilés dans une vue panoramique inédite par Nancy Grace Roman lors de ses premières images publiques de décembre 2026.",
+      "highlights": [
+        "Vue panoramique inaugurale de Roman (décembre 2026)",
+        "Vestiges spectaculaires de collisions galactiques anciennes",
+        "Puissante source radio dans l'amas du Fourneau"
+      ],
+      "telescopes": ["roman", "hubble"],
+      "nasaQueries": {
+        "roman": ["Roman Fornax", "NGC 1316 Roman"],
+        "hubble": ["Hubble NGC 1316 Fornax"]
+      }
+    },
+    {
+      "id": "deep-field",
+      "name": "Champ Ultra-Profond",
+      "subtitle": "Abell 3128 & SMACS 0723",
+      "category": "deepfield",
+      "distanceLabel": "4,6 à 13 milliards AL",
+      "constellation": "Horloge / Poisson Volant",
+      "type": "Amas de galaxies & lentilles gravitationnelles",
+      "position": [-24000, 22000, -118000],
+      "visualRadius": 4400,
+      "color": "#c77dff",
+      "secondaryColor": "#4cc9f0",
+      "description": "À la frontière de l'univers observable, les champs profonds de Hubble, du James Webb et de Roman (notamment l'amas Abell 3128 dévoilé en décembre 2026) révèlent des milliers de galaxies lointaines déformées par lentille gravitationnelle, remontant jusqu'aux tout premiers âges du cosmos.",
+      "highlights": [
+        "Amas Abell 3128 photographié en champ profond par Roman (déc. 2026)",
+        "SMACS 0723, toute première image scientifique du James Webb",
+        "Hubble Ultra Deep Field : des galaxies vues il y a plus de 13 milliards d'années"
+      ],
+      "telescopes": ["roman", "jwst", "hubble"],
+      "nasaQueries": {
+        "roman": ["Roman Abell 3128", "Roman deep field galaxies"],
+        "jwst": ["Webb First Deep Field SMACS 0723", "JWST deep field"],
+        "hubble": ["Hubble Ultra Deep Field", "Hubble Extreme Deep Field"]
+      }
+    }
+  ]
+}
