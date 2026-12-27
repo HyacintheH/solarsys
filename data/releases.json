@@ -1,5 +1,23 @@
 [
  {
+  "version": "2.6",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Compte à rebours en Normandie",
+   "items": [
+    "Une voix annonce le décollage : 5, 4, 3, 2, 1…",
+    "Au démarrage, on choisit de décoller avec ou sans le son."
+   ]
+  },
+  "en": {
+   "title": "Countdown in Normandy",
+   "items": [
+    "A voice calls the launch: 5, 4, 3, 2, 1…",
+    "At start-up, choose to lift off with or without sound."
+   ]
+  }
+ },
+ {
   "version": "2.5",
   "date": "2026-12-27",
   "fr": {

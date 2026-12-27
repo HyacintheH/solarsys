@@ -10,6 +10,12 @@ import { loadGen, upgrade } from "./TextureLibrary.js";
  * - Vraies couches de nuages 3D volumétriques traversées en pleine accélération
  * - Fumée / vapeur au décollage + tremblements caméra + transition fluide vers le Système Solaire
  */
+// Repères (en secondes) relevés sur les enregistrements audio/launch-*.mp3
+const VOICE = tr(
+  { src: "audio/launch-fr.mp3", counts: [3.71, 5.06, 6.25, 7.42, 8.69], ignition: 8.75, liftoff: 9.64, word: null },
+  { src: "audio/launch-en.mp3", counts: [3.35, 4.57, 5.76, 6.95, 8.19], ignition: 9.46, liftoff: 10.9, word: "IGNITION" }
+);
+
 export class LaunchSequence {
   constructor(renderer, ship, onComplete, audio = null) {
     this.renderer = renderer;
@@ -47,6 +53,14 @@ export class LaunchSequence {
     if (this.skipBtn) {
       this.skipBtn.addEventListener("click", () => this.finish());
     }
+
+    this.waiting = false; // écran d'accueil : avec ou sans le son
+    this.holding = false; // compte à rebours : la fusée reste sur son pas de tir
+    this.voice = null;
+    this.choiceEl = document.getElementById("launch-choice");
+    this.countEl = document.getElementById("launch-count");
+    document.getElementById("btn-launch-voice")?.addEventListener("click", () => this.begin(true));
+    document.getElementById("btn-launch-mute")?.addEventListener("click", () => this.begin(false));
 
     this._buildSky();
     this._buildNormandyTerrain();
@@ -933,12 +947,72 @@ export class LaunchSequence {
       this.fadeEl.style.opacity = "0";
     }
 
+    const params = new URLSearchParams(window.location.search);
+    this.waiting = !!this.choiceEl && !params.has("skip") && !params.has("launch");
+    this.choiceEl?.classList.toggle("hidden", !this.waiting);
+    this.countEl?.classList.add("hidden");
+
     this.resize(window.innerWidth, window.innerHeight);
+  }
+
+  /** Départ choisi par le visiteur : le clic autorise le navigateur à jouer le son. */
+  begin(withSound) {
+    if (!this.isActive || !this.waiting) return;
+    this.waiting = false;
+    this.elapsed = 0;
+    this.choiceEl?.classList.add("hidden");
+    if (this.audio) {
+      this.audio.setMuted(!withSound);
+      this.audio.onUnlock?.();
+    }
+    if (!withSound) return;
+    this.voice = new Audio(VOICE.src);
+    this.holding = true;
+    this.voice.play().catch(() => this._releaseHold()); // voix illisible : on décolle quand même
+  }
+
+  _releaseHold() {
+    this.holding = false;
+    this.countEl?.classList.add("hidden");
+  }
+
+  _syncVoice() {
+    if (!this.voice) return;
+    this.voice.muted = !!this.audio?.muted;
+    const v = this.voice.currentTime;
+    const ignitionEnd = 0.08 * this.duration;
+
+    if (this.holding) {
+      if (v >= VOICE.liftoff || this.voice.ended || this.voice.error) {
+        this.holding = false;
+        this.elapsed = ignitionEnd;
+      } else {
+        this.elapsed = Math.max(0, (v - VOICE.ignition) / (VOICE.liftoff - VOICE.ignition)) * ignitionEnd;
+      }
+    }
+
+    if (!this.countEl) return;
+    const passed = VOICE.counts.filter((c) => v >= c).length;
+    let label = passed ? String(6 - passed) : "";
+    if (VOICE.word && v >= VOICE.ignition) label = VOICE.word;
+    if (v >= VOICE.liftoff) label = tr("DÉCOLLAGE !", "LIFT-OFF!");
+    if (v >= VOICE.liftoff + 1.6) label = "";
+    this.countEl.textContent = label;
+    this.countEl.classList.toggle("hidden", !label);
+    this.countEl.classList.toggle("word", label.length > 1);
   }
 
   finish() {
     if (!this.isActive) return;
     this.isActive = false;
+    this.waiting = false;
+    this.holding = false;
+    if (this.voice) {
+      this.voice.pause();
+      this.voice = null;
+    }
+    this.choiceEl?.classList.add("hidden");
+    this.countEl?.classList.add("hidden");
     if (this.audio) this.audio.endLaunch();
     if (this.hudEl) this.hudEl.classList.add("hidden");
     if (this.fadeEl) {
@@ -961,6 +1035,8 @@ export class LaunchSequence {
     // Debug : ?launch=0.3 fige la séquence à 30 %
     const freeze = parseFloat(new URLSearchParams(window.location.search).get("launch"));
     if (!Number.isNaN(freeze)) this.elapsed = freeze * this.duration;
+    if (this.waiting) this.elapsed = 0;
+    this._syncVoice();
     const t = Math.min(1, this.elapsed / this.duration);
     if (this.audio) {
       const a = Math.max(0, (t - 0.08) / 0.92);
@@ -987,7 +1063,7 @@ export class LaunchSequence {
       this.launchShip.rotation.set(Math.PI / 2 - THREE.MathUtils.smoothstep(t, 0.72, 1.0) * 0.45, rollInSpace, 0);
 
       const fiery = t < 0.58;
-      const flame = t < 0.08 ? 0.15 + Math.sin(this.elapsed * 30) * 0.04 : 0.95 + speedNorm * 0.85;
+      const flame = t < 0.08 ? 0.15 + (t / 0.08) * 0.75 + Math.sin(this.elapsed * 30) * 0.04 : 0.95 + speedNorm * 0.85;
       this._animateLaunchThrusters(flame, fiery, this.elapsed);
     }
 
@@ -1106,7 +1182,9 @@ export class LaunchSequence {
         this.speedEl.textContent = `Mach ${mach}`;
       }
 
-      if (t < 0.11) this.phaseEl.textContent = tr("ALLUMAGE MOTEURS · CATHÉDRALE DE SÉES EN VUE", "ENGINE IGNITION · SÉES CATHEDRAL IN SIGHT");
+      if (this.waiting) this.phaseEl.textContent = tr("PRÊT AU DÉCOLLAGE · CATHÉDRALE DE SÉES EN VUE", "READY FOR LIFT-OFF · SÉES CATHEDRAL IN SIGHT");
+      else if (this.holding && t === 0) this.phaseEl.textContent = tr("COMPTE À REBOURS · BOCAGE NORMAND", "COUNTDOWN · NORMANDY COUNTRYSIDE");
+      else if (t < 0.11) this.phaseEl.textContent = tr("ALLUMAGE MOTEURS · CATHÉDRALE DE SÉES EN VUE", "ENGINE IGNITION · SÉES CATHEDRAL IN SIGHT");
       else if (t < 0.34) this.phaseEl.textContent = tr("DÉCOLLAGE VERTICAL · BOCAGE NORMAND", "VERTICAL TAKE-OFF · NORMANDY COUNTRYSIDE");
       else if (t < 0.56) this.phaseEl.textContent = tr("TRAVERSÉE DES NUAGES", "THROUGH THE CLOUDS");
       else if (t < 0.80) this.phaseEl.textContent = tr("STRATOSPHÈRE · SORTIE ATMOSPHÉRIQUE", "STRATOSPHERE · LEAVING THE ATMOSPHERE");

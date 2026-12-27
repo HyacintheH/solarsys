@@ -1277,6 +1277,50 @@ body.launching #sector-toast {
     pointer-events: none;
 }
 
+#launch-choice {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    pointer-events: auto;
+    z-index: 5;
+}
+
+#launch-choice.hidden, #launch-count.hidden { display: none; }
+
+#launch-choice button {
+    font: 700 13px 'Orbitron', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 30px;
+    padding: 11px 24px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+#btn-launch-voice { background: #00b4d8 !important; border-color: #00e5ff !important; color: #021018 !important; font-size: 16px !important; padding: 16px 30px !important; }
+
+#launch-count {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 26%;
+    text-align: center;
+    font: 900 clamp(64px, 14vw, 150px) 'Orbitron', sans-serif;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+}
+
+#launch-count.word { font-size: clamp(30px, 7vw, 80px); }
+
 #launch-hud {
     position: absolute;
     inset: 0;

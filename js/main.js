@@ -219,8 +219,13 @@ function setupSoundButtons() {
   };
 
   btns.forEach((btn) => {
+    // Le tout premier appui déverrouille l'audio : on retient l'état affiché avant lui
+    let wasOn = false;
+    btn.addEventListener("pointerdown", () => { wasOn = launchAudio.unlocked && !launchAudio.muted; });
     btn.addEventListener("click", () => {
-      refresh(launchAudio.toggleMute());
+      launchAudio.setMuted(wasOn);
+      wasOn = !wasOn;
+      refresh(wasOn);
     });
   });
 
