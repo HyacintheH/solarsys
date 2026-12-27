@@ -880,7 +880,7 @@ export class DeepSpace {
         Math.min(1, dt * 6)
       );
       this.warpLines.material.color.setHex(
-        ship.isWarping ? 0xffd166 : 0xa5e8ff
+        ship.isWarping ? 0xdcecff : 0xa5e8ff
       );
 
       if (this.warpLines.material.opacity > 0.02) {

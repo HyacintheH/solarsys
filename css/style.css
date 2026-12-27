@@ -1790,3 +1790,11 @@ body.launching #btn-menu,
 body.launching .touch-pad { display: none !important; }
 body.compact .menu-brand { font-size: 8px; letter-spacing: 0; text-align: center; }
 body.compact #flight-controls-bar { display: none; }
+/* Saut hyperespace : étiquettes et repères s'effacent */
+.hyperspace .planet-label,
+.hyperspace #waypoint-marker,
+.hyperspace #sector-toast,
+.hyperspace #proximity-prompt {
+	opacity: 0 !important;
+	transition: opacity 0.2s;
+}

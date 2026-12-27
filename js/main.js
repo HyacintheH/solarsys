@@ -10,6 +10,7 @@ import { DeepSpace } from "./DeepSpace.js";
 import { NasaGallery } from "./NasaGallery.js";
 import { LaunchSequence } from "./LaunchSequence.js";
 import { setupMobile } from "./Mobile.js";
+import { Hyperspace } from "./Hyperspace.js";
 import { LaunchAudio } from "./LaunchAudio.js";
 import { upgrade, loadWithFallback } from "./TextureLibrary.js";
 import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
@@ -46,6 +47,7 @@ let deepSpace = null;
 let nasaGallery = null;
 let launchSequence = null;
 let launchAudio = null;
+let hyperspace = null;
 let destinationsData = { telescopes: {}, destinations: [] };
 
 let cameraMode = "pilot"; // "pilot" (vaisseau) | "orbit" (caméra libre SolarSys)
@@ -142,6 +144,7 @@ function init() {
   // Vaisseau spatial pilotable + traînée ionique en espace monde
   spaceship = new Spaceship(renderer);
   spaceship.attachToScene(scene);
+  hyperspace = new Hyperspace(scene);
 
   // Audio procédural & séquence de décollage vertical depuis la Normandie vers l'espace
   launchAudio = new LaunchAudio();
@@ -679,6 +682,9 @@ function focusOnPlanet(planet) {
     spaceship.warpTo(approachPos, 0, () => {
       spaceship.lookAt(planet.mesh.position);
       updateInfoPanel(planet.data);
+    }, {
+      track: () => getSunlitApproachPoint(planet.mesh.position, stopDist),
+      facing: () => planet.mesh.position,
     });
   } else {
     const zoomFactor = planet.data.name === "saturn" ? 14 : 9;
@@ -770,7 +776,7 @@ function resetView() {
   if (cameraMode === "pilot" && spaceship) {
     spaceship.warpTo(new THREE.Vector3(1600, 1200, 10800), 10, () => {
       spaceship.lookAt(new THREE.Vector3(0, 0, 0));
-    });
+    }, { facing: () => new THREE.Vector3(0, 0, 0) });
   } else {
     camera.position.set(0, 2600, 8200);
     controls.target.set(0, 0, 0);
@@ -1197,6 +1203,8 @@ function animate() {
     if (cameraMode === "pilot") {
       spaceship.updateChaseCamera(camera, dt);
     }
+    const flash = hyperspace.update(dt, spaceship, camera, cameraMode === "pilot");
+    if (bloomPass) bloomPass.strength = 0.42 + flash * 0.7;
   }
 
   if (deepSpace) {
@@ -1205,6 +1213,19 @@ function animate() {
 
   updateShipHudAndProximity();
   updateLabelsPosition();
+
+  if (spaceship) {
+    launchAudio.updateFlight({
+      speed: spaceship.speed / spaceship.baseMaxSpeed,
+      throttle: spaceship.throttle,
+      braking: spaceship.isBraking,
+      warp: spaceship.isWarping ? spaceship.warpPhase : null,
+      warpT: spaceship.warpPhaseT,
+      boosting: spaceship.isBoosting,
+      near: nearbyPoi,
+      presence: modalOpen ? 0.35 : cameraMode === "pilot" ? 1 : 0.5,
+    });
+  }
 
   if (cameraMode === "orbit") {
     if (focusedPlanet) {

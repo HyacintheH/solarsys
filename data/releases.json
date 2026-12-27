@@ -1,5 +1,25 @@
 [
  {
+  "version": "2.8",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Hyperespace et sons de bord",
+   "items": [
+    "Choisir une destination déclenche un saut hyperespace : étoiles étirées, éclair, tunnel de lumière.",
+    "Le moteur monte en régime avec les gaz, rugit au turbo et souffle au freinage.",
+    "Une musique calme et les bips de l'ordinateur de bord accompagnent le voyage."
+   ]
+  },
+  "en": {
+   "title": "Hyperspace and on-board sound",
+   "items": [
+    "Picking a destination triggers a hyperspace jump: stretched stars, a flash, a tunnel of light.",
+    "The engine revs with the throttle, roars on boost and hisses when braking.",
+    "Calm music and on-board computer beeps accompany the journey."
+   ]
+  }
+ },
+ {
   "version": "2.7",
   "date": "2026-12-27",
   "fr": {
