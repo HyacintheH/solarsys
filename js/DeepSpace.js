@@ -24,6 +24,36 @@ const POI_IMAGES = {
  * - Champ Ultra-Profond avec mini-galaxies & anneaux d'Einstein (lentille gravitationnelle)
  * - Frontière de l'Héliopause lumineuse + traînées Warp dynamiques
  */
+/** Voyager 1 en modèle simplifié : grande antenne, perches et disque d'or. */
+function buildVoyager() {
+  const probe = new THREE.Group();
+  const white = new THREE.MeshStandardMaterial({ color: 0xe9edf2, roughness: 0.6, side: THREE.DoubleSide, emissive: 0x20242a });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xe8c268, metalness: 0.5, roughness: 0.35, emissive: 0x3a2a08 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x565d68, roughness: 0.8, emissive: 0x14171c });
+  const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.rotation.set(rx, ry, rz);
+    probe.add(m);
+    return m;
+  };
+  const dish = [...Array(12)].map((_, i) => new THREE.Vector2(i * 10, (i * i) / 4));
+  add(new THREE.LatheGeometry(dish, 48), white, 0, 0, 0, Math.PI / 2);
+  add(new THREE.CylinderGeometry(3, 3, 75, 6), dark, 0, 0, 40, Math.PI / 2);
+  add(new THREE.CylinderGeometry(14, 14, 8, 24), white, 0, 0, 80, Math.PI / 2);
+  add(new THREE.CylinderGeometry(46, 46, 30, 10), dark, 0, 0, -20, Math.PI / 2);
+  add(new THREE.CircleGeometry(20, 40), gold, 0, -2, -36, 0, Math.PI);
+  add(new THREE.RingGeometry(8, 9, 40), dark, 0, -2, -36.5, 0, Math.PI);
+  add(new THREE.CylinderGeometry(1.8, 1.8, 300, 5), dark, -185, 0, -20, 0, 0, Math.PI / 2);
+  add(new THREE.BoxGeometry(14, 14, 14), white, -335, 0, -20);
+  add(new THREE.CylinderGeometry(3, 3, 120, 6), dark, 95, -20, -20, 0, 0, Math.PI / 2 - 0.3);
+  [0, 26, 52].forEach((d) => add(new THREE.CylinderGeometry(12, 12, 22, 10), dark, 140 + d, -35 - d * 0.31, -20, 0, 0, Math.PI / 2 - 0.3));
+  add(new THREE.CylinderGeometry(2.5, 2.5, 110, 5), dark, 30, 70, -20, 0, 0, -0.5);
+  add(new THREE.BoxGeometry(30, 20, 34), gold, 58, 122, -20);
+  probe.rotation.set(-0.3, 2.55, 0.1);
+  return probe;
+}
+
 export class DeepSpace {
   constructor(scene, destinations) {
     this.scene = scene;
@@ -523,6 +553,8 @@ export class DeepSpace {
         const glow = new THREE.Sprite(glowMat);
         glow.scale.set(r * 5.2, r * 5.2, 1);
         group.add(glow);
+      } else if (dest.category === "probe") {
+        group.add(buildVoyager());
       } else if (dest.category === "galaxy" || dest.category === "core") {
         const arms = dest.id === "andromeda" ? 3 : 4;
         const gGroup = new THREE.Group();

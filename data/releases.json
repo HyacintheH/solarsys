@@ -1,5 +1,23 @@
 [
  {
+  "version": "2.8",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Voyager 1 et « Allô la Terre ? »",
+   "items": [
+    "Nouvelle destination : Voyager 1, à un jour-lumière de la Terre, avec son compteur de distance.",
+    "Un bouton pour envoyer un message à la Terre et le voir voyager à la vitesse de la lumière."
+   ]
+  },
+  "en": {
+   "title": "Voyager 1 and “Calling Earth?”",
+   "items": [
+    "New destination: Voyager 1, one light-day from Earth, with its distance counter.",
+    "A button to send a message to Earth and watch it travel at the speed of light."
+   ]
+  }
+ },
+ {
   "version": "2.7",
   "date": "2026-12-27",
   "fr": {

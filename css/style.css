@@ -1790,3 +1790,32 @@ body.launching #btn-menu,
 body.launching .touch-pad { display: none !important; }
 body.compact .menu-brand { font-size: 8px; letter-spacing: 0; text-align: center; }
 body.compact #flight-controls-bar { display: none; }
+
+/* Outils d'exploration : radio, jeu, carte postale */
+#explore-bar { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); z-index: 930; display: flex; gap: 8px; }
+#explore-bar button { white-space: nowrap; font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 1px; color: #fff; background: rgba(6, 12, 22, 0.75); border: 1px solid rgba(0, 210, 255, 0.45); border-radius: 16px; padding: 7px 12px; cursor: pointer; }
+#explore-bar button:hover, #explore-bar button.active { background: rgba(0, 210, 255, 0.3); }
+#sector-toast { top: 114px; }
+.explore-panel { position: absolute; z-index: 955; width: min(320px, calc(100% - 100px)); box-sizing: border-box; padding: 10px 14px; color: #fff; text-align: center; background: rgba(6, 12, 22, 0.9); border: 1px solid rgba(0, 210, 255, 0.45); border-radius: 12px; font-size: 12px; }
+.explore-panel.hidden { display: none; }
+.explore-panel p { margin: 0 0 6px; text-align: justify; text-align-last: center; line-height: 1.4; }
+.explore-panel strong { font-family: 'Orbitron', sans-serif; font-size: 16px; color: #ffd166; }
+#radio-panel { top: 116px; left: 50%; transform: translateX(-50%); }
+.radio-track { position: relative; height: 4px; margin: 10px 8px 14px; background: rgba(255, 255, 255, 0.15); border-radius: 2px; }
+.radio-track i { display: block; height: 100%; background: #00d2ff; border-radius: 2px; }
+.radio-track b { position: absolute; top: -10px; transform: translateX(-50%); font-size: 16px; }
+#voyager-panel { top: 45%; right: 14px; width: 230px; }
+#voyager-panel p { text-align: center; }
+#voyager-panel p:last-child { margin: 6px 0 0; }
+body.launching #explore-bar, body.launching .explore-panel { display: none !important; }
+
+body.compact #explore-bar { top: 90px; right: 8px; left: auto; transform: none; flex-direction: column; gap: 6px; }
+body.compact #explore-bar span { display: none; }
+body.compact #explore-bar button { width: 40px; height: 36px; padding: 0; font-size: 17px; border-radius: 10px; }
+body.compact #sector-toast { top: 164px; }
+body.compact #radio-panel { top: 164px; }
+body.compact #voyager-panel { top: auto; right: auto; left: 8px; bottom: 214px; width: 200px; }
+@media (max-height: 500px) {
+    body.compact #radio-panel { top: 60px; }
+    body.compact #voyager-panel { left: auto; right: 58px; top: 90px; bottom: auto; }
+}
