@@ -3,6 +3,7 @@
 import os
 
 PAIRS = [
+    ('<a id="btn-blog" href="blog/">', '<a id="btn-blog" href="en/blog/">'),
     ("SolarSys, le système solaire aux commandes d'un vaisseau", 'SolarSys, fly a spaceship through the solar system'),
     ('Décollez de Normandie et explorez planètes, nébuleuses et galaxies dans votre navigateur.', 'Lift off from Normandy and explore planets, nebulae and galaxies in your browser.'),
     ('<meta property="og:url" content="https://solarsys.netlify.app/">', '<meta property="og:url" content="https://solarsys.netlify.app/en/">'),

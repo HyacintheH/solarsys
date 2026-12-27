@@ -2,9 +2,10 @@
 title: Roman has reached its destination
 description: A six-second burn placed the Roman telescope around the L2 Lagrange point, 1.5 million kilometres away.
 goto: lagrange-l2
+image: https://images-assets.nasa.gov/image/PIA20060/PIA20060~medium.jpg
+credit: NASA, artist's concept
 source_name: NASA Science
 source_url: https://science.nasa.gov/blogs/roman/2026/12/11/nasas-roman-completes-orbital-insertion-burn-arrives-at-l2
-draft: true
 ---
 
 On 8 December 2026, after a journey that began on 30 August, the Roman telescope reached its orbit around the L2 Lagrange point. The final manoeuvre was surprisingly quiet.

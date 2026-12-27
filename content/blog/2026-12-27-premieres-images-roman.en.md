@@ -2,11 +2,10 @@
 title: Roman unveils its first images
 description: The Carina Nebula assembled in 9 hours and 300 million stars at the heart of the Milky Way: the Roman telescope's debut.
 goto: carina-nebula
-image: https://images-assets.nasa.gov/image/ACD26-0161-022/ACD26-0161-022~medium.jpg
-credit: NASA
+image: https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/science/first-images/carina-nebula-complex/Roman%20Carina%20Cosmic%20Cliffs%20Close-Up.jpg?w=1200
+credit: NASA, STScI, Caltech/IPAC
 source_name: NASA Science
 source_url: https://science.nasa.gov/mission/roman-space-telescope/first-images/
-draft: true
 ---
 
 On 7 December 2026, NASA presented the first images from the Nancy Grace Roman Space Telescope, launched on 30 August. Its strength: seeing very wide without losing detail. Here is the guided tour.

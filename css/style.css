@@ -1555,5 +1555,24 @@ body.launching #btn-about { opacity: 0; pointer-events: none; }
 
 @media (max-width: 820px) { #btn-about { top: 124px; right: 8px; } }
 
+#btn-blog {
+    position: absolute;
+    top: 108px;
+    right: 20px;
+    z-index: 900;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 5px 10px;
+    border-radius: 20px;
+    font: 10px 'Orbitron', sans-serif;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+body.launching #btn-blog { opacity: 0; pointer-events: none; }
+
+@media (max-width: 820px) { #btn-blog { top: 154px; right: 8px; } }
+
 /* Les textes sont toujours justifiés */
 #info-desc, #tel-desc, #tel-highlights li, #lb-desc { text-align: justify; hyphens: auto; }

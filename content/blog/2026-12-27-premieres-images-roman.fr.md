@@ -2,11 +2,10 @@
 title: Roman dévoile ses premières images
 description: La nébuleuse de la Carène assemblée en 9 heures, 300 millions d'étoiles au cœur de la Voie lactée : les débuts du télescope Roman.
 goto: carina-nebula
-image: https://images-assets.nasa.gov/image/ACD26-0161-022/ACD26-0161-022~medium.jpg
-credit: NASA
+image: https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/science/first-images/carina-nebula-complex/Roman%20Carina%20Cosmic%20Cliffs%20Close-Up.jpg?w=1200
+credit: NASA, STScI, Caltech/IPAC
 source_name: NASA Science
 source_url: https://science.nasa.gov/mission/roman-space-telescope/first-images/
-draft: true
 ---
 
 Le 7 décembre 2026, la NASA a présenté les premières images du télescope spatial Nancy Grace Roman, lancé le 30 août. Leur point fort : voir très large sans perdre le détail. Voici la visite guidée.

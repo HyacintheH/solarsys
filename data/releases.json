@@ -1,5 +1,25 @@
 [
  {
+  "version": "2.5",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Les actualités spatiales arrivent",
+   "items": [
+    "Un blog en français et en anglais, avec un bouton « Blog » sur le simulateur.",
+    "Premiers articles : les images du télescope Roman, son arrivée en L2 et les anneaux de Saturne.",
+    "Page « À propos » : la genèse du projet."
+   ]
+  },
+  "en": {
+   "title": "Space news is here",
+   "items": [
+    "A blog in French and English, with a “Blog” button on the simulator.",
+    "First articles: the Roman telescope's images, its arrival at L2 and Saturn's rings.",
+    "About page: how the project began."
+   ]
+  }
+ },
+ {
   "version": "2.4",
   "date": "2026-12-27",
   "fr": {

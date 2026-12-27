@@ -2,9 +2,10 @@
 title: Roman est arrivé à destination
 description: Une poussée de six secondes a placé le télescope Roman autour du point de Lagrange L2, à 1,5 million de kilomètres.
 goto: lagrange-l2
+image: https://images-assets.nasa.gov/image/PIA20060/PIA20060~medium.jpg
+credit: NASA, vue d'artiste
 source_name: NASA Science
 source_url: https://science.nasa.gov/blogs/roman/2026/12/11/nasas-roman-completes-orbital-insertion-burn-arrives-at-l2
-draft: true
 ---
 
 Le 8 décembre 2026, après un voyage commencé le 30 août, le télescope Roman a rejoint son orbite autour du point de Lagrange L2. La dernière manœuvre a été étonnamment discrète.

@@ -6,7 +6,6 @@ image: https://images-assets.nasa.gov/image/PIA11667/PIA11667~medium.jpg
 credit: NASA/JPL/Space Science Institute
 source_name: NASA Science
 source_url: https://science.nasa.gov/photojournal/the-tallest-peaks/
-draft: true
 ---
 
 Saturn's rings are huge but incredibly thin. They are made of countless pieces, mostly water ice, ranging from dust grains to large boulders. The main rings are generally only about ten metres thick.
