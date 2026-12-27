@@ -10,6 +10,7 @@ import { DeepSpace } from "./DeepSpace.js";
 import { NasaGallery } from "./NasaGallery.js";
 import { LaunchSequence } from "./LaunchSequence.js";
 import { LaunchAudio } from "./LaunchAudio.js";
+import { upgrade } from "./TextureLibrary.js";
 
 // --- CONFIGURATION ---
 const planetsList = [
@@ -173,6 +174,7 @@ function init() {
       };
       highlightMenuButton("poi", l2.data.id);
     }
+    applyDebugParams();
   });
 
   window.addEventListener("resize", onWindowResize);
@@ -183,6 +185,20 @@ function init() {
   onWindowResize();
   launchSequence.start();
   animate();
+}
+
+// Mode debug : ?skip=1 passe le décollage, &goto=<destination|planète> y place le vaisseau
+function applyDebugParams() {
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has("skip")) return;
+  if (launchSequence.isActive) launchSequence.finish();
+  const goto = params.get("goto");
+  if (!goto) return;
+  const poi = deepSpace?.poiObjects.find((p) => p.data.id === goto);
+  const planet = planetObjects.find((p) => p.data.name === goto);
+  if (poi) travelToPoi(poi);
+  else if (planet) focusOnPlanet(planet);
+  if (spaceship.isWarping) spaceship.warpDuration = 0.001;
 }
 
 function setupSoundButtons() {
@@ -289,7 +305,10 @@ function createStarfield() {
     color: 0xc2d1e8,
   });
   const starfield = new THREE.Mesh(geometry, material);
+  // Voie lactée en diagonale plutôt que dans le plan des orbites
+  starfield.rotation.set(0.25, 0.6, 0.42);
   scene.add(starfield);
+  upgrade(material, "map", "skybox", {}, () => material.color.setHex(0xb8c0d0));
 }
 
 function createMainAsteroidBelt() {
@@ -642,7 +661,11 @@ function travelToPoi(poi) {
   highlightMenuButton("poi", poi.data.id);
 
   if (cameraMode === "pilot" && spaceship) {
-    const stopDist = Math.max(1500, poi.data.visualRadius * 1.45);
+    poi.load();
+    const stopDist =
+      poi.data.category === "observatory"
+        ? 1500
+        : Math.max(1500, poi.data.visualRadius * 3.1);
     spaceship.warpTo(poi.mesh.position, stopDist, () => {
       spaceship.lookAt(poi.mesh.position);
       showProximityPrompt(poi);

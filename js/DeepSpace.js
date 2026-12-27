@@ -1,4 +1,17 @@
 import * as THREE from "three";
+import { loadGen } from "./TextureLibrary.js";
+
+// Images des destinations (img/gen/)
+const POI_IMAGES = {
+  "orion-nebula": "orion",
+  "pillars-of-creation": "pillars",
+  "carina-nebula": "carina",
+  "milky-way-core": "milkyway-core",
+  "large-magellanic-cloud": "lmc",
+  andromeda: "andromeda",
+  "fornax-a": "fornax-a",
+  "deep-field": "galaxies-atlas",
+};
 
 /**
  * Espace profond haute fidélité :
@@ -66,7 +79,10 @@ export class DeepSpace {
 
     // Base douce
     const baseGrad = ctx.createRadialGradient(128, 128, 4, 128, 128, 128);
-    baseGrad.addColorStop(0, `rgba(255, 255, 255, 0.65)`);
+    baseGrad.addColorStop(
+      0,
+      `rgba(${Math.round(c1.r * 255)}, ${Math.round(c1.g * 255)}, ${Math.round(c1.b * 255)}, 0.4)`
+    );
     baseGrad.addColorStop(
       0.28,
       `rgba(${Math.round(c1.r * 255)}, ${Math.round(c1.g * 255)}, ${Math.round(c1.b * 255)}, 0.45)`
@@ -489,6 +505,7 @@ export class DeepSpace {
 
       let spinner = null;
       let secondaryRing = null;
+      let loadImage = null;
 
       if (dest.category === "observatory") {
         const station = this._buildObservatoryL2(r);
@@ -498,7 +515,7 @@ export class DeepSpace {
         const glowMat = new THREE.SpriteMaterial({
           map: this._createNebulaTexture(dest.color, dest.secondaryColor, idx + 1),
           transparent: true,
-          opacity: 0.52,
+          opacity: 0.2,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         });
@@ -557,7 +574,7 @@ export class DeepSpace {
         const stars = new THREE.Points(
           gGeo,
           new THREE.PointsMaterial({
-            size: Math.max(130, r * 0.08),
+            size: Math.max(30, r * 0.014),
             map: this.starTex,
             vertexColors: true,
             transparent: true,
@@ -571,20 +588,35 @@ export class DeepSpace {
         // Bulbe central rayonnant
         const coreSprite = new THREE.Sprite(
           new THREE.SpriteMaterial({
-            map: this._createNebulaTexture("#fff8e1", dest.color, idx + 7),
+            map: this._createNebulaTexture(dest.color, dest.secondaryColor, idx + 7),
             transparent: true,
-            opacity: 0.92,
+            opacity: 0.45,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
           })
         );
-        coreSprite.scale.set(r * 1.45, r * 1.45, 1);
+        coreSprite.scale.set(r * 0.8, r * 0.8, 1);
         gGroup.add(coreSprite);
 
-        gGroup.rotation.x = dest.id === "andromeda" ? 0.58 : 0.38;
-        gGroup.rotation.z = (idx % 2 === 0 ? 1 : -1) * 0.28;
-        group.add(gGroup);
+        // Disque incliné d'environ 35° par rapport à la ligne de visée depuis le système solaire
+        const toHome = group.position.clone().negate().normalize();
+        const side = new THREE.Vector3(0, 1, 0).cross(toHome).normalize();
+        const normal = toHome.clone().applyAxisAngle(side, -0.62);
+        const tilt = new THREE.Group();
+        tilt.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+        tilt.add(gGroup);
+        group.add(tilt);
         spinner = gGroup;
+
+        loadImage = () =>
+          loadGen(POI_IMAGES[dest.id]).then((tex) => {
+            if (!tex) return;
+            disk.material.map = tex;
+            disk.material.opacity = 1;
+            disk.material.needsUpdate = true;
+            coreSprite.visible = false;
+            this._starsFromImage(stars, tex.image, r);
+          });
       } else if (dest.category === "deepfield") {
         // Champ profond réaliste : mini-galaxies spirales + anneaux d'Einstein
         const fieldGroup = new THREE.Group();
@@ -618,27 +650,42 @@ export class DeepSpace {
           fieldGroup.add(mini);
         }
 
+        loadImage = () =>
+          loadGen(POI_IMAGES[dest.id]).then((atlas) => {
+            if (!atlas) return;
+            fieldGroup.children.forEach((mini, i) => {
+              const tex = atlas.clone();
+              tex.repeat.set(0.25, 0.25);
+              tex.offset.set((i % 4) * 0.25, (Math.floor(i / 4) % 4) * 0.25);
+              tex.needsUpdate = true;
+              mini.material.map = tex;
+              mini.material.rotation = Math.random() * Math.PI * 2;
+              mini.material.opacity = 1;
+              mini.material.needsUpdate = true;
+            });
+          });
+
         group.add(fieldGroup);
         spinner = fieldGroup;
 
         // Anneaux d'Einstein (lentille gravitationnelle)
         const lensGroup = new THREE.Group();
         const lens1 = new THREE.Mesh(
-          new THREE.TorusGeometry(r * 0.62, 22, 12, 96),
+          new THREE.TorusGeometry(r * 0.62, 7, 12, 96),
           new THREE.MeshBasicMaterial({
             color: primaryColor,
             transparent: true,
-            opacity: 0.65,
+            opacity: 0.3,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
           })
         );
         const lens2 = new THREE.Mesh(
-          new THREE.TorusGeometry(r * 0.44, 14, 12, 96),
+          new THREE.TorusGeometry(r * 0.44, 5, 12, 96),
           new THREE.MeshBasicMaterial({
             color: secondaryColor,
             transparent: true,
-            opacity: 0.48,
+            opacity: 0.22,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
           })
@@ -660,70 +707,72 @@ export class DeepSpace {
         );
 
         const nebGroup = new THREE.Group();
-        const layers = dest.id === "pillars-of-creation" ? 11 : 9;
-        for (let i = 0; i < layers; i++) {
-          const mat = new THREE.SpriteMaterial({
-            map: i % 2 === 0 ? tex1 : tex2,
-            transparent: true,
-            opacity: 0.36 + Math.random() * 0.28,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-          });
-          const s = new THREE.Sprite(mat);
-          const scale = r * (1.05 + Math.random() * 1.45);
-          s.scale.set(scale, scale, 1);
-
-          if (dest.id === "pillars-of-creation") {
-            // Silhouette verticale évoquant les célèbres colonnes de M16
-            const col = (i % 3) - 1;
-            s.position.set(
-              col * r * 0.32 + (Math.random() - 0.5) * r * 0.14,
-              (Math.random() - 0.35) * r * 0.9,
-              (Math.random() - 0.5) * r * 0.28
-            );
-          } else {
-            s.position.set(
-              (Math.random() - 0.5) * r * 0.72,
-              (Math.random() - 0.5) * r * 0.5,
-              (Math.random() - 0.5) * r * 0.72
-            );
-          }
-          nebGroup.add(s);
-        }
-
-        // Jeunes étoiles chaudes nichées au cœur du gaz ionisé
-        const pCount = 520;
-        const pPos = new Float32Array(pCount * 3);
-        const pCol = new Float32Array(pCount * 3);
-        for (let i = 0; i < pCount; i++) {
-          pPos[i * 3] = (Math.random() - 0.5) * r * 1.5;
-          pPos[i * 3 + 1] = (Math.random() - 0.5) * r * 1.15;
-          pPos[i * 3 + 2] = (Math.random() - 0.5) * r * 1.5;
-          const tint = new THREE.Color(0xffffff).lerp(
-            i % 2 === 0 ? primaryColor : secondaryColor,
-            0.35
-          );
-          pCol[i * 3] = tint.r;
-          pCol[i * 3 + 1] = tint.g;
-          pCol[i * 3 + 2] = tint.b;
-        }
-        const pGeo = new THREE.BufferGeometry();
-        pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
-        pGeo.setAttribute("color", new THREE.BufferAttribute(pCol, 3));
-        nebGroup.add(
-          new THREE.Points(
-            pGeo,
-            new THREE.PointsMaterial({
-              size: 190,
-              map: this.starTex,
-              vertexColors: true,
+        const makeLayer = (map, scale, opacity, x, y, z) => {
+          const s = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+              map,
               transparent: true,
-              opacity: 0.95,
+              opacity,
               blending: THREE.AdditiveBlending,
               depthWrite: false,
             })
-          )
-        );
+          );
+          s.scale.set(r * scale, r * scale, 1);
+          s.position.set(x * r, y * r, z * r);
+          nebGroup.add(s);
+          return s;
+        };
+        // Une image principale centrée, deux voiles très discrets pour la parallaxe
+        const main = makeLayer(tex1, 2.4, 0.6, 0, 0, 0);
+        const veils = [
+          makeLayer(tex2, 1.7, 0.14, -0.3, 0.12, -0.35),
+          makeLayer(tex2, 1.3, 0.1, 0.34, -0.16, 0.35),
+        ];
+        loadImage = () =>
+          loadGen(POI_IMAGES[dest.id]).then((tex) => {
+            if (!tex) return;
+            main.material.map = tex;
+            main.material.opacity = 0.95;
+            main.material.needsUpdate = true;
+            veils.forEach((v) => {
+              v.material.map = tex;
+              v.material.opacity = 0.07;
+              v.material.needsUpdate = true;
+            });
+          });
+
+        // Jeunes étoiles : beaucoup de petites, quelques grosses
+        [[170, r * 0.011], [14, r * 0.03]].forEach(([pCount, size]) => {
+          const pPos = new Float32Array(pCount * 3);
+          const pCol = new Float32Array(pCount * 3);
+          for (let i = 0; i < pCount; i++) {
+            pPos[i * 3] = (Math.random() - 0.5) * r * 1.8;
+            pPos[i * 3 + 1] = (Math.random() - 0.5) * r * 1.4;
+            pPos[i * 3 + 2] = (Math.random() - 0.5) * r * 1.8;
+            const tint = new THREE.Color(0xffffff).lerp(
+              i % 2 === 0 ? primaryColor : secondaryColor,
+              0.35
+            );
+            pCol.set([tint.r, tint.g, tint.b], i * 3);
+          }
+          const pGeo = new THREE.BufferGeometry();
+          pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+          pGeo.setAttribute("color", new THREE.BufferAttribute(pCol, 3));
+          nebGroup.add(
+            new THREE.Points(
+              pGeo,
+              new THREE.PointsMaterial({
+                size,
+                map: this.starTex,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.85,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+              })
+            )
+          );
+        });
 
         group.add(nebGroup);
         spinner = nebGroup;
@@ -735,7 +784,7 @@ export class DeepSpace {
         new THREE.MeshBasicMaterial({
           color: primaryColor,
           transparent: true,
-          opacity: 0.36,
+          opacity: 0.16,
           side: THREE.DoubleSide,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
@@ -751,9 +800,39 @@ export class DeepSpace {
         spinner,
         beaconRing,
         secondaryRing,
-        interactionRadius: Math.max(2600, r * 2.1),
+        interactionRadius: Math.max(2600, r * 3.6),
+        load: () => {
+          if (loadImage) loadImage();
+          loadImage = null;
+        },
       });
     });
+  }
+
+  /** Répartit les étoiles d'une galaxie selon la luminosité de son image. */
+  _starsFromImage(points, image, r) {
+    const n = 256;
+    const c = document.createElement("canvas");
+    c.width = c.height = n;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(image, 0, 0, n, n);
+    const data = ctx.getImageData(0, 0, n, n).data;
+    const pos = points.geometry.attributes.position;
+    const col = points.geometry.attributes.color;
+    const count = Math.min(600, pos.count);
+    let placed = 0;
+    for (let tries = 0; placed < count && tries < 40000; tries++) {
+      const x = Math.floor(Math.random() * n);
+      const y = Math.floor(Math.random() * n);
+      const i = (y * n + x) * 4;
+      const lum = (data[i] + data[i + 1] + data[i + 2]) / 765;
+      if (lum < 0.08 || Math.random() > lum) continue;
+      pos.setXYZ(placed, (x / n - 0.5) * r * 2.5, (Math.random() - 0.5) * r * 0.07, (y / n - 0.5) * r * 2.5);
+      col.setXYZ(placed, data[i] / 255, data[i + 1] / 255, data[i + 2] / 255);
+      placed++;
+    }
+    points.geometry.setDrawRange(0, placed);
+    pos.needsUpdate = col.needsUpdate = true;
   }
 
   update(dt, ship, camera) {
@@ -764,6 +843,10 @@ export class DeepSpace {
     }
 
     this.poiObjects.forEach((poi, idx) => {
+      // Chargement à la demande quand le vaisseau approche
+      if (ship && ship.group.position.distanceTo(poi.mesh.position) < (poi.data.visualRadius || 2000) * 8) {
+        poi.load();
+      }
       if (poi.spinner) {
         poi.spinner.rotation.y +=
           dt * (poi.data.category === "observatory" ? 0.28 : 0.035);
@@ -772,6 +855,11 @@ export class DeepSpace {
         poi.beaconRing.rotation.z -= dt * 0.22;
         const pulse = 1 + Math.sin(this.clock * 2.2 + idx) * 0.035;
         poi.beaconRing.scale.set(pulse, pulse, 1);
+        // La balise sert de repère de loin : elle s'efface à l'approche
+        if (ship) {
+          const d = ship.group.position.distanceTo(poi.mesh.position) / (poi.data.visualRadius || 2000);
+          poi.beaconRing.material.opacity = 0.16 * THREE.MathUtils.smoothstep(d, 3.6, 6);
+        }
       }
       if (poi.secondaryRing) {
         poi.secondaryRing.lookAt(camera.position);
