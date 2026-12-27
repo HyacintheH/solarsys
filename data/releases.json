@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.14",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Mieux trouvable",
+   "items": [
+    "Aperçus de partage et informations pour les moteurs de recherche améliorés."
+   ]
+  },
+  "en": {
+   "title": "Easier to find",
+   "items": [
+    "Better share previews and search engine information."
+   ]
+  }
+ },
+ {
   "version": "3.13",
   "date": "2026-12-27",
   "fr": {
