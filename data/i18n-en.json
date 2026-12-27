@@ -1,5 +1,6 @@
 {
   "planets": {
+    "sun": {"description": "The Sun is the star at the centre of the solar system: a ball of hot gas holding more than 99.8% of its mass. Its surface never rests: dark spots, flares and great loops of plasma shaped by its magnetic field. Its light takes a little over 8 minutes to reach us.", "temp_avg": "5,500 °C (surface), 15 million °C (core)", "composition": "Hydrogen and helium"},
     "mercury": {
       "description": "Mercury is the smallest planet in the solar system and the closest to the Sun. With no real atmosphere to hold heat, it has the widest temperature swings.",
       "temp_avg": "-180°C to 430°C",

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { loadGen, upgrade, loadWithFallback } from "./TextureLibrary.js";
+import { createSunActivity } from "./SunActivity.js";
 
 // Palette orbitale discrète pour chaque planète
 const ORBIT_COLORS = {
@@ -188,18 +189,23 @@ const SUN_FRAGMENT_SHADER = `
   }
 `;
 
-// Couronne solaire externe (Fresnel additif doux)
+// Couronne solaire : la plus lumineuse au ras de la surface, puis elle s'éteint en jets irréguliers
 const CORONA_FRAGMENT_SHADER = `
   uniform float uTime;
   uniform vec3 uColor;
   varying vec3 vNormal;
+  varying vec3 vPosition;
   varying vec3 vViewDir;
 
   void main() {
-    float viewDot = clamp(dot(-normalize(vNormal), normalize(vViewDir)), 0.0, 1.0);
-    float intensity = pow(1.0 - viewDot, 3.6);
-    float pulse = 0.92 + 0.08 * sin(uTime * 2.1);
-    gl_FragColor = vec4(uColor * 1.6, intensity * 0.65 * pulse);
+    // Face arrière d'une sphère 1,35 fois plus grande : 0 sur son bord, environ 0,67 au limbe du Soleil
+    float d = clamp(dot(-normalize(vNormal), normalize(vViewDir)) / 0.67, 0.0, 1.0);
+    vec3 p = normalize(vPosition);
+    float jets = sin(p.x * 9.0 + uTime * 0.31) * sin(p.y * 11.0 - uTime * 0.23) * sin(p.z * 10.0 + uTime * 0.27)
+               + 0.6 * sin(p.x * 23.0 - uTime * 0.5) * sin(p.y * 19.0 + p.z * 17.0 + uTime * 0.4);
+    float intensity = pow(d, 3.0 - 1.4 * clamp(jets, -0.6, 1.0));
+    float pulse = 0.94 + 0.06 * sin(uTime * 2.1);
+    gl_FragColor = vec4(uColor * (1.2 + 0.8 * d), intensity * 0.7 * pulse);
   }
 `;
 
@@ -350,7 +356,7 @@ export class Planet {
 
       // Couronne solaire externe
       const coronaGeo = new THREE.SphereGeometry(
-        this.visualRadius * 1.18,
+        this.visualRadius * 1.35,
         64,
         64
       );
@@ -368,6 +374,9 @@ export class Planet {
       });
       const corona = new THREE.Mesh(coronaGeo, this.coronaMaterial);
       this.mesh.add(corona);
+
+      this.sunActivity = createSunActivity(this.visualRadius);
+      this.mesh.add(this.sunActivity.group);
 
       // Lumière solaire principale (couvrant tout le système, sans ombres buggées à grande distance)
       const sunLight = new THREE.PointLight(0xfff8ec, 3.6, 0, 0);
@@ -710,6 +719,7 @@ export class Planet {
     if (this.coronaMaterial) {
       this.coronaMaterial.uniforms.uTime.value = this.shaderTime;
     }
+    this.sunActivity?.update(dt);
 
     // 1. Position orbitale képlérienne
     if (this.semiMajorAxisKm > 0) {

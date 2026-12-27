@@ -1,5 +1,23 @@
 [
  {
+  "version": "3.16",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Le Soleil s’agite",
+   "items": [
+    "Des éruptions et des éjections de matière, et une couronne plus naturelle.",
+    "La fiche du Soleil n’est plus vide."
+   ]
+  },
+  "en": {
+   "title": "A restless Sun",
+   "items": [
+    "Prominences and ejections, and a more natural corona.",
+    "The Sun’s info panel is no longer empty."
+   ]
+  }
+ },
+ {
   "version": "3.15",
   "date": "2026-12-27",
   "fr": {

@@ -2,6 +2,7 @@
   "planets": [
     {
       "name": "sun",
+      "info": {"description": "Le Soleil est l’étoile au centre du système solaire : une boule de gaz brûlant qui concentre plus de 99,8 % de sa masse. Sa surface s’agite sans cesse : taches sombres, éruptions, grandes boucles de plasma guidées par son champ magnétique. Sa lumière met un peu plus de 8 minutes pour nous atteindre.", "temp_avg": "5 500 °C (surface), 15 millions °C (cœur)", "composition": "Hydrogène et hélium", "image": "https://images-assets.nasa.gov/image/PIA21958/PIA21958~medium.jpg"},
       "type": "star",
       "radius_km": 696340,
       "distance_from_sun_km": 0,
