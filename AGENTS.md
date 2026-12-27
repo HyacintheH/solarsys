@@ -13,3 +13,6 @@
 - Les textes (paragraphes, fiches, descriptions) sont toujours justifiés.
 - Blog : deux fichiers `content/blog/AAAA-MM-JJ-titre.{fr,en}.md` ; `draft: true` les garde hors de la liste publique (voir /blog/brouillons/). Netlify lance tools/build_blog.py.
 - Vérification rapide : `?skip=1&goto=<id destination ou nom de planète>`.
+
+## Fiches « Découvrir »
+Textes dans `content/fiches/{fr,en}.md`, générés par `tools/build_pages.py` (appelé par `build_blog.py`). Toute nouvelle destination doit y avoir sa fiche FR et EN et son entrée dans `IMAGES`, sinon la construction échoue.

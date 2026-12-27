@@ -1,3 +1,6 @@
 [build]
   command = "python3 tools/build_blog.py"
   publish = "."
+  # Économie de déploiements (code 0 = construction annulée) : pas d'aperçu pour les PR,
+  # et rien à reconstruire quand seule la documentation a changé.
+  ignore = '''[ "$CONTEXT" = "deploy-preview" ] || { [ -n "$CACHED_COMMIT_REF" ] && [ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ":(exclude)docs" ":(exclude)AGENTS.md" ":(exclude)README.md"; }'''

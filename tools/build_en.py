@@ -4,6 +4,7 @@ import os
 
 PAIRS = [
     ('<a id="launch-blog" href="blog/">', '<a id="launch-blog" href="en/blog/">'),
+    ('<a id="launch-explore" href="decouvrir/">Découvrir</a>', '<a id="launch-explore" href="en/explore/">Explore</a>'),
     ('<a id="launch-about" href="about.html">À propos</a>', '<a id="launch-about" href="about.html">About</a>'),
     ('<a id="launch-releases" href="releases.html">Nouveautés</a>', '<a id="launch-releases" href="releases.html?lang=en">What\'s new</a>'),
     ('<a id="launch-lang" href="en/" hreflang="en">English</a>', '<a id="launch-lang" href="/" hreflang="fr">Français</a>'),
