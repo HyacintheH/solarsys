@@ -7,6 +7,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { t, LANG, LOCALE } from "./i18n.js";
 import { loadGen } from "./TextureLibrary.js";
 import { galaxyMap } from "./GalaxyMap.js";
+import { Hyperspace } from "./Hyperspace.js";
 
 const SQUARE_LY = 5000; // une case de la grille, environ
 
@@ -122,6 +123,11 @@ function spiral(count, texture) {
   });
 }
 
+// En vol, la carte est agrandie autour du vaisseau : une case mesure 3 000 unités
+const FLIGHT = 3000;
+const PLANET_SIZE = 0.5; // planètes en vol (rayon ≈ 200 unités, le vaisseau en fait 19)
+const ARRIVAL = 850; // distance de sortie d'hyperespace
+
 export function createGalaxyView(ctx, data, onBack) {
   const renderer = ctx.renderer;
   const scene = new THREE.Scene();
@@ -135,6 +141,11 @@ export function createGalaxyView(ctx, data, onBack) {
   const light = new THREE.DirectionalLight(0xfff2dd, 2.2);
   scene.add(light);
   const dot = sprite();
+  const ship = ctx.ship;
+  const hyperspace = new Hyperspace(scene);
+  let flying = false;
+  let home = null; // place du vaisseau dans le système solaire
+  const at = (w) => w.position.clone().multiplyScalar(FLIGHT);
 
   const world = document.getElementById("world");
   const ui = document.createElement("div");
@@ -142,9 +153,11 @@ export function createGalaxyView(ctx, data, onBack) {
   ui.className = "game-ui hidden";
   ui.innerHTML = `
     <div class="galaxy-labels"></div>
-    <header class="galaxy-head"><strong></strong><p></p></header>
+    <header class="galaxy-head"><strong></strong><p></p><small></small></header>
     <div class="galaxy-tools">
       <button type="button" data-back>${t("↩ Retour au système solaire", "↩ Back to the solar system")}</button>
+      <button type="button" data-view></button>
+      <button type="button" data-list></button>
       <input type="search" placeholder="${t("Chercher un monde…", "Find a world…")}" aria-label="${t("Chercher un monde", "Find a world")}">
       <button type="button" data-map aria-pressed="true"></button>
       <ul></ul>
@@ -162,6 +175,77 @@ export function createGalaxyView(ctx, data, onBack) {
     mapButton.setAttribute("aria-pressed", showChart);
     if (chart) chart.visible = showChart;
   };
+  const viewButton = $("[data-view]"), listButton = $("[data-list]");
+  viewButton.addEventListener("click", () => { setFlying(!flying); viewButton.blur(); });
+  listButton.addEventListener("click", () => {
+    listButton.setAttribute("aria-expanded", ui.classList.toggle("list-open"));
+    listButton.blur();
+  });
+
+  // Vol ou carte : la même scène, à deux échelles
+  function setFlying(on) {
+    flying = on;
+    ui.classList.toggle("flying", on);
+    ui.classList.remove("list-open");
+    document.body.classList.toggle("galaxy-flight", on);
+    viewButton.textContent = on ? t("🗺 Voir la carte", "🗺 Open the map") : t("🚀 Piloter", "🚀 Fly");
+    listButton.textContent = t("📍 Destinations", "📍 Destinations");
+    listButton.setAttribute("aria-expanded", "false");
+    ship.keys.clear();
+    ship.cancelWarp();
+    group.scale.setScalar(on ? FLIGHT : 1);
+    ship.group.visible = on;
+    if (ship.engineTrail) ship.engineTrail.visible = on;
+    controls.enabled = !on;
+    camera.near = on ? 1 : 0.01;
+    camera.far = on ? 1e6 : 2000;
+    camera.fov = 48;
+    camera.updateProjectionMatrix();
+    worlds.forEach((w) => {
+      w.planet.scale.setScalar(on ? PLANET_SIZE : 1);
+      w.halo.scale.setScalar(on ? 0.18 : 0.6);
+    });
+    // De près, les étoiles restent des points de taille fixe
+    group.traverse((o) => {
+      if (!o.isPoints) return;
+      o.userData.size ??= o.material.size;
+      o.material.sizeAttenuation = !on;
+      o.material.size = on ? 2 * renderer.getPixelRatio() : o.userData.size;
+      o.material.needsUpdate = true;
+    });
+    chart?.children.forEach((o) => { if (o.isSprite) o.visible = !on; });
+    if (route) route.visible = !on;
+    if (on) {
+      light.position.set(1, 0.6, 1);
+      ship.snapCamera = true;
+    } else {
+      controls.target.set(-1, 0, 1);
+      const phone = window.innerWidth <= 820;
+      const far = (phone ? 1.7 : 1) * (disc ? 1 : 0.45);
+      if (!disc) controls.target.set(0, 0, 0);
+      camera.position.set(0, 17 * far, 17 * far).add(controls.target);
+    }
+  }
+
+  function placeShip(position, facing) {
+    ship.group.position.copy(position);
+    ship.velocity.set(0, 0, 0);
+    ship.speed = 0;
+    ship.roll = 0;
+    ship.lookAt(facing);
+    resetTrail();
+  }
+
+  // La traînée ne doit pas relier les deux univers
+  function resetTrail() {
+    if (!ship.engineTrail) return;
+    const p = ship.group.position;
+    for (let i = 0; i < ship.trailCount; i++) ship.trailPositions.set([p.x, p.y, p.z], i * 3);
+    ship.trailAges.fill(1);
+    ship.engineTrail.geometry.attributes.position.needsUpdate = true;
+    ship._camShipPos = null;
+    ship.snapCamera = true;
+  }
   mapButton.addEventListener("click", () => { showChart = !showChart; showMap(); });
 
   let group = null;
@@ -170,26 +254,28 @@ export function createGalaxyView(ctx, data, onBack) {
   let dust = null; // poussière d'étoiles de la spirale
   let disc = null; // vue peinte de la galaxie
   let route = null;
-  let flight = 0;
-  const goalTarget = new THREE.Vector3(), goalCamera = new THREE.Vector3();
 
   const name = (w) => (LANG === "en" && w.nameEn) || w.name;
 
+  // Choisir un monde : saut hyperespace jusqu'à lui
   function select(w) {
+    if (!flying) setFlying(true);
+    ui.classList.remove("list-open");
+    describe(w);
+    const target = at(w);
+    if (ship.group.position.distanceTo(target) > ARRIVAL * 1.3) ship.warpTo(target, ARRIVAL, () => ship.lookAt(target));
+    else ship.lookAt(target);
+  }
+
+  function describe(w) {
     const from = selected;
     selected = w;
     worlds.forEach((o) => o.label.classList.toggle("active", o === w));
-    const offset = camera.position.clone().sub(controls.target).normalize();
-    offset.y = Math.max(offset.y, 0.35);
-    goalTarget.copy(w.position);
-    goalCamera.copy(w.position).addScaledVector(offset.normalize(), 1.1);
-    flight = 1.6;
-    light.position.copy(goalCamera).sub(w.position).add(new THREE.Vector3(1, 0.5, 0));
-
     if (route) { route.geometry.dispose(); route.material.dispose(); group.remove(route); route = null; }
     let trip = "";
     if (from && from !== w) {
       route = new THREE.Line(new THREE.BufferGeometry().setFromPoints([from.position, w.position]), new THREE.LineBasicMaterial({ color: 0xffd166 }));
+      route.visible = !flying;
       group.add(route);
       const ly = from.grid
         ? from.position.distanceTo(w.position) * SQUARE_LY
@@ -250,6 +336,7 @@ export function createGalaxyView(ctx, data, onBack) {
     const phone = window.innerWidth <= 820;
 
     $("header strong").textContent = starwars ? t("La galaxie de Star Wars", "The Star Wars galaxy") : t("L'univers de Dune", "The Dune universe");
+    $("header small").textContent = t("Z Q S D : piloter · Maj : boost · E / F : altitude · Espace : stop · clique un monde pour y sauter", "W A S D: fly · Shift: boost · E / F: altitude · Space: stop · click a world to jump there");
     $("header p").textContent = starwars
       ? t("Les mondes sont placés dans leur case de la grille galactique officielle ; les régions et les routes sont schématiques. Carte de fan, non affiliée à Lucasfilm ni à Disney.", "Worlds sit in their square of the official galactic grid; regions and lanes are schematic. Fan-made map, not affiliated with Lucasfilm or Disney.")
       : t("Dune se déroule dans notre Voie lactée : voici ses mondes autour de vraies étoiles, dans leur vraie direction (distances resserrées). Carte de fan, non affiliée aux ayants droit.", "Dune takes place in our own Milky Way: its worlds orbit real stars, shown in their true direction (distances compressed). Fan-made map, not affiliated with the rights holders.");
@@ -301,7 +388,7 @@ export function createGalaxyView(ctx, data, onBack) {
       if (!starwars && w.ly) {
         group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), position]), new THREE.LineBasicMaterial({ color: 0x2c5578, transparent: true, opacity: 0.7 })));
       }
-      return { ...w, position, planet };
+      return { ...w, position, planet, halo };
     });
 
     worlds.forEach((w) => {
@@ -322,12 +409,16 @@ export function createGalaxyView(ctx, data, onBack) {
       w.item = li;
     });
 
-    const far = (phone ? 1.7 : 1) * (starwars ? 1 : 0.45);
-    controls.target.set(starwars ? -1 : 0, 0, starwars ? 1 : 0);
-    camera.position.set(0, 17 * far, 17 * far).add(controls.target);
-    flight = 0;
-    controls.enabled = true;
     ui.classList.remove("hidden");
+
+    // Le vaisseau passe d'une scène à l'autre
+    home ||= { position: ship.group.position.clone(), yaw: ship.yaw, pitch: ship.pitch };
+    scene.add(ship.group);
+    if (ship.engineTrail) scene.add(ship.engineTrail);
+    setFlying(true);
+    const start = worlds.find((w) => w.name === (starwars ? "Coruscant" : "Terre")) || worlds[0];
+    placeShip(at(start).add(new THREE.Vector3(150, 220, ARRIVAL)), at(start));
+    describe(start);
     update(0);
   }
 
@@ -338,12 +429,7 @@ export function createGalaxyView(ctx, data, onBack) {
       camera.aspect = size.x / size.y;
       camera.updateProjectionMatrix();
     }
-    if (flight > 0) {
-      flight -= dt;
-      const k = 1 - Math.exp(-dt * 4);
-      camera.position.lerp(goalCamera, k);
-      controls.target.lerp(goalTarget, k);
-    }
+    if (flying) return fly(dt);
     controls.update();
     // De près, les grains du disque s'affinent pour ne pas devenir des bulles
     if (dust) dust.material.size = 0.09 * THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) / 14, 0.12, 1);
@@ -352,16 +438,48 @@ export function createGalaxyView(ctx, data, onBack) {
     chart?.userData.fade(camera.position.distanceTo(controls.target));
     worlds.forEach((w) => { w.planet.rotation.y += dt * 0.25; });
     renderer.render(scene, camera);
+    place(1);
+  }
 
+  function fly(dt) {
+    ship.update(dt, true);
+    // On ne traverse pas les planètes
+    let near = null, nearest = Infinity;
+    worlds.forEach((w) => {
+      w.planet.rotation.y += dt * 0.05;
+      const center = at(w), d = ship.group.position.distanceTo(center);
+      if (d < nearest) [near, nearest] = [w, d];
+      if (d < 270 && !ship.isWarping) ship.group.position.sub(center).setLength(270).add(center);
+    });
+    ship.updateChaseCamera(camera, dt);
+    // La lumière vient de derrière la caméra : le monde visé se montre de jour
+    light.position.copy(camera.position).sub(ship.group.position).add(v.set(18, 10, 0));
+    hyperspace.update(dt, ship, camera, true);
+    if (disc) disc.material.opacity = 0; // de l'intérieur, l'image ferait un sol
+    chart?.userData.fade(5);
+    ctx.audio?.updateFlight({ speed: ship.speed / ship.baseMaxSpeed, throttle: ship.throttle, braking: ship.isBraking, warp: ship.isWarping ? ship.warpPhase : null, warpT: ship.warpPhaseT, boosting: ship.isBoosting, presence: 1 });
+    // La fiche du monde s'ouvre à l'approche et se range quand on s'éloigne
+    if (!ship.isWarping) {
+      // La fiche ne change que si l'on s'est éloigné du monde affiché
+      if (nearest < 1500 && near !== selected && (!selected || ship.group.position.distanceTo(at(selected)) > 1500)) describe(near);
+      const show = nearest < 2200;
+      card.classList.toggle("hidden", !show);
+      ui.classList.toggle("has-card", show);
+    }
+    renderer.render(scene, camera);
+    place(FLIGHT);
+  }
+
+  function place(scale) {
     // Étiquettes : on masque celles qui se chevaucheraient, la sélection d'abord
     const taken = [];
     [...worlds].sort((a, b) => (b === selected) - (a === selected)).forEach((w) => {
       v.copy(w.position);
-      v.y += 0.16;
-      v.project(camera);
+      v.y += scale === 1 ? 0.16 : 0.085;
+      v.multiplyScalar(scale).project(camera);
       const x = (v.x * 0.5 + 0.5) * size.x, y = (0.5 - v.y * 0.5) * size.y;
       const show = v.z < 1 && !taken.some(([a, b]) => Math.abs(a - x) < 76 && Math.abs(b - y) < 17);
-      w.label.hidden = !show;
+      w.label.hidden = !show || (flying && ship.isWarping);
       if (!show) return;
       taken.push([x, y]);
       w.label.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
@@ -372,6 +490,26 @@ export function createGalaxyView(ctx, data, onBack) {
     open,
     update,
     close() {
+      ship.cancelWarp();
+      ship.isWarping = false;
+      ship.warpPhase = null;
+      hyperspace.mesh.visible = false;
+      flying = false;
+      document.body.classList.remove("galaxy-flight");
+      // Retour du vaisseau là où il était
+      ship.group.visible = true;
+      ctx.scene.add(ship.group);
+      if (ship.engineTrail) { ship.engineTrail.visible = true; ctx.scene.add(ship.engineTrail); }
+      if (home) {
+        ship.group.position.copy(home.position);
+        ship.yaw = home.yaw;
+        ship.pitch = home.pitch;
+        ship.velocity.set(0, 0, 0);
+        ship.speed = 0;
+        ship.updateTransform();
+        resetTrail();
+        home = null;
+      }
       controls.enabled = false;
       ui.classList.add("hidden");
       clear();
