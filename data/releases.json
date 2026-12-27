@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.4",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Plus léger sur téléphone",
+   "items": [
+    "Les grandes images sont servies en version réduite et la musique d'ambiance est plus compacte : moins de données à télécharger."
+   ]
+  },
+  "en": {
+   "title": "Lighter on phones",
+   "items": [
+    "Large images are served in a smaller version and the ambient music is more compact: less data to download."
+   ]
+  }
+ },
+ {
   "version": "3.3",
   "date": "2026-12-27",
   "fr": {

@@ -8,6 +8,7 @@
 - Ne pas affirmer qu'un rendu est bon sans l'avoir vu.
 - `img/gen/` est généré : `python3 tools/textures.py` (sources dans `art/raw/`, non versionnées).
 - Lancer ensuite `python3 tools/optimize.py` (versions légères). Les cartes 4K ne sont chargées qu'à l'approche.
+- Puis `python3 tools/build_mobile_images.py` (demi-tailles de img/gen/sm/ pour téléphones ; liste HAS_SMALL dans js/TextureLibrary.js).
 - Après toute modification de index.html : `python3 tools/build_en.py`. Textes JS : `t("fr", "en")` ; fiches anglaises : data/i18n-en.json.
 - Les textes (paragraphes, fiches, descriptions) sont toujours justifiés.
 - Blog : deux fichiers `content/blog/AAAA-MM-JJ-titre.{fr,en}.md` ; `draft: true` les garde hors de la liste publique (voir /blog/brouillons/). Netlify lance tools/build_blog.py.
