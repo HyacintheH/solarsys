@@ -1871,7 +1871,7 @@ body.compact #voyager-panel { top: auto; right: auto; left: 8px; bottom: 214px; 
 body.compact #cow-panel { top: 164px; right: 8px; width: 210px; }
 @media (max-height: 500px) { body.compact #cow-panel { top: 52px; right: 58px; } }
 .card-action.hidden { display: none; }
-}
+
 /* Saut hyperespace : étiquettes et repères s'effacent */
 .hyperspace .planet-label,
 .hyperspace #waypoint-marker,
