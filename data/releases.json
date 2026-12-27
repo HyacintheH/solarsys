@@ -1,6 +1,6 @@
 [
  {
-  "version": "3.1",
+  "version": "3.2",
   "date": "2026-12-27",
   "fr": {
    "title": "On peut m'écrire",
@@ -16,7 +16,7 @@
   }
  },
  {
-  "version": "3.0",
+  "version": "3.1",
   "date": "2026-12-27",
   "fr": {
    "title": "Bons baisers de Saturne",
@@ -32,7 +32,7 @@
   }
  },
  {
-  "version": "2.9",
+  "version": "3.0",
   "date": "2026-12-27",
   "fr": {
    "title": "Où est Marguerite ?",
@@ -50,7 +50,7 @@
   }
  },
  {
-  "version": "2.8",
+  "version": "2.9",
   "date": "2026-12-27",
   "fr": {
    "title": "Voyager 1 et « Allô la Terre ? »",
@@ -64,6 +64,26 @@
    "items": [
     "New destination: Voyager 1, one light-day from Earth, with its distance counter.",
     "A button to send a message to Earth and watch it travel at the speed of light."
+   ]
+  }
+ },
+ {
+  "version": "2.8",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Hyperespace et sons de bord",
+   "items": [
+    "Choisir une destination déclenche un saut hyperespace : étoiles étirées, éclair, tunnel de lumière.",
+    "Le moteur monte en régime avec les gaz, rugit au turbo et souffle au freinage.",
+    "Une musique calme et les bips de l'ordinateur de bord accompagnent le voyage."
+   ]
+  },
+  "en": {
+   "title": "Hyperspace and on-board sound",
+   "items": [
+    "Picking a destination triggers a hyperspace jump: stretched stars, a flash, a tunnel of light.",
+    "The engine revs with the throttle, roars on boost and hisses when braking.",
+    "Calm music and on-board computer beeps accompany the journey."
    ]
   }
  },

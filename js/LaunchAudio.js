@@ -1,3 +1,5 @@
+import { ShipAudio } from "./ShipAudio.js";
+
 export class LaunchAudio {
   constructor() {
     this.ctx = null;
@@ -8,6 +10,7 @@ export class LaunchAudio {
     this.phase = -1;
     this.onUnlock = null;
     this.nodes = {};
+    this.ship = null; // musique et sons de vol
     this._bindUnlock();
   }
 
@@ -109,6 +112,7 @@ export class LaunchAudio {
       subGain,
       padGain,
     };
+    this.ship = new ShipAudio(ctx, master);
   }
 
   unlock() {
@@ -290,7 +294,12 @@ export class LaunchAudio {
       this._set(n.whooshFilter.frequency, 320 + Math.sin(t * 22) * 180 + speedNorm * 700, 0.08);
 
       const spacePad = Math.min(1, Math.max(0, (t - 0.62) / 0.3));
-      this._set(n.padGain.gain, 0.16 * spacePad, 0.3);
+      const musicOn = this.ship.musicState === "playing";
+      this._set(n.padGain.gain, musicOn ? 0.0001 : 0.16 * spacePad, musicOn ? 2 : 0.3);
+      if (!this.muted) {
+        if (t > 0.1) this.ship.loadMusic(); // téléchargée pendant la montée
+        if (t > 0.7) this.ship.startMusic();
+      }
     } else {
       this._set(n.rumbleGain.gain, 0.0001, 0.4);
       this._set(n.airGain.gain, 0.0001, 0.4);
@@ -309,6 +318,14 @@ export class LaunchAudio {
         this._chime(783.99, 0.6, 0.07);
       } else if (phase === 4) this._chime(987.77, 0.8, 0.07);
     }
+  }
+
+  /** En vol : musique et sons du vaisseau. Sans le son, rien n'est téléchargé. */
+  updateFlight(state) {
+    if (!this.ctx || !this.unlocked || this.muted) return;
+    this.ship.update(state);
+    // La nappe de synthèse ne sert que si la musique manque
+    this._set(this.nodes.padGain.gain, this.ship.musicState === "failed" ? 0.11 : 0.0001, 2);
   }
 
   endLaunch() {

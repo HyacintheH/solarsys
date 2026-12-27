@@ -13,6 +13,10 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
  * - Double dérive en V inclinée à 32° + winglets + antenne dorsale dorée (hommage JWST/Roman)
  * - PBR procédural 1024×1024 (albedo + bump + roughness) avec livrée cyan/or & marquages
  */
+// Durées du saut hyperespace (en secondes)
+const WARP_CHARGE = 1.15;
+const WARP_EXIT = 0.75;
+
 export class Spaceship {
   constructor(renderer = null) {
     this.group = new THREE.Group();
@@ -44,6 +48,12 @@ export class Spaceship {
     this.warpStartPos = new THREE.Vector3();
     this.warpProgress = 0;
     this.warpDuration = 2.2;
+    this.warpPhase = null; // charge | tunnel | exit
+    this.warpPhaseT = 0;
+    this.throttle = 0;
+    this.isBraking = false;
+    this.snapCamera = false;
+    this._camShipPos = null;
 
     // Clavier
     this.keys = new Set();
@@ -908,28 +918,93 @@ export class Spaceship {
     window.addEventListener("blur", () => this.keys.clear());
   }
 
-  warpTo(targetPos, stopDistance = 400, onComplete = null) {
-    this.warpStartPos.copy(this.group.position);
-    const dir = new THREE.Vector3()
-      .subVectors(targetPos, this.group.position)
-      .normalize();
+  /**
+   * Saut hyperespace. track : position d'arrivée recalculée en continu (les planètes bougent) ;
+   * facing : objet que le vaisseau regarde en sortant du saut.
+   */
+  warpTo(targetPos, stopDistance = 400, onComplete = null, { track = null, facing = null } = {}) {
+    const dir = new THREE.Vector3().subVectors(targetPos, this.group.position).normalize();
     if (dir.lengthSq() === 0) dir.set(0, 0, -1);
 
+    this.warpStartPos.copy(this.group.position);
     this.warpTarget = targetPos.clone().addScaledVector(dir, -stopDistance);
-    this.lookAt(targetPos);
+    this.warpTrack = track;
+    this.warpFacing = facing || (() => targetPos);
+    this.warpYaw = { from: this.yaw, turn: 0, pitch: this.pitch, toPitch: 0 };
+    this.warpYaw.toPitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.95, 0.95));
+    const turn = Math.atan2(-dir.x, -dir.z) - this.yaw;
+    this.warpYaw.turn = Math.atan2(Math.sin(turn), Math.cos(turn)); // par le plus court
 
+    const dist = this.warpStartPos.distanceTo(this.warpTarget);
+    const tunnel = THREE.MathUtils.clamp(1.3 + dist / 45000, 1.3, 2.4);
+    this.warpDuration = WARP_CHARGE + tunnel + WARP_EXIT;
+    this.warpJumpAt = WARP_CHARGE / this.warpDuration;
+    this.warpExitAt = 1 - WARP_EXIT / this.warpDuration;
+    this.warpCruise = dist / tunnel;
     this.warpProgress = 0;
+    this.warpPhase = "charge";
+    this.warpPhaseT = 0;
+    this.velocity.set(0, 0, 0);
     this.isWarping = true;
     this.warpCallback = onComplete;
-    const dist = this.warpStartPos.distanceTo(this.warpTarget);
-    this.warpDuration = Math.min(2.6, Math.max(1.1, dist / 45000 + 1.0));
   }
 
+  /** Un saut ne s'annule que pendant la charge : une fois parti, on va au bout. */
   cancelWarp() {
-    if (this.isWarping) {
+    if (this.isWarping && this.warpPhase === "charge") {
       this.isWarping = false;
+      this.warpPhase = null;
       this.warpTarget = null;
       this.warpCallback = null;
+    }
+  }
+
+  _updateWarp(dt) {
+    this.warpProgress += dt / this.warpDuration;
+    const p = Math.min(1, this.warpProgress);
+    const previous = this.warpPhase;
+    this.isBoosting = true;
+    this.roll = THREE.MathUtils.lerp(this.roll, 0, Math.min(1, dt * 6));
+
+    if (p < this.warpJumpAt) {
+      const k = (this.warpPhaseT = p / this.warpJumpAt);
+      const turn = THREE.MathUtils.smoothstep(k, 0, 0.7);
+      this.yaw = this.warpYaw.from + this.warpYaw.turn * turn;
+      this.pitch = THREE.MathUtils.lerp(this.warpYaw.pitch, this.warpYaw.toPitch, turn);
+      this.speed = Math.pow(k, 3) * 1500;
+      this._animateThrusters(0.4 + k * k * 1.8, k > 0.45);
+    } else {
+      const exiting = p >= this.warpExitAt;
+      this.warpPhase = exiting ? "exit" : "tunnel";
+      this.warpPhaseT = exiting
+        ? (p - this.warpExitAt) / (1 - this.warpExitAt)
+        : (p - this.warpJumpAt) / (this.warpExitAt - this.warpJumpAt);
+
+      // Le décor est masqué : on se place dans l'axe de l'objet, puis on freine jusqu'à lui
+      if (this.warpTrack) this.warpTarget.copy(this.warpTrack());
+      this.group.position.copy(this.warpTarget);
+      this.lookAt(this.warpFacing());
+      const room = Math.min(2500, 8 * this.warpTarget.distanceTo(this.warpFacing()));
+      const left = exiting ? Math.pow(1 - this.warpPhaseT, 3) : 1;
+      this._forward.set(0, 0, -1).applyQuaternion(this.group.quaternion);
+      this.group.position.addScaledVector(this._forward, -room * left);
+      this.speed = exiting ? this.warpCruise * left : this.warpCruise;
+      this._animateThrusters(exiting ? 0.3 + left * 1.7 : 2.0, !exiting || left > 0.2);
+      if (previous === "charge") this.snapCamera = true;
+    }
+    this._updateEngineTrail(dt);
+    this.updateTransform();
+
+    if (p >= 1) {
+      this.isWarping = false;
+      this.warpPhase = null;
+      this.isBoosting = false;
+      this.speed = 0;
+      this.velocity.set(0, 0, 0);
+      const cb = this.warpCallback;
+      this.warpTarget = null;
+      this.warpCallback = null;
+      if (cb) cb();
     }
   }
 
@@ -968,31 +1043,9 @@ export class Spaceship {
     });
 
     if (this.isWarping && this.warpTarget) {
-      this.warpProgress += dt / this.warpDuration;
-      const t = Math.min(1, this.warpProgress);
-      const ease =
-        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-      const prevPos = this.group.position.clone();
-      this.group.position.lerpVectors(this.warpStartPos, this.warpTarget, ease);
-      this.speed = this.group.position.distanceTo(prevPos) / Math.max(dt, 0.001);
-      this.isBoosting = true;
-
-      this.roll = THREE.MathUtils.lerp(this.roll, 0, Math.min(1, dt * 6));
-      this._animateThrusters(2.0, true);
-      this._updateEngineTrail(dt);
-      this.updateTransform();
-
-      if (t >= 1) {
-        this.isWarping = false;
-        this.isBoosting = false;
-        this.speed = 0;
-        this.velocity.set(0, 0, 0);
-        const cb = this.warpCallback;
-        this.warpTarget = null;
-        this.warpCallback = null;
-        if (cb) cb();
-      }
+      this.throttle = 0;
+      this.isBraking = false;
+      this._updateWarp(dt);
       return;
     }
 
@@ -1015,6 +1068,9 @@ export class Spaceship {
     } else {
       this.isBoosting = false;
     }
+
+    this.throttle = throttleInput;
+    this.isBraking = brake && this.speed > 40;
 
     this.yaw += turnInput * this.turnSpeed * dt;
     this.pitch = THREE.MathUtils.clamp(
@@ -1114,7 +1170,7 @@ export class Spaceship {
     }
 
     if (this.warpShield) {
-      const targetOp = this.isWarping ? 0.28 : this.isBoosting ? 0.12 : 0;
+      const targetOp = this.isWarping ? 0 : this.isBoosting ? 0.12 : 0;
       this.warpShield.material.opacity = THREE.MathUtils.lerp(
         this.warpShield.material.opacity,
         targetOp,
@@ -1135,25 +1191,43 @@ export class Spaceship {
   }
 
   updateChaseCamera(camera, dt) {
-    const boostPull = this.isBoosting ? 12 : 0;
+    const phase = this.isWarping ? this.warpPhase : null;
+    const k = this.warpPhaseT;
+    const boostPull = phase === "charge" ? -6 * k * k : phase === "tunnel" ? -4 : this.isBoosting ? 12 : 0;
     this._camOffset
       .set(0, 10.5, 36 + boostPull)
       .applyQuaternion(this.group.quaternion);
     const desiredPos = this._camOffset.add(this.group.position);
 
-    const smooth = 1 - Math.exp(-dt * 8.0);
+    // À la sortie du saut, la caméra suit le vaisseau d'un bloc au lieu de courir derrière
+    if (!this._camShipPos) this._camShipPos = this.group.position.clone();
+    if (phase === "exit" || phase === "tunnel") {
+      camera.position.add(this.group.position).sub(this._camShipPos);
+    }
+    this._camShipPos.copy(this.group.position);
+    const smooth = this.snapCamera ? 1 : 1 - Math.exp(-dt * 8.0);
+    this.snapCamera = false;
     camera.position.lerp(desiredPos, smooth);
 
     this._camLookAt.set(0, 1.0, -20).applyQuaternion(this.group.quaternion);
     this._camLookAt.add(this.group.position);
     camera.lookAt(this._camLookAt);
 
-    const targetFov = this.isWarping ? 68 : this.isBoosting ? 62 : 48;
+    // Tremblement : monte pendant la charge, continue dans le tunnel
+    const shake = phase === "charge" ? k * k * k * 0.004 : phase === "tunnel" ? 0.0025 : 0;
+    if (shake) {
+      camera.rotateX(Math.sin(this.clock * 71) * shake);
+      camera.rotateY(Math.sin(this.clock * 57 + 1) * shake);
+    }
+
+    // Le champ se resserre pendant la charge, puis s'ouvre d'un coup au saut
+    const targetFov =
+      phase === "charge" ? 48 - 9 * k : phase === "tunnel" ? 74 : phase === "exit" ? 48 : this.isBoosting ? 62 : 48;
     if (Math.abs(camera.fov - targetFov) > 0.1) {
       camera.fov = THREE.MathUtils.lerp(
         camera.fov,
         targetFov,
-        Math.min(1, dt * 5)
+        Math.min(1, dt * (phase === "tunnel" ? 9 : 5))
       );
       camera.updateProjectionMatrix();
     }
@@ -1162,7 +1236,7 @@ export class Spaceship {
   getFormattedSpeed() {
     const ratio = this.speed;
     if (this.isWarping) {
-      const lyPerSec = (ratio / 12000).toFixed(1);
+      const lyPerSec = (ratio / 400).toFixed(1);
       return `WARP · ${lyPerSec} ${tr("AL/s", "ly/s")}`;
     }
     if (ratio < 10) return "0 km/s";
