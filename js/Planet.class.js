@@ -14,6 +14,85 @@ const ORBIT_COLORS = {
   pluto: 0xc4b5fd,
 };
 
+// Cartes HD (img/gen/planets/), les anciennes servent de repli
+const HD_MAPS = ["earth", "mars", "jupiter", "saturn", "moon", "mercury", "venus", "uranus", "neptune"];
+
+// Éclairage indirect réduit : terminateur net, côté nuit encore lisible
+function darkenNight(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <lights_fragment_end>",
+      "#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= 0.28;"
+    );
+  };
+  material.emissiveIntensity = 0.03;
+}
+
+function applyHdMap(material, name) {
+  if (!HD_MAPS.includes(name)) return;
+  upgrade(material, "map", `planets/${name}`, {}, (tex) => {
+    material.emissiveMap = tex;
+    // Les anciens reliefs ne coïncident pas forcément avec les nouvelles cartes
+    material.bumpMap = null;
+    darkenNight(material);
+  });
+}
+
+// Terre : jour, lumières des villes la nuit, reflet du Soleil sur les océans
+const EARTH_VERTEX_SHADER = `
+  varying vec2 vUv;
+  varying vec3 vNormalW;
+  varying vec3 vPosW;
+  void main() {
+    vUv = uv;
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vPosW = wp.xyz;
+    vNormalW = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const EARTH_FRAGMENT_SHADER = `
+  uniform sampler2D uDay;
+  uniform sampler2D uNight;
+  uniform sampler2D uOcean;
+  varying vec2 vUv;
+  varying vec3 vNormalW;
+  varying vec3 vPosW;
+  void main() {
+    vec3 n = normalize(vNormalW);
+    vec3 sun = normalize(-vPosW);
+    float d = dot(n, sun);
+    float day = smoothstep(-0.12, 0.25, d);
+    vec3 surface = texture2D(uDay, vUv).rgb;
+    vec3 col = surface * (0.04 + 1.25 * max(d, 0.0));
+    vec3 city = max(texture2D(uNight, vUv).rgb - 0.012, 0.0);
+    col += city * 5.0 * (1.0 - day);
+    col += vec3(0.18, 0.06, 0.01) * surface * (1.0 - smoothstep(0.0, 0.3, abs(d))) * 2.0;
+    vec3 view = normalize(cameraPosition - vPosW);
+    float spec = pow(max(dot(n, normalize(sun + view)), 0.0), 60.0);
+    col += vec3(1.0, 0.9, 0.7) * spec * texture2D(uOcean, vUv).r * 0.5 * day;
+    gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+const EARTH_CLOUDS_FRAGMENT_SHADER = `
+  uniform sampler2D uClouds;
+  varying vec2 vUv;
+  varying vec3 vNormalW;
+  varying vec3 vPosW;
+  void main() {
+    float d = dot(normalize(vNormalW), normalize(-vPosW));
+    float a = texture2D(uClouds, vUv).r;
+    float light = 0.03 + 1.1 * smoothstep(-0.1, 0.6, d);
+    gl_FragColor = vec4(vec3(light), a * 0.9);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
 // Shader GLSL de plasma solaire animé (granulation + convection)
 const SUN_VERTEX_SHADER = `
   varying vec2 vUv;
@@ -289,6 +368,21 @@ export class Planet {
           emissive: new THREE.Color(0xffffff),
           emissiveIntensity: 0.14,
         });
+        Promise.all([
+          loadGen("planets/earth"),
+          loadGen("planets/earth-night"),
+        ]).then(([day, night]) => {
+          if (!day || !night) return;
+          this.surfaceMesh.material = new THREE.ShaderMaterial({
+            uniforms: {
+              uDay: { value: day },
+              uNight: { value: night },
+              uOcean: { value: specMap },
+            },
+            vertexShader: EARTH_VERTEX_SHADER,
+            fragmentShader: EARTH_FRAGMENT_SHADER,
+          });
+        });
       } else {
         const isGas =
           this.data.type === "gas_giant" || this.data.type === "ice_giant";
@@ -307,6 +401,7 @@ export class Planet {
           );
           material.bumpScale = this.data.name === "mars" ? 0.35 : 0.2;
         }
+        applyHdMap(material, this.data.name);
       }
     }
 
@@ -381,6 +476,19 @@ export class Planet {
       new THREE.MeshStandardMaterial(matOpts)
     );
     this.mesh.add(this.cloudsMesh);
+
+    if (this.data.name === "earth") {
+      loadGen("planets/earth-clouds", { color: false }).then((tex) => {
+        if (!tex) return;
+        this.cloudsMesh.material = new THREE.ShaderMaterial({
+          uniforms: { uClouds: { value: tex } },
+          vertexShader: EARTH_VERTEX_SHADER,
+          fragmentShader: EARTH_CLOUDS_FRAGMENT_SHADER,
+          transparent: true,
+          depthWrite: false,
+        });
+      });
+    }
   }
 
   createRings() {
@@ -434,6 +542,38 @@ export class Planet {
     this.ringsMesh.receiveShadow = false;
 
     this.mesh.add(this.ringsMesh);
+
+    if (this.data.name === "saturn") {
+      upgrade(material, "map", "planets/saturn-ring", {}, (tex) => {
+        material.alphaMap = null;
+        material.alphaTest = 0.01;
+        material.emissiveMap = tex;
+        material.emissiveIntensity = 0.12;
+        material.opacity = 1;
+        const radius = this.visualRadius.toFixed(3);
+        material.onBeforeCompile = (shader) => {
+          shader.vertexShader = shader.vertexShader
+            .replace("#include <common>", "#include <common>\nvarying vec3 vRingW;\nvarying vec3 vCenterW;")
+            .replace(
+              "#include <begin_vertex>",
+              "#include <begin_vertex>\nvRingW = (modelMatrix * vec4(position, 1.0)).xyz;\nvCenterW = modelMatrix[3].xyz;"
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace("#include <common>", "#include <common>\nvarying vec3 vRingW;\nvarying vec3 vCenterW;")
+            .replace(
+              "#include <opaque_fragment>",
+              `vec3 toSun = normalize(-vRingW);
+              vec3 rel = vCenterW - vRingW;
+              float along = dot(rel, toSun);
+              float off = length(rel - toSun * along);
+              float shade = along > 0.0 ? smoothstep(${radius} * 0.96, ${radius} * 1.04, off) : 1.0;
+              outgoingLight *= 0.18 + 0.82 * shade;
+              #include <opaque_fragment>`
+            );
+        };
+        material.needsUpdate = true;
+      });
+    }
   }
 
   createSatellites() {
@@ -480,6 +620,8 @@ export class Planet {
         mat.bumpMap = loader.load(`img/planisphere/${satData.texture.bump}`);
         mat.bumpScale = 0.15;
       }
+
+      applyHdMap(mat, satData.name);
 
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.x = dist;

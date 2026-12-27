@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { loadGen, upgrade } from "./TextureLibrary.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 /**
@@ -130,12 +131,15 @@ export class Spaceship {
     }
 
     // Livrée élégante : graphite profond + accent bleu cyan + or Nancy Grace Roman
-    ctx.fillStyle = "#162130";
-    ctx.fillRect(0, 410, size, 58);
-    ctx.fillStyle = "#00c8ff";
-    ctx.fillRect(0, 468, size, 16);
-    ctx.fillStyle = "#f5b041";
-    ctx.fillRect(0, 492, size, 12);
+    const paintLivery = () => {
+      ctx.fillStyle = "#162130";
+      ctx.fillRect(0, 410, size, 58);
+      ctx.fillStyle = "#00c8ff";
+      ctx.fillRect(0, 468, size, 16);
+      ctx.fillStyle = "#f5b041";
+      ctx.fillRect(0, 492, size, 12);
+    };
+    paintLivery();
 
     // Fines marques d'usure atmosphérique
     const grad = ctx.createLinearGradient(0, 0, 0, size);
@@ -177,11 +181,21 @@ export class Spaceship {
       return t;
     };
 
-    return {
+    const textures = {
       map: wrap(albedoC, true),
       bumpMap: wrap(bumpC, false),
       roughnessMap: wrap(roughC, false),
     };
+    // Coque HD dessinée dans les mêmes canvas : la livrée reste par-dessus
+    Promise.all([loadGen("hull"), loadGen("hull-bump"), loadGen("hull-rough")]).then((hd) => {
+      if (hd.some((t) => !t)) return;
+      ctx.drawImage(hd[0].image, 0, 0, size, size);
+      paintLivery();
+      bctx.drawImage(hd[1].image, 0, 0, size, size);
+      rctx.drawImage(hd[2].image, 0, 0, size, size);
+      Object.values(textures).forEach((t) => (t.needsUpdate = true));
+    });
+    return textures;
   }
 
   _createHeatshieldTexture() {
@@ -294,6 +308,11 @@ export class Spaceship {
 
     const accentGoldMat = new THREE.MeshBasicMaterial({
       color: 0xffc65c,
+    });
+
+    upgrade(thermalMat, "map", "heatshield", { repeat: [1, 2] });
+    upgrade(thermalMat, "bumpMap", "heatshield-bump", { repeat: [1, 2], color: false }, () => {
+      thermalMat.bumpScale = 0.05;
     });
 
     // Convention : avant du vaisseau vers -Z
@@ -771,7 +790,19 @@ export class Spaceship {
     this.engineGlowLight = engineGlowLight;
   }
 
+  _scaleExtrudedUVs() {
+    const done = new Set();
+    this.visualGroup.traverse((mesh) => {
+      const geo = mesh.geometry;
+      if (!geo || geo.type !== "ExtrudeGeometry" || done.has(geo)) return;
+      done.add(geo);
+      const uv = geo.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.18, uv.getY(i) * 0.18);
+    });
+  }
+
   attachToScene(scene) {
+    this._scaleExtrudedUVs();
     scene.add(this.group);
 
     for (let i = 0; i < this.trailCount; i++) {

@@ -197,7 +197,10 @@ function applyDebugParams() {
   const poi = deepSpace?.poiObjects.find((p) => p.data.id === goto);
   const planet = planetObjects.find((p) => p.data.name === goto);
   if (poi) travelToPoi(poi);
-  else if (planet) focusOnPlanet(planet);
+  else if (planet) {
+    isPaused = true; // sinon la planète s'éloigne après l'arrivée
+    focusOnPlanet(planet);
+  }
   if (spaceship.isWarping) spaceship.warpDuration = 0.001;
 }
 
@@ -311,13 +314,50 @@ function createStarfield() {
   upgrade(material, "map", "skybox", {}, () => material.color.setHex(0xb8c0d0));
 }
 
+// Trois formes de rochers : sommets déplacés selon leur position (pas de fissures)
+function makeRockGeometries(radius) {
+  return [1, 2, 3].map((seed) => {
+    const geo = new THREE.IcosahedronGeometry(radius, 1);
+    const pos = geo.attributes.position;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      const n = Math.sin(v.x * 12.9898 / radius + v.y * 78.233 / radius + v.z * 37.719 / radius + seed * 5.1) * 43758.5453;
+      v.multiplyScalar(0.7 + (n - Math.floor(n)) * 0.55);
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  });
+}
+
+// Répartit les instances entre les trois formes, sans en augmenter le nombre
+function makeBelt(geometries, material, count) {
+  const group = new THREE.Group();
+  geometries.forEach((g) => group.add(new THREE.InstancedMesh(g, material, Math.ceil(count / geometries.length))));
+  group.setAt = (i, matrix, color) => {
+    const mesh = group.children[i % geometries.length];
+    const j = Math.floor(i / geometries.length);
+    mesh.setMatrixAt(j, matrix);
+    mesh.setColorAt(j, color);
+  };
+  return group;
+}
+
+function upgradeRockMaterial(material) {
+  upgrade(material, "map", "asteroid", {}, (tex) => {
+    if (material.emissiveMap) material.emissiveMap = tex;
+  });
+  upgrade(material, "bumpMap", "asteroid-bump", { color: false }, () => (material.bumpScale = 0.8));
+}
+
 function createMainAsteroidBelt() {
   // Ceinture principale d'astéroïdes entre Mars (~228M km) et Jupiter (~778M km)
   const count = 2400;
   const innerRadius = SCALING_SYSTEM.distance(330000000);
   const outerRadius = SCALING_SYSTEM.distance(540000000);
 
-  const geometry = new THREE.DodecahedronGeometry(1.6, 0);
+  const geometries = makeRockGeometries(1.6);
   const loader = new THREE.TextureLoader();
   const rockTexture = loader.load("img/asteroid.jpg");
   rockTexture.colorSpace = THREE.SRGBColorSpace;
@@ -329,7 +369,8 @@ function createMainAsteroidBelt() {
     color: 0xbcb3a8,
   });
 
-  mainAsteroidBelt = new THREE.InstancedMesh(geometry, material, count);
+  mainAsteroidBelt = makeBelt(geometries, material, count);
+  upgradeRockMaterial(material);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
 
@@ -346,15 +387,12 @@ function createMainAsteroidBelt() {
     const s = 0.5 + Math.random() * 2.2;
     dummy.scale.set(s, s * (0.6 + Math.random() * 0.5), s);
     dummy.updateMatrix();
-    mainAsteroidBelt.setMatrixAt(i, dummy.matrix);
 
     const g = 0.55 + Math.random() * 0.45;
     color.setRGB(g, g * 0.93, g * 0.85);
-    mainAsteroidBelt.setColorAt(i, color);
+    mainAsteroidBelt.setAt(i, dummy.matrix, color);
   }
 
-  mainAsteroidBelt.instanceMatrix.needsUpdate = true;
-  mainAsteroidBelt.instanceColor.needsUpdate = true;
   scene.add(mainAsteroidBelt);
 }
 
@@ -366,7 +404,7 @@ function createKuiperBelt() {
   const innerRadius = SCALING_SYSTEM.distance(startKm);
   const outerRadius = SCALING_SYSTEM.distance(endKm);
 
-  const geometry = new THREE.DodecahedronGeometry(2, 0);
+  const geometries = makeRockGeometries(2);
   const loader = new THREE.TextureLoader();
   const rockTexture = loader.load("img/asteroid.jpg");
 
@@ -374,13 +412,14 @@ function createKuiperBelt() {
     map: rockTexture,
     emissiveMap: rockTexture,
     emissive: 0xffffff,
-    emissiveIntensity: 0.65,
+    emissiveIntensity: 0.3,
     roughness: 0.85,
     metalness: 0.15,
     color: 0xaaaaaa,
   });
 
-  kuiperBelt = new THREE.InstancedMesh(geometry, material, count);
+  kuiperBelt = makeBelt(geometries, material, count);
+  upgradeRockMaterial(material);
   asteroidData = [];
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
@@ -400,11 +439,10 @@ function createKuiperBelt() {
     const scale = 0.7 + Math.random() * 2.8;
     dummy.scale.set(scale, scale, scale);
     dummy.updateMatrix();
-    kuiperBelt.setMatrixAt(i, dummy.matrix);
 
     const grayLevel = 0.5 + Math.random() * 0.5;
     color.setRGB(grayLevel, grayLevel * 0.9, grayLevel * 0.8);
-    kuiperBelt.setColorAt(i, color);
+    kuiperBelt.setAt(i, dummy.matrix, color);
 
     asteroidData.push({
       id: i,
@@ -417,8 +455,6 @@ function createKuiperBelt() {
     });
   }
 
-  kuiperBelt.instanceMatrix.needsUpdate = true;
-  kuiperBelt.instanceColor.needsUpdate = true;
   scene.add(kuiperBelt);
 }
 

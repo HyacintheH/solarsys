@@ -153,7 +153,8 @@ def planets():
         im = source(f"planets/{src}")
         if im:
             width = min(width, im.width)
-            save(im.convert("RGB").resize((width, width // 2), Image.LANCZOS), f"planets/{out}", 84)
+            save(im.convert("RGB").resize((width, width // 2), Image.LANCZOS), f"planets/{out}",
+                 68 if out == "earth-clouds" else 84)
     ring = source("planets/8k_saturn_ring_alpha")
     if ring:
         save(ring.convert("RGBA").resize((2048, 64), Image.LANCZOS), "planets/saturn-ring", 90)
