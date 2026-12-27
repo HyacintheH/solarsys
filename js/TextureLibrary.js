@@ -5,24 +5,43 @@ import * as THREE from "three";
 const loader = new THREE.TextureLoader();
 const cache = new Map();
 
-// Sur mobile, les grandes images sont réduites de moitié pour ménager la mémoire GPU
+// Sur mobile, on ménage la mémoire et le forfait
 const SMALL_DEVICE = window.matchMedia("(pointer: coarse)").matches;
 
-function shrink(tex) {
-  if (!SMALL_DEVICE || tex.image.width <= 1024) return tex;
-  const canvas = document.createElement("canvas");
-  canvas.width = tex.image.width / 2;
-  canvas.height = tex.image.height / 2;
-  canvas.getContext("2d").drawImage(tex.image, 0, 0, canvas.width, canvas.height);
-  tex.image = canvas;
-  return tex;
-}
+// Ces images existent en demi-taille dans img/gen/sm/ (tools/build_mobile_images.py) :
+// un téléphone télécharge directement la petite, au lieu de réduire la grande
+const HAS_SMALL = new Set([
+  "andromeda",
+  "carina",
+  "fornax-a",
+  "galaxies-atlas",
+  "lmc",
+  "milkyway-core",
+  "orbit-view",
+  "orion",
+  "pillars",
+  "planets/earth",
+  "planets/earth-clouds",
+  "planets/earth-night",
+  "planets/jupiter",
+  "planets/mars",
+  "planets/mercury",
+  "planets/moon",
+  "planets/neptune",
+  "planets/saturn",
+  "planets/saturn-ring",
+  "planets/uranus",
+  "planets/venus",
+  "skybox",
+  "sun",
+  "terrain",
+]);
 
 function fetchTexture(name) {
   if (!cache.has(name)) {
     cache.set(
       name,
-      loader.loadAsync(`img/gen/${name}.webp`).then(shrink).catch(() => null)
+      loader.loadAsync(`img/gen/${SMALL_DEVICE && HAS_SMALL.has(name) ? "sm/" : ""}${name}.webp`).catch(() => null)
     );
   }
   return cache.get(name);
