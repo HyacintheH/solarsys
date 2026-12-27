@@ -184,6 +184,9 @@ name: Les Piliers de la Création
 description: Les Piliers de la Création, dans la nébuleuse de l'Aigle : la photo de Hubble et la version infrarouge de James Webb.
 Les Piliers de la Création sont des colonnes de gaz froid et de poussière situées dans la nébuleuse de l'Aigle (M16), à environ 6 500 années-lumière. La plus grande mesure plusieurs années-lumière de haut.
 
+## En relief dans le simulateur
+De face, le simulateur suit la photo. Une photo ne montre pas ce qui se cache derrière : la profondeur et les côtés sont donc une interprétation. Le gaz y est aussi bien plus visible qu'en vrai, où il est extrêmement ténu.
+
 ## Une photo devenue célèbre
 L'image prise par Hubble en 1995 a fait le tour du monde. Le télescope est revenu les photographier en 2014, avec une caméra plus précise.
 

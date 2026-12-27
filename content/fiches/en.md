@@ -184,6 +184,9 @@ name: The Pillars of Creation
 description: The Pillars of Creation in the Eagle Nebula: Hubble's famous photo and James Webb's infrared view.
 The Pillars of Creation are columns of cold gas and dust in the Eagle Nebula (M16), about 6,500 light-years away. The tallest is several light-years high.
 
+## In the round in the simulator
+Seen from the front, the simulator follows the photo. A photo cannot show what lies behind, so the depth and the sides are an interpretation. The gas is also far more visible than in reality, where it is extremely thin.
+
 ## A famous picture
 Hubble's 1995 image went around the world. The telescope returned in 2014 with a sharper camera.
 

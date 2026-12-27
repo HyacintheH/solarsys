@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { t as tr } from "./i18n.js";
 import { loadGen } from "./TextureLibrary.js";
 import { galaxyVolume, nebulaVolume } from "./Volume.js";
+import { createNebula, hasVolume } from "./NebulaVolume.js";
 
 // Images des destinations (img/gen/)
 const POI_IMAGES = {
@@ -541,6 +542,7 @@ export class DeepSpace {
       let loadImage = null;
       let animate = null;
       let facing = null;
+      let volume3D = null;
 
       if (dest.category === "observatory") {
         const station = this._buildObservatoryL2(r);
@@ -796,7 +798,7 @@ export class DeepSpace {
           makeLayer(tex2, 1.7, 0.14, -0.3, 0.12, -0.35),
           makeLayer(tex2, 1.3, 0.1, 0.34, -0.16, 0.35),
         ];
-        loadImage = POI_IMAGES[dest.id] && (() =>
+        const loadRelief = POI_IMAGES[dest.id] && (() =>
           loadGen(POI_IMAGES[dest.id]).then((tex) => {
             if (!tex) return;
             main.material.map = tex;
@@ -815,6 +817,25 @@ export class DeepSpace {
               main.material.opacity = 0.03 + 0.37 * THREE.MathUtils.smoothstep(d, 0.5, 0.98);
             };
           }));
+        loadImage = loadRelief;
+        if (hasVolume(dest.id)) {
+          // Vrai volume ; l'ancien relief ne sert que si les données manquent ou si l'appareil peine
+          const fallBack = () => {
+            volume3D = null;
+            nebGroup.visible = true;
+            loadRelief();
+          };
+          loadImage = () =>
+            createNebula(dest.id, r * 2.4, dest.color, fallBack).then((nebula) => {
+              volume3D = nebula;
+              nebula.object.lookAt(group.position.clone().negate());
+              group.add(nebula.object);
+              nebGroup.visible = false;
+            }).catch((err) => {
+              console.warn("Nébuleuse en volume indisponible :", err);
+              fallBack();
+            });
+        }
 
         // Le pulsar au cœur du reste de supernova
         if (dest.category === "remnant") {
@@ -882,6 +903,7 @@ export class DeepSpace {
         spinner,
         animate,
         face: (camera) => facing?.(camera),
+        densityAt: (position) => volume3D?.densityAt(position),
         beaconRing,
         secondaryRing,
         interactionRadius: Math.max(2600, r * 3.6),
