@@ -154,10 +154,13 @@ def main():
     if published:
         urls += ["/blog/", "/en/blog/"]
         urls += [f"/{t['root']}/{slug}/" for _, slug in published for t in TEXT.values()]
+    import build_pages
+    urls += build_pages.build()
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     print(f"Blog : {len(pairs)} article(s)")
 
 
 if __name__ == "__main__":
+    sys.modules["build_blog"] = sys.modules[__name__]
     main()

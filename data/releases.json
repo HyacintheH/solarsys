@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.13",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Fiches à découvrir",
+   "items": [
+    "Une page par planète et par destination, avec un bouton pour s’y rendre en vaisseau."
+   ]
+  },
+  "en": {
+   "title": "Explore pages",
+   "items": [
+    "One page for each planet and destination, with a button to fly there."
+   ]
+  }
+ },
+ {
   "version": "3.12",
   "date": "2026-12-27",
   "fr": {
