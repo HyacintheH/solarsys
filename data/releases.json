@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.27",
+  "date": "2026-12-28",
+  "fr": {
+   "title": "Neuf nouveaux tampons",
+   "items": [
+    "Le carnet de vol gagne une double page : Pluton, L2, la Carène, la Voie lactée, le Grand Nuage de Magellan, Fornax A, le champ profond, le trou de ver et Marguerite."
+   ]
+  },
+  "en": {
+   "title": "Nine new stamps",
+   "items": [
+    "The flight logbook gets a new spread: Pluto, L2, Carina, the Milky Way, the Large Magellanic Cloud, Fornax A, the deep field, the wormhole and Marguerite."
+   ]
+  }
+ },
+ {
   "version": "3.25",
   "date": "2026-12-28",
   "fr": {

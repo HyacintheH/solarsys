@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { t, LANG, LOCALE } from "./i18n.js";
 import { buildCow } from "./Cow.js";
+import { stamp } from "./Carnet.js";
 
 // Cachettes : derrière une planète (vue du Soleil) ou près d'une destination
 const HIDEOUTS = [
@@ -87,6 +88,7 @@ export function setupMarguerite(ctx) {
   const found = () => {
     const where = clueOf(spot);
     stop();
+    stamp("marguerite");
     ctx.audio?.moo(0);
     showDiploma(modal, where);
   };
