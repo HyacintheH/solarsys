@@ -107,7 +107,7 @@ def page(lang, title, description, path, other, content, draft=False):
 
 
 def write(path, text):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     open(path, "w", encoding="utf-8").write(text)
 
 
@@ -147,6 +147,13 @@ def main():
             path = f"/{t['root']}/{folder}"
             write(f".{path}index.html", page(lang, t["title"], t["title"], path,
                                              f"/{TEXT[other_lang]['root']}/{folder}", f"<h1>{t['title']}</h1>{items}", draft))
+    urls = ["/", "/en/", "/about.html", "/releases.html"]
+    published = [k for k in sorted(pairs) if not any(p["draft"] for p in pairs[k].values())]
+    if published:
+        urls += ["/blog/", "/en/blog/"]
+        urls += [f"/{t['root']}/{slug}/" for _, slug in published for t in TEXT.values()]
+    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     print(f"Blog : {len(pairs)} article(s)")
 
 

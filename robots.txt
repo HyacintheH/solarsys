@@ -1,4 +1,3 @@
 User-agent: *
-Disallow: /js
-Disallow: /server
-Sitemap: https://solarsys.netlify.com/sitemap.xml
+Allow: /
+Sitemap: https://solarsys.netlify.app/sitemap.xml

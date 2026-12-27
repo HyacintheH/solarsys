@@ -1,5 +1,23 @@
 [
  {
+  "version": "2.4",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Plus facile à trouver et à partager",
+   "items": [
+    "Image d'aperçu quand on partage le lien.",
+    "Plan du site à jour pour les moteurs de recherche."
+   ]
+  },
+  "en": {
+   "title": "Easier to find and share",
+   "items": [
+    "A preview image when the link is shared.",
+    "Up-to-date sitemap for search engines."
+   ]
+  }
+ },
+ {
   "version": "2.3",
   "date": "2026-12-27",
   "fr": {
