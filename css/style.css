@@ -193,27 +193,8 @@ html {
     flex-shrink: 0;
 }
 
-#btn-toggle-legend {
-    width: 46px;
-    height: 46px;
-    border-radius: 10px;
-    cursor: pointer;
-    border: 2px solid #445;
-    transition: all 0.2s;
-    background-color: #161d29;
-    padding: 4px;
-    flex-shrink: 0;
-}
 
-#btn-toggle-legend:hover {
-    border-color: #00d2ff;
-    transform: scale(1.08);
-}
 
-#btn-toggle-legend.active {
-    background-color: #00d2ff;
-    border-color: white;
-}
 
 /* --- SCÈNE 3D --- */
 #world {
@@ -1966,3 +1947,14 @@ body.scripted #world > *:not(canvas):not(.game-ui) { display: none !important; }
 #real-scale .card-action { cursor: pointer; }
 body:not(.compact) #real-scale .rs-chips { flex-wrap: wrap; justify-content: center; }
 body.real-scale #planet-menu { display: none; }
+
+/* Bouton d'affichage (cinq modes) */
+#btn-view { position: absolute; top: 18px; left: 16px; z-index: 935; white-space: nowrap; font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 1px; color: #fff; background: rgba(6, 12, 22, 0.75); border: 1px solid rgba(0, 210, 255, 0.45); border-radius: 16px; padding: 7px 12px; cursor: pointer; }
+#btn-view:hover { background: rgba(0, 210, 255, 0.3); }
+body.compact #btn-view { top: 164px; left: 8px; font-size: 9px; padding: 6px 10px; }
+body.launching #btn-view { display: none; }
+body.no-labels #waypoint-marker { display: none; }
+body.no-ui #planet-menu { display: none; }
+body.no-ui #world > *:not(canvas):not(.game-ui):not(#btn-view) { display: none !important; }
+body.no-ui #btn-view { opacity: 0.55; }
+body.compact.no-ui #btn-view { top: 10px; }

@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.20",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "L’espace à ta façon",
+   "items": [
+    "Un seul bouton 👁 pour choisir : noms, orbites, les deux, aucun repère ou aucun menu."
+   ]
+  },
+  "en": {
+   "title": "Space your way",
+   "items": [
+    "One 👁 button to choose: names, orbits, both, no guides or no menus."
+   ]
+  }
+ },
+ {
   "version": "3.19",
   "date": "2026-12-27",
   "fr": {

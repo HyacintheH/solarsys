@@ -35,7 +35,6 @@ for n in "Io europa ganymede callisto phobos deimos mimas enceladus tethys dione
     if os.path.exists(src):
         save(src, f"img/gen/sat/{n}map.webp", 1024, 72)
 
-shrink("img/btn/btn-legend.png", 128, 90)
 shrink("img/gen/planets/earth-clouds.webp", 2048, 66)
 shrink("img/gen/orbit-view.webp", 1536, 68)
 shrink("img/gen/terrain.webp", 1536, 72)
