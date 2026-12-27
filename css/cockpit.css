@@ -114,3 +114,6 @@ body.compact.cockpit #date-display, body.compact.cockpit #speed-controls, body.c
 body:not(.compact) #cockpit #ck-flight .ck-body { display: flex; align-items: center; }
 body:not(.compact) #cockpit #ck-flight #ship-hud { width: 100%; }
 body:not(.compact) #cockpit #ck-flight .hud-pill { padding: 10px 4px; }
+
+/* L’entrée du trou de ver reste dans le pare-brise, au-dessus du tableau de bord */
+body.cockpit:not(.compact) #btn-wormhole { bottom: 46%; }
