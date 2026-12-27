@@ -1326,7 +1326,10 @@ function updateInfoPanel(planetData) {
     tempEl.textContent = planetData.info.temp_avg;
     typeEl.textContent = planetData.info.composition;
     // Sur téléphone, une version allégée de la photo suffit
-    imgEl.src = window.innerWidth <= 820 ? planetData.info.image.replace("~orig.", "~medium.") : planetData.info.image;
+    // Toutes les archives NASA n'ont pas de version allégée : on retombe alors sur l'originale
+    const full = planetData.info.image;
+    imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = full; };
+    imgEl.src = window.innerWidth <= 820 ? full.replace("~orig.", "~medium.") : full;
     imgEl.style.display = "block";
   } else {
     descEl.textContent = t("Données en cours de chargement...", "Data loading...");
