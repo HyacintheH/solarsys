@@ -30,7 +30,7 @@ Règles :
 - Trois à cinq sous-titres « ## ». Pas de liens dans le texte.
 - goto : une seule valeur parmi sun, mercury, venus, earth, mars, jupiter, saturn, uranus, neptune, pluto,
   lagrange-l2, orion-nebula, pillars-of-creation, carina-nebula, milky-way-core, large-magellanic-cloud,
-  andromeda, fornax-a, deep-field.
+  andromeda, fornax-a, deep-field, voyager-1, halley, trappist-1, crab-nebula, m87-black-hole.
 - image (facultatif) : adresse https d'une image NASA ou ESA que tu as réellement ouverte, avec son crédit.
   Si tu n'es pas certain de l'adresse, supprime les lignes image et credit.
 
