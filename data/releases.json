@@ -1,6 +1,6 @@
 [
  {
-  "version": "3.5",
+  "version": "3.6",
   "date": "2026-12-27",
   "fr": {
    "title": "Un nouveau logo",
@@ -12,6 +12,22 @@
    "title": "A new logo",
    "items": [
     "New logo and tab icon: a ringed planet and its spaceship."
+   ]
+  }
+ },
+ {
+  "version": "3.5",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Des liens dès l'accueil",
+   "items": [
+    "Le blog, la page À propos, les nouveautés et la version anglaise sont accessibles avant le décollage."
+   ]
+  },
+  "en": {
+   "title": "Links from the start screen",
+   "items": [
+    "Blog, About, What's new and the French version are one click away before lift-off."
    ]
   }
  },
