@@ -651,7 +651,7 @@ function setCameraMode(view) {
     if (controlsBar) controlsBar.classList.remove("hidden");
     if (modeBtn) {
       modeBtn.classList.add("pilot-active");
-      modeBtn.innerHTML = view === "cockpit" ? t("MODE<br>COCKPIT", "COCKPIT<br>MODE") : t("MODE<br>PILOTAGE", "PILOT<br>MODE");
+      modeBtn.innerHTML = view === "cockpit" ? t("MODE <br>COCKPIT", "COCKPIT <br>MODE") : t("MODE<br>PILOTAGE", "PILOT<br>MODE");
     }
     cockpit?.set(view === "cockpit");
     if (spaceship) spaceship.group.visible = true;

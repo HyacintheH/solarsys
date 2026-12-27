@@ -13,7 +13,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 
 img = Image.open(sys.argv[1]).convert("RGB")
-rgb = np.asarray(img).astype(np.int16)
+rgb = np.asarray(img).astype(np.int32)
 r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
 # Excès de vert : 0 sur le métal, proche de 255 sur les vitres
 excess = g - np.maximum(r, b)

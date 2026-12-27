@@ -5,21 +5,18 @@
  */
 import { t } from "./i18n.js";
 
-// Passe à true quand tools/cockpit.py a produit img/gen/cockpit.webp
-const HAS_ART = false;
+// Image produite par tools/cockpit.py ; false pour revenir au dessin en code
+const HAS_ART = true;
 
 // Décalage vertical de la visée : le centre remonte au milieu du pare-brise
 const LIFT = 0.17;
 
-// Ce que chaque écran accueille, dans l'ordre d'affichage
+// Ce que chaque écran accueille. À bord on va à l'essentiel : liens, outils et aide
+// restent dans les autres vues (masqués par cockpit.css).
 const SCREENS = [
   { id: "nav", label: t("NAVIGATION", "NAVIGATION"), items: ["#planet-menu"] },
-  { id: "flight", label: t("VOL", "FLIGHT"), items: ["#ship-hud", "#explore-bar", "#btn-age", "#btn-dive", "#flight-controls-bar"] },
-  {
-    id: "systems",
-    label: t("SYSTÈMES", "SYSTEMS"),
-    items: ["#date-display", "#speed-controls", "#btn-pause", "#btn-sound-toggle", "#btn-blog", "#btn-about", "#btn-releases", "#btn-lang", "#btn-credits", "#planet-info-panel"],
-  },
+  { id: "flight", label: t("VOL", "FLIGHT"), items: ["#ship-hud"] },
+  { id: "systems", label: t("SYSTÈMES", "SYSTEMS"), items: ["#date-display", "#speed-controls", "#btn-pause", "#btn-sound-toggle", "#planet-info-panel"] },
 ];
 
 // Habillage dessiné en code : repli tant que l'image Gemini n'est pas là
@@ -75,7 +72,9 @@ export function setupCockpit({ camera, ship, container, onChange }) {
     screen.className = "ck-screen";
     screen.id = `ck-${id}`;
     screen.setAttribute("aria-label", label);
-    screen.innerHTML = `<header>${label}</header><div class="ck-body"></div>`;
+    screen.innerHTML = `<header><button type="button" aria-expanded="false" title="${t("Agrandir ou réduire l'écran", "Enlarge or shrink the screen")}">${label}</button></header><div class="ck-body"></div>`;
+    // Les écrans dessinés sont petits : un appui sur le titre les projette en grand
+    screen.querySelector("header button").addEventListener("click", () => enlarge(screen.classList.contains("big") ? null : screen));
     screens[id] = screen.querySelector(".ck-body");
     console_.appendChild(screen);
     // Sur téléphone, un seul écran à la fois
@@ -88,6 +87,13 @@ export function setupCockpit({ camera, ship, container, onChange }) {
   });
   root.append(tabs, console_);
   container.appendChild(root);
+
+  function enlarge(target) {
+    console_.querySelectorAll(".ck-screen").forEach((screen) => {
+      screen.classList.toggle("big", screen === target);
+      screen.querySelector("header button").setAttribute("aria-expanded", String(screen === target));
+    });
+  }
 
   function show(id) {
     root.dataset.screen = id;
@@ -112,6 +118,16 @@ export function setupCockpit({ camera, ship, container, onChange }) {
     });
   }
 
+  // Le bouton de vue sort des écrans : on doit toujours pouvoir quitter le cockpit
+  function mountExit() {
+    const el = document.getElementById("btn-camera-mode");
+    if (!el) return;
+    const marker = document.createComment("#btn-camera-mode");
+    el.before(marker);
+    places.push([marker, el]);
+    root.appendChild(el);
+  }
+
   function unmount() {
     while (places.length) {
       const [marker, el] = places.pop();
@@ -125,8 +141,14 @@ export function setupCockpit({ camera, ship, container, onChange }) {
     const active = enabled && !body.contains("scripted") && !body.contains("launching");
     if (active !== mounted) {
       mounted = active;
-      if (active) mount();
-      else unmount();
+      if (active) {
+        mount();
+        mountExit();
+      }
+      else {
+        enlarge(null);
+        unmount();
+      }
       body.toggle("cockpit", active);
       root.classList.toggle("hidden", !active);
       ship.cockpitView = active;
