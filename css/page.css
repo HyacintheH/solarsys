@@ -17,3 +17,5 @@ figcaption, .source { color: #8592ad; font-size: 0.85rem; }
 
 /* Les textes sont toujours justifiés */
 main p, main li { text-align: justify; hyphens: auto; }
+section + section { border-top: 1px solid #1d2538; margin-top: 32px; }
+h2 { font-size: 1.15rem; }

@@ -9,14 +9,22 @@ source_url: https://science.nasa.gov/photojournal/the-tallest-peaks/
 draft: true
 ---
 
-Saturn's rings are huge but very thin. They are made of countless pieces, mostly water ice, ranging from dust grains to large boulders.
+Saturn's rings are huge but incredibly thin. They are made of countless pieces, mostly water ice, ranging from dust grains to large boulders. The main rings are generally only about ten metres thick.
 
-## The equinox
+## The equinox, a rare light
 
-About every fifteen years, the Sun lines up with the ring plane and lights the rings almost edge-on. Anything sticking out then casts a long shadow.
+About every fifteen years, the Sun sits almost in the ring plane and lights the rings edge-on. They darken, and anything sticking out starts to glow and casts a long shadow. The effect only lasts a few months around the equinox.
 
-In August 2009 the Cassini probe, which orbited Saturn from 2004 to 2017, watched this moment. Vertical structures that are usually invisible showed up.
+## Cassini had a front-row seat
+
+The Cassini probe, which orbited Saturn from 2004 to 2017, followed the August 2009 equinox. It photographed the shadows of some moons on the rings, and also structures nobody could normally see.
+
+## Peaks in a flat world
+
+At the outer edge of the B ring, vertical structures rise up to 2.5 kilometres above the plane. Quite a contrast with a usual thickness of about ten metres!
+
+Scientists think large blocks, perhaps moonlets a kilometre or more across, force nearby particles upwards, a bit like a splash.
 
 ## Try it
 
-Approach Saturn in the simulator and watch the planet's shadow fall across its rings.
+Approach Saturn in the simulator and watch the planet's shadow fall across its rings. It is not an equinox, but it is worth the trip.

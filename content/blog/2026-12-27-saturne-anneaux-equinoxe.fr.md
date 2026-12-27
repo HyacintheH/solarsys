@@ -9,14 +9,22 @@ source_url: https://science.nasa.gov/photojournal/the-tallest-peaks/
 draft: true
 ---
 
-Les anneaux de Saturne sont immenses, mais très minces. Ils sont faits d'innombrables morceaux, surtout de glace d'eau, qui vont du grain de poussière au gros rocher.
+Les anneaux de Saturne sont immenses, mais incroyablement minces. Ils sont faits d'innombrables morceaux, surtout de glace d'eau, qui vont du grain de poussière au gros rocher. Les anneaux principaux ne font en général qu'une dizaine de mètres d'épaisseur.
 
-## L'équinoxe
+## L'équinoxe, un éclairage rare
 
-Tous les quinze ans environ, le Soleil se retrouve dans le plan des anneaux et les éclaire presque par la tranche. Tout relief projette alors une longue ombre.
+Environ tous les quinze ans, le Soleil se retrouve presque dans le plan des anneaux et les éclaire par la tranche. Ils s'assombrissent, et tout ce qui dépasse se met à briller et à projeter une longue ombre. Cet effet ne dure que quelques mois autour de l'équinoxe.
 
-En août 2009, la sonde Cassini, en orbite autour de Saturne de 2004 à 2017, a observé ce moment. Des structures verticales invisibles d'ordinaire sont apparues.
+## Cassini était aux premières loges
+
+La sonde Cassini, en orbite autour de Saturne de 2004 à 2017, a suivi l'équinoxe d'août 2009. Elle a photographié les ombres de certaines lunes sur les anneaux, mais aussi des reliefs que personne ne voyait en temps normal.
+
+## Des sommets dans un monde plat
+
+Au bord extérieur de l'anneau B, des structures verticales montent jusqu'à 2,5 kilomètres au-dessus du plan. Un contraste saisissant avec une épaisseur habituelle d'une dizaine de mètres !
+
+Les scientifiques pensent que de gros blocs, peut-être de petites lunes atteignant un kilomètre ou plus, forcent les particules voisines à s'élever, un peu comme une éclaboussure.
 
 ## À essayer
 
-Approche Saturne dans le simulateur et regarde l'ombre de la planète tomber sur ses anneaux.
+Approche Saturne dans le simulateur et regarde l'ombre de la planète tomber sur ses anneaux. Ce n'est pas un équinoxe, mais le spectacle vaut le détour.

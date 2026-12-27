@@ -26,8 +26,8 @@ James Webb, Hubble, missions planétaires) et écris UN article court, en franç
 Règles :
 - Uniquement des faits lus dans une source officielle (NASA, ESA, STScI, CNES). Aucun chiffre ni date inventé.
   En cas de doute, retire la phrase.
-- 150 à 250 mots, ton accessible et enjoué, avec tes propres mots (pas de copie ni de traduction de la source).
-- Deux sous-titres « ## ». Pas de liens dans le texte.
+- 350 à 500 mots, ton accessible et enjoué, avec tes propres mots (pas de copie ni de traduction de la source).
+- Trois à cinq sous-titres « ## ». Pas de liens dans le texte.
 - goto : une seule valeur parmi sun, mercury, venus, earth, mars, jupiter, saturn, uranus, neptune, pluto,
   lagrange-l2, orion-nebula, pillars-of-creation, carina-nebula, milky-way-core, large-magellanic-cloud,
   andromeda, fornax-a, deep-field.
