@@ -1,12 +1,18 @@
 /**
  * Carnet de vol : un tampon par destination visitée, et un diplôme de Commandant
- * quand les seize sont réunis. La progression reste dans le navigateur du visiteur.
+ * quand ils sont tous réunis.
+ * Pour ajouter un élément : son id dans PLACES ou EXTRAS, son image img/gen/carnet/<id>.webp. La progression reste dans le navigateur du visiteur.
  */
 import { t, LOCALE, bodyName } from "./i18n.js";
 
 const PLANETS = ["mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"];
 const PLACES = ["voyager-1", "orion-nebula", "pillars-of-creation", "andromeda", "m87-black-hole", "crab-nebula", "trappist-1", "halley"];
-const ALL = [...PLANETS, ...PLACES];
+// Deuxième double page : les ajouts depuis la création du carnet
+const EXTRAS = ["pluto", "lagrange-l2", "carina-nebula", "milky-way-core", "large-magellanic-cloud", "fornax-a", "deep-field", "wormhole", "marguerite"];
+const ALL = [...PLANETS, ...PLACES, ...EXTRAS];
+const SPREADS = [[PLANETS, PLACES], [EXTRAS.slice(0, 8), EXTRAS.slice(8, 16)]];
+/** Tampons qui ne viennent pas d'une simple approche (trou de ver, Marguerite). */
+export const stamp = (id) => window.dispatchEvent(new CustomEvent("solarsys:stamp", { detail: id }));
 const KEY = "solarsys-carnet";
 const stampSrc = (id) => `img/gen/carnet/${id}.webp`;
 
@@ -37,7 +43,12 @@ export function setupCarnet(ctx) {
   const refresh = () => {
     button.innerHTML = `📔 <span>${t("Carnet", "Logbook")} ${count()}/${ALL.length}</span><b>${count()}</b>`;
   };
-  const nameOf = (id) => (PLANETS.includes(id) ? bodyName(id) : ctx.pois.find((p) => p.data.id === id)?.data.name || id);
+  const nameOf = (id) => {
+    if (id === "wormhole") return t("Trou de ver", "Wormhole");
+    if (id === "marguerite") return "Marguerite";
+    return ctx.pois.find((p) => p.data.id === id)?.data.name || bodyName(id);
+  };
+  let spread = 0;
 
   const page = (ids) => ids.map((id) => stamps[id]
     ? `<figure class="stamp"><img src="${stampSrc(id)}" alt=""><figcaption>${nameOf(id)}<small>${new Date(stamps[id]).toLocaleDateString(LOCALE)}</small></figcaption></figure>`
@@ -47,11 +58,12 @@ export function setupCarnet(ctx) {
     const done = count() === ALL.length;
     modal.innerHTML = `<div class="card-box carnet-box">
       <h2>${t("Carnet de vol", "Flight logbook")} · ${count()}/${ALL.length}</h2>
-      <div class="logbook"><div class="logbook-page">${page(PLANETS)}</div><div class="logbook-page">${page(PLACES)}</div></div>
+      <div class="logbook">${SPREADS[spread].map((ids) => `<div class="logbook-page">${page(ids)}</div>`).join("")}</div>
       <p>${done
         ? t("Carnet complet : te voilà Commandant de SolarSys !", "Logbook complete: you are now a SolarSys Commander!")
-        : t("Vole jusqu'à une destination pour obtenir son tampon.", "Fly to a destination to earn its stamp.")}</p>
+        : t("Explore pour obtenir les tampons : destinations, trou de ver… et Marguerite.", "Explore to earn stamps: destinations, the wormhole… and Marguerite.")}</p>
       <div class="carnet-actions">
+        <button type="button" data-action="turn">${spread ? t("← Pages précédentes", "← Previous pages") : t("Pages suivantes →", "Next pages →")}</button>
         ${done ? `<button type="button" data-action="diploma">${t("Mon diplôme", "My diploma")}</button>` : ""}
         <button type="button" data-action="close">${t("Fermer", "Close")}</button>
       </div>
@@ -75,7 +87,7 @@ export function setupCarnet(ctx) {
     g.font = "bold 74px Georgia, serif";
     g.fillText(t("Commandant de SolarSys", "SolarSys Commander"), 600, 170);
     g.font = "34px Georgia, serif";
-    g.fillText(t("Les seize destinations du carnet ont été explorées.", "All sixteen logbook destinations have been explored."), 600, 250);
+    g.fillText(t(`Les ${ALL.length} tampons du carnet sont réunis.`, `All ${ALL.length} logbook stamps have been collected.`), 600, 250);
     const images = await Promise.all(ALL.map((id) => new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
@@ -83,7 +95,9 @@ export function setupCarnet(ctx) {
       img.src = stampSrc(id);
     })));
     g.globalCompositeOperation = "multiply";
-    images.forEach((img, i) => g.drawImage(img, 90 + (i % 4) * 260, 310 + Math.floor(i / 4) * 250, 240, 240));
+    const columns = Math.ceil(Math.sqrt(images.length));
+    const cell = 1100 / columns;
+    images.forEach((img, i) => g.drawImage(img, 50 + cell * 0.05 + (i % columns) * cell, 300 + Math.floor(i / columns) * (1020 / Math.ceil(images.length / columns)), cell * 0.9, cell * 0.9));
     g.globalCompositeOperation = "source-over";
     g.font = "30px Georgia, serif";
     g.fillText(new Date().toLocaleDateString(LOCALE), 600, 1370);
@@ -98,6 +112,7 @@ export function setupCarnet(ctx) {
   modal.addEventListener("click", (e) => {
     const action = e.target.dataset?.action;
     if (e.target === modal || action === "close") close();
+    if (action === "turn") { spread = 1 - spread; open(); }
     if (action === "diploma") diploma().catch((err) => console.warn("Diplôme indisponible:", err));
   });
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
@@ -115,6 +130,8 @@ export function setupCarnet(ctx) {
     hideTimer = setTimeout(() => toast.classList.add("hidden"), 4000);
   };
 
+  window.addEventListener("solarsys:stamp", (e) => { if (ALL.includes(e.detail) && !stamps[e.detail]) award(e.detail); });
+
   refresh();
   // Deux fois par seconde suffisent ; pendant un saut, on ne fait que passer
   setInterval(() => {
@@ -122,11 +139,11 @@ export function setupCarnet(ctx) {
     const here = ctx.position();
     for (const planet of ctx.planets) {
       const id = planet.data.name;
-      if (PLANETS.includes(id) && !stamps[id] && here.distanceTo(planet.mesh.position) < Math.max(300, planet.visualRadius * 16)) return award(id);
+      if (ALL.includes(id) && !stamps[id] && here.distanceTo(planet.mesh.position) < Math.max(300, planet.visualRadius * 16)) return award(id);
     }
     for (const poi of ctx.pois) {
       const id = poi.data.id;
-      if (PLACES.includes(id) && !stamps[id] && here.distanceTo(poi.mesh.position) < poi.interactionRadius) return award(id);
+      if (ALL.includes(id) && !stamps[id] && here.distanceTo(poi.mesh.position) < poi.interactionRadius) return award(id);
     }
   }, 500);
 }

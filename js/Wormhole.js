@@ -7,6 +7,7 @@ import { createGalaxyView } from "./GalaxyView.js";
 import { t } from "./i18n.js";
 import { loadGen } from "./TextureLibrary.js";
 import { sfx } from "./Sfx.js";
+import { stamp } from "./Carnet.js";
 
 const POSITION = [-6500, 5000, -5500];
 const RADIUS = 420;
@@ -104,6 +105,7 @@ export function setupWormhole(ctx) {
   const busy = () => document.body.classList.contains("scripted");
 
   function leave() {
+    if (state === "there") stamp("wormhole"); // tampon au retour, une fois le voyage fait
     view?.close();
     state = null;
     document.body.classList.remove("scripted", "in-galaxy");

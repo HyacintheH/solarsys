@@ -117,3 +117,14 @@ body:not(.compact) #cockpit #ck-flight .hud-pill { padding: 10px 4px; }
 
 /* L’entrée du trou de ver reste dans le pare-brise, au-dessus du tableau de bord */
 body.cockpit:not(.compact) #btn-wormhole { bottom: 46%; }
+
+/* Alarme de turbulences : lueur et voyants rouges */
+body.alarm #cockpit::after {
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    box-shadow: inset 0 0 140px 30px rgba(255, 30, 30, 0.6);
+    animation: cockpit-alarm 1.1s ease-in-out infinite;
+}
+body.alarm #cockpit .ck-screen:not(.big) { box-shadow: inset 0 0 26px rgba(255, 48, 48, 0.55); }
+body.alarm #turbulence-warning { color: #fff; background: rgba(190, 20, 20, 0.92); border-color: #ff6b6b; }
+@keyframes cockpit-alarm { 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { body.alarm #cockpit::after { animation: none; opacity: 0.6; } }
