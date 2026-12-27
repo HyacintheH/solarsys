@@ -445,6 +445,139 @@
           "Hubble Extreme Deep Field"
         ]
       }
+    },
+    {
+      "id": "halley",
+      "name": "Comète de Halley",
+      "subtitle": "La plus célèbre des comètes",
+      "category": "comet",
+      "distanceLabel": "Au-delà de Neptune",
+      "constellation": "Hydre",
+      "type": "Comète périodique",
+      "position": [
+        -9000,
+        -2500,
+        -13000
+      ],
+      "visualRadius": 300,
+      "color": "#9be7ff",
+      "secondaryColor": "#ffffff",
+      "description": "Halley revient près du Soleil environ tous les 76 ans. Son dernier passage date de 1986 ; partie au plus loin en décembre 2023, elle a entamé son retour et repassera en 2061.",
+      "highlights": [
+        "Observée depuis plus de 2 000 ans",
+        "Survolée de près par la sonde Giotto en 1986",
+        "Prochain passage en 2061"
+      ],
+      "telescopes": [],
+      "nasaQueries": {
+        "archive": [
+          "id:PIA17485"
+        ]
+      }
+    },
+    {
+      "id": "trappist-1",
+      "name": "TRAPPIST-1",
+      "subtitle": "Sept mondes autour d'une naine rouge",
+      "category": "system",
+      "distanceLabel": "40 AL",
+      "constellation": "Verseau",
+      "type": "Système planétaire",
+      "position": [
+        -19000,
+        3000,
+        -14000
+      ],
+      "visualRadius": 500,
+      "color": "#ff7a59",
+      "secondaryColor": "#ffd166",
+      "description": "Autour de cette petite étoile rouge tournent sept planètes rocheuses de taille comparable à la Terre. James Webb les étudie pour savoir si certaines ont gardé une atmosphère.",
+      "highlights": [
+        "Sept planètes de taille terrestre annoncées en 2017",
+        "Plusieurs sont dans la zone tempérée de l'étoile",
+        "Une année y dure de 1,5 à 19 jours"
+      ],
+      "telescopes": [
+        "jwst"
+      ],
+      "nasaQueries": {
+        "jwst": [
+          "id:PIA21751",
+          "id:PIA21422",
+          "id:PIA24371",
+          "id:PIA21428",
+          "id:PIA21429"
+        ]
+      }
+    },
+    {
+      "id": "crab-nebula",
+      "name": "Nébuleuse du Crabe",
+      "subtitle": "M1 — Reste de supernova",
+      "category": "remnant",
+      "distanceLabel": "6 500 AL",
+      "constellation": "Taureau",
+      "type": "Reste de supernova et pulsar",
+      "position": [
+        -36000,
+        10000,
+        4000
+      ],
+      "visualRadius": 1700,
+      "color": "#ff8c42",
+      "secondaryColor": "#4cc9f0",
+      "description": "En 1054, des astronomes chinois ont vu apparaître une étoile visible en plein jour. La nébuleuse du Crabe est ce qu'il reste de cette explosion, avec en son cœur un pulsar qui tourne environ 30 fois par seconde.",
+      "highlights": [
+        "Supernova observée en 1054",
+        "Pulsar : environ 30 tours par seconde",
+        "Toujours en expansion"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "id:PIA03606",
+          "id:PIA17563",
+          "id:GSFC_20171208_Archive_e000273",
+          "id:PIA21474",
+          "id:PIA01320"
+        ]
+      }
+    },
+    {
+      "id": "m87-black-hole",
+      "name": "Trou noir M87*",
+      "subtitle": "Le premier photographié",
+      "category": "blackhole",
+      "distanceLabel": "55 millions AL",
+      "constellation": "Vierge",
+      "type": "Trou noir supermassif",
+      "position": [
+        40000,
+        18000,
+        70000
+      ],
+      "visualRadius": 1500,
+      "color": "#ffab40",
+      "secondaryColor": "#fff1c1",
+      "description": "Au centre de la galaxie M87 se cache un trou noir de 6,5 milliards de fois la masse du Soleil. En 2019, l'Event Horizon Telescope en a publié la première image : un anneau de lumière autour d'une ombre.",
+      "highlights": [
+        "6,5 milliards de masses solaires",
+        "Première image d'un trou noir, en 2019",
+        "Propulse un jet de matière de plusieurs milliers d'années-lumière"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "id:PIA23122",
+          "id:PIA16695",
+          "id:PIA13168",
+          "id:PIA16697"
+        ]
+      }
     }
   ]
 }

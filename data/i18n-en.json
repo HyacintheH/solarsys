@@ -193,6 +193,54 @@
         "About 17 km every second",
         "A golden record for any neighbours out there"
       ]
+    },
+    "halley": {
+      "name": "Halley's Comet",
+      "subtitle": "The most famous comet",
+      "distanceLabel": "Beyond Neptune",
+      "type": "Periodic comet",
+      "description": "Halley returns close to the Sun roughly every 76 years. Its last visit was in 1986; after reaching its farthest point in December 2023 it has started back and will return in 2061.",
+      "highlights": [
+        "Recorded for more than 2,000 years",
+        "Visited up close by the Giotto probe in 1986",
+        "Next visit in 2061"
+      ]
+    },
+    "trappist-1": {
+      "name": "TRAPPIST-1",
+      "subtitle": "Seven worlds around a red dwarf",
+      "distanceLabel": "40 ly",
+      "type": "Planetary system",
+      "description": "Seven rocky, roughly Earth-sized planets circle this small red star. James Webb is studying them to find out whether any has kept an atmosphere.",
+      "highlights": [
+        "Seven Earth-sized planets announced in 2017",
+        "Several sit in the star's temperate zone",
+        "A year there lasts 1.5 to 19 days"
+      ]
+    },
+    "crab-nebula": {
+      "name": "Crab Nebula",
+      "subtitle": "M1 — Supernova remnant",
+      "distanceLabel": "6,500 ly",
+      "type": "Supernova remnant and pulsar",
+      "description": "In 1054, Chinese astronomers saw a new star bright enough to be seen in daylight. The Crab Nebula is what remains of that explosion, with a pulsar at its heart spinning about 30 times a second.",
+      "highlights": [
+        "Supernova recorded in 1054",
+        "Pulsar: about 30 turns per second",
+        "Still expanding"
+      ]
+    },
+    "m87-black-hole": {
+      "name": "M87* Black Hole",
+      "subtitle": "The first ever imaged",
+      "distanceLabel": "55 million ly",
+      "type": "Supermassive black hole",
+      "description": "At the centre of galaxy M87 sits a black hole 6.5 billion times the mass of the Sun. In 2019 the Event Horizon Telescope released its first image: a ring of light around a shadow.",
+      "highlights": [
+        "6.5 billion solar masses",
+        "First image of a black hole, in 2019",
+        "Fires a jet of matter thousands of light-years long"
+      ]
     }
   }
 }

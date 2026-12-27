@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.8",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Quatre nouvelles destinations",
+   "items": [
+    "La comète de Halley, les sept planètes de TRAPPIST-1, la nébuleuse du Crabe et son pulsar, et le trou noir M87*."
+   ]
+  },
+  "en": {
+   "title": "Four new destinations",
+   "items": [
+    "Halley's Comet, the seven planets of TRAPPIST-1, the Crab Nebula and its pulsar, and the M87* black hole."
+   ]
+  }
+ },
+ {
   "version": "3.7",
   "date": "2026-12-27",
   "fr": {
