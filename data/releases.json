@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.17",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Des galaxies en relief",
+   "items": [
+    "Les galaxies et les nébuleuses ont désormais de l’épaisseur : tournez autour."
+   ]
+  },
+  "en": {
+   "title": "Galaxies in 3D",
+   "items": [
+    "Galaxies and nebulae now have real depth: fly around them."
+   ]
+  }
+ },
+ {
   "version": "3.16",
   "date": "2026-12-27",
   "fr": {
