@@ -11,6 +11,7 @@ import { NasaGallery } from "./NasaGallery.js";
 import { LaunchSequence } from "./LaunchSequence.js";
 import { setupMobile } from "./Mobile.js";
 import { setupRadio } from "./Radio.js";
+import { setupMarguerite } from "./Marguerite.js";
 import { LaunchAudio } from "./LaunchAudio.js";
 import { upgrade, loadWithFallback } from "./TextureLibrary.js";
 import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
@@ -47,6 +48,7 @@ let deepSpace = null;
 let nasaGallery = null;
 let launchSequence = null;
 let launchAudio = null;
+let lostCow = null;
 let destinationsData = { telescopes: {}, destinations: [] };
 
 let cameraMode = "pilot"; // "pilot" (vaisseau) | "orbit" (caméra libre SolarSys)
@@ -179,6 +181,7 @@ function init() {
       highlightMenuButton("poi", l2.data.id);
     }
     setupRadio(getExploreContext());
+    lostCow = setupMarguerite(getExploreContext());
     applyDebugParams();
   });
 
@@ -1225,6 +1228,7 @@ function animate() {
 
   updateShipHudAndProximity();
   updateLabelsPosition();
+  lostCow?.update(dt);
 
   if (cameraMode === "orbit") {
     if (focusedPlanet) {

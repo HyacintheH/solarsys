@@ -9,7 +9,7 @@ export const TOUR_SECONDS = 11;
 const PAD_TOP = 2.75;
 const { smoothstep, lerp } = THREE.MathUtils;
 
-function buildCow(spotted = true) {
+export function buildCow(spotted = true) {
   const cow = new THREE.Group();
   const white = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.9 });
   const brown = new THREE.MeshStandardMaterial({ color: 0x3b2a20, roughness: 0.9 });

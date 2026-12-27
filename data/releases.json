@@ -1,5 +1,23 @@
 [
  {
+  "version": "2.9",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Où est Marguerite ?",
+   "items": [
+    "La vache s'est perdue dans le système solaire : un indice, « tu chauffes, tu refroidis », et c'est parti.",
+    "Un diplôme à ton nom pour qui la retrouve."
+   ]
+  },
+  "en": {
+   "title": "Where is Marguerite?",
+   "items": [
+    "The cow is lost in the solar system: one clue, warmer or colder, off you go.",
+    "A diploma with your name for whoever finds her."
+   ]
+  }
+ },
+ {
   "version": "2.8",
   "date": "2026-12-27",
   "fr": {
