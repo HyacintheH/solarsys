@@ -1,5 +1,25 @@
 [
  {
+  "version": "3.21",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "Un matin en Normandie",
+   "items": [
+    "Le décor du décollage est refait : lumière dorée, bocage, haies et collines à l'horizon.",
+    "Nouveau portique de lancement, maisons à colombages et pas de tir en béton.",
+    "L'écran d'accueil dégage la fusée."
+   ]
+  },
+  "en": {
+   "title": "A morning in Normandy",
+   "items": [
+    "The lift-off scenery has been rebuilt: golden light, hedgerows and hills on the horizon.",
+    "New launch tower, half-timbered houses and concrete launch pad.",
+    "The welcome screen no longer hides the rocket."
+   ]
+  }
+ },
+ {
   "version": "3.20",
   "date": "2026-12-27",
   "fr": {

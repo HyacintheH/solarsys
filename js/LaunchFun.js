@@ -11,7 +11,7 @@ const { smoothstep, lerp } = THREE.MathUtils;
 
 export function buildCow(spotted = true) {
   const cow = new THREE.Group();
-  const white = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.9 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.9, emissive: 0x45433e });
   const brown = new THREE.MeshStandardMaterial({ color: 0x3b2a20, roughness: 0.9 });
   const pink = new THREE.MeshStandardMaterial({ color: 0xe8a0a0, roughness: 0.8 });
   const box = (w, h, d, mat, x, y, z, parent = cow) => {
