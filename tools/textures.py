@@ -132,30 +132,85 @@ def tile(name, bump=True):
         save(np.repeat(rough[..., None], 3, axis=2), "hull-rough")
 
 
-def keyed(name, size, wrap=False):
-    """Découpe un fond magenta uni (#FF00FF) : horizon et planche d'arbres du décollage."""
-    im = source(name)
-    if not im:
-        return
-    # On garde la bande du bas, au format voulu, sans écraser une image trop haute
-    band = im.width * size[1] // size[0]
-    if im.height > band:
-        im = im.crop((0, im.height - band, im.width, im.height))
-    a = arr(im, size)
+def key_magenta(im):
+    """RGBA à partir d'une image sur fond magenta uni (#FF00FF)."""
+    a = np.asarray(im.convert("RGB"), np.float32).copy()
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     excess = np.clip(np.minimum(r, b) - g, 0, 255)
     alpha = 1 - smooth(30, 110, excess)
     a[..., 0] = r - excess * (r > g)  # retire le liseré magenta
     a[..., 2] = b - excess * (b > g)
-    if wrap:
-        rgba = wrap_axis(np.dstack([a, alpha * 255]), 1, 0.06)
-    else:
-        rgba = np.dstack([a, alpha * 255])
-    if name == "horizon":  # trouée vers la Manche au milieu du panorama
-        u = np.linspace(0, 1, rgba.shape[1])
-        rgba[..., 3] *= smooth(0.04, 0.12, np.abs(u - 0.5))[None, :]
-    im = Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA")
-    save(im.resize(size, Image.LANCZOS), name, 86)
+    return np.dstack([a, alpha * 255])
+
+
+def save_rgba(rgba, name, q=86):
+    """Étale les couleurs sous la transparence : pas de liseré sombre dans les mipmaps."""
+    rgb, alpha = rgba[..., :3].copy(), rgba[..., 3] / 255
+    solid = alpha > 0.5
+    for radius in (4, 16, 64):
+        weight = lowpass(solid.astype(np.float32), radius)
+        spread = lowpass(rgb * solid[..., None], radius) / np.maximum(weight, 1e-4)[..., None]
+        todo = ~solid & (weight > 0.01)
+        rgb[todo] = spread[todo]
+        solid = solid | todo
+    rgb[~solid] = rgba[..., :3][alpha > 0.5].mean(axis=0)
+    out = np.clip(np.dstack([rgb, alpha * 255]) + 0.5, 0, 255).astype(np.uint8)
+    path = OUT / f"{name}.webp"
+    Image.fromarray(out, "RGBA").save(path, "WEBP", quality=q, method=5, exact=True)
+    print(f"{path.relative_to(ROOT)}  {out.shape[1]}x{out.shape[0]}  {path.stat().st_size // 1024} Ko")
+
+
+def horizon():
+    """Panorama : la bande du bas au format 8:1, voilée d'un peu de brume au loin."""
+    im = source("horizon")
+    if not im:
+        return
+    im = im.crop((0, max(0, im.height - im.width // 8), im.width, im.height))
+    rgba = key_magenta(im.resize((4096, 512), Image.LANCZOS))
+    haze = (0.42 * (1 - smooth(0.45, 0.95, np.linspace(0, 1, 512))))[:, None, None]
+    rgba[..., :3] = rgba[..., :3] * (1 - haze) + np.array([200, 205, 205], np.float32) * haze
+    save_rgba(rgba, "horizon")
+
+
+def trees():
+    """Quatre arbres détourés puis rangés chacun dans sa case de 512 px."""
+    im = source("trees-atlas")
+    if not im:
+        return
+    rgba = key_magenta(im)
+    # au contour des feuilles, il reste un voile rosé du fond : on le ramène vers le vert
+    edge = lowpass((rgba[..., 3] / 255).astype(np.float32), 3) < 0.9
+    green = rgba[..., 1][edge]
+    rgba[..., 0][edge] = np.minimum(rgba[..., 0][edge], green * 1.08)
+    rgba[..., 2][edge] = np.minimum(rgba[..., 2][edge], green * 0.8)
+    solid = rgba[..., 3] > 128
+    columns = np.flatnonzero(solid.sum(axis=0) > 3)
+    runs = np.split(columns, np.flatnonzero(np.diff(columns) > 12) + 1)
+    runs = [r for r in runs if len(r) > 60]
+    if len(runs) != 4:
+        print(f"trees-atlas : 4 arbres attendus, {len(runs)} trouvés")
+        return
+    atlas = Image.new("RGBA", (2048, 512))
+    for k, run in enumerate(runs):
+        cut = rgba[:, run[0]:run[-1] + 1]
+        rows = np.flatnonzero((cut[..., 3] > 128).sum(axis=1) > 3)
+        tree = Image.fromarray(np.clip(cut[rows[0]:rows[-1] + 1], 0, 255).astype(np.uint8), "RGBA")
+        if k == 3:  # la haie garde de l'air au-dessus : elle reste basse dans le paysage
+            size = (504, 370)
+        else:
+            f = min(504 / tree.width, 508 / tree.height)
+            size = (round(tree.width * f), round(tree.height * f))
+        tree = tree.resize(size, Image.LANCZOS)
+        atlas.paste(tree, (k * 512 + (512 - size[0]) // 2, 512 - size[1]))
+    save_rgba(np.asarray(atlas, np.float32), "trees-atlas")
+
+
+def facade():
+    """Façade à colombages : on retire le bas du pignon, puis on ramène au carré."""
+    im = source("colombage")
+    if im:
+        im = im.crop((0, round(im.height * 0.077), im.width, im.height))
+        save(im.convert("RGB").resize((1024, 1024), Image.LANCZOS), "colombage", 84)
 
 
 def plain(name, size, q=82):
@@ -196,10 +251,10 @@ if __name__ == "__main__":
     for n in ("grass", "hull", "heatshield", "asteroid", "stone"):
         tile(n)
     plain("terrain", (2048, 2048), 86)
-    keyed("horizon", (4096, 512), wrap=True)
-    keyed("trees-atlas", (2048, 512))
-    plain("colombage", (1024, 768), 86)
-    plain("pad-concrete", (2048, 2048), 84)
+    horizon()
+    trees()
+    facade()
+    plain("pad-concrete", (1536, 1536), 78)
     plain("orbit-view", (2048, 2048))
     planets()
     print(f"total : {sum(p.stat().st_size for p in OUT.rglob('*.webp')) / 1e6:.1f} Mo")

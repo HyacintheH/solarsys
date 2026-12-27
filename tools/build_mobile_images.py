@@ -12,7 +12,7 @@ for f in sorted(root.rglob("*.webp")):
         continue
     out = root / "sm" / f.relative_to(root)
     out.parent.mkdir(parents=True, exist_ok=True)
-    im.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(out, "WEBP", quality=86, method=6)
+    im.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(out, "WEBP", quality=86, method=6, exact=True)
     made.append(f.relative_to(root).with_suffix("").as_posix())
     before += f.stat().st_size
     after += out.stat().st_size

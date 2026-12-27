@@ -105,7 +105,7 @@ function instanced(scene, geo, mat, items) {
     dummy.scale.set(it.w, it.h, it.w);
     dummy.updateMatrix();
     mesh.setMatrixAt(i, dummy.matrix);
-    mesh.setColorAt(i, color.setHSL(between(0.09, 0.22), 0.35, between(0.68, 0.9)));
+    mesh.setColorAt(i, color.setHSL(between(0.09, 0.2), 0.4, between(0.82, 0.98)));
   });
   scene.add(mesh);
   return mesh;
@@ -214,23 +214,31 @@ export function buildHorizon(scene) {
       ctx.fill();
     });
     ridge(440, 20, "#4f6c49", 900, 8);
-    // Trouée vers la Manche (u = 0,5)
-    ctx.globalCompositeOperation = "destination-out";
-    const gap = ctx.createLinearGradient(w * 0.38, 0, w * 0.62, 0);
-    gap.addColorStop(0, "rgba(0,0,0,0)");
-    gap.addColorStop(0.3, "#000");
-    gap.addColorStop(0.7, "#000");
-    gap.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = gap;
-    ctx.fillRect(w * 0.38, 0, w * 0.24, h);
   });
-  const mat = new THREE.MeshBasicMaterial({ map, transparent: true, side: THREE.BackSide, depthWrite: false, fog: false });
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(1350, 1350, 260, 96, 1, true), mat);
-  mesh.position.y = 60;
+  // Un arc ouvert au nord (la Manche), aux extrémités fondues
+  const geo = new THREE.CylinderGeometry(1350, 1350, 178, 120, 1, true, Math.PI + 0.5, Math.PI * 2 - 1);
+  const uv = geo.attributes.uv;
+  const rgba = new Float32Array(uv.count * 4).fill(1);
+  for (let i = 0; i < uv.count; i++) {
+    rgba[i * 4 + 3] = smoothstep(Math.min(uv.getX(i), 1 - uv.getX(i)), 0, 0.07);
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(rgba, 4));
+  const options = { repeat: [5, 1] };
+  map.wrapS = THREE.MirroredRepeatWrapping; // raccord invisible d'une copie à l'autre
+  map.repeat.set(...options.repeat);
+  const mat = new THREE.MeshBasicMaterial({
+    map, vertexColors: true, transparent: true, side: THREE.BackSide,
+    depthWrite: false, fog: false, toneMapped: false,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.y = 44;
   mesh.renderOrder = -1;
   mesh.userData.noShadow = true;
   scene.add(mesh);
-  upgrade(mat, "map", "horizon");
+  upgrade(mat, "map", "horizon", options, (tex) => {
+    tex.wrapS = THREE.MirroredRepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping; // sinon le pré du bas déborde en haut
+  });
   return mesh;
 }
 
@@ -282,6 +290,7 @@ function houseMaterials() {
 }
 
 export function buildHouse(w, h, d) {
+  h = Math.max(h, w * 0.95); // deux étages : la façade n'est pas écrasée
   houseKit ||= houseMaterials();
   const { wall, roof, brick } = houseKit;
   const house = new THREE.Group();
