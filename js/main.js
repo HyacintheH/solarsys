@@ -13,6 +13,7 @@ import { setupMobile } from "./Mobile.js";
 import { setupRadio } from "./Radio.js";
 import { setupMarguerite } from "./Marguerite.js";
 import { setupPostcard } from "./Postcard.js";
+import { setupCarnet } from "./Carnet.js";
 import { Hyperspace } from "./Hyperspace.js";
 import { LaunchAudio } from "./LaunchAudio.js";
 import { upgrade, loadWithFallback } from "./TextureLibrary.js";
@@ -188,6 +189,7 @@ function init() {
     setupRadio(getExploreContext());
     lostCow = setupMarguerite(getExploreContext());
     setupPostcard(getExploreContext());
+    setupCarnet(getExploreContext());
     applyDebugParams();
   });
 
