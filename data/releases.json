@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.23",
+  "date": "2026-12-27",
+  "fr": {
+   "title": "De belles Normandes",
+   "items": [
+    "Marguerite et ses copines ne sont plus en cubes : formes rondes, robe bringée et lunettes autour des yeux."
+   ]
+  },
+  "en": {
+   "title": "Proper Norman cows",
+   "items": [
+    "Marguerite and friends are no longer made of cubes: rounded shapes, brindle coat and patches around the eyes."
+   ]
+  }
+ },
+ {
   "version": "3.22",
   "date": "2026-12-27",
   "fr": {
