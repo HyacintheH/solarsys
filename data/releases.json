@@ -3,21 +3,25 @@
   "version": "3.30",
   "date": "2026-12-28",
   "fr": {
-   "title": "Des distances cohérentes",
+   "title": "Des systèmes et des distances cohérentes",
    "items": [
     "Une barre de chargement s'affiche pendant la préparation du décor.",
     "La Normandie se charge en premier, le reste de l'univers ensuite.",
     "Au-delà du système solaire, une même règle (logarithmique) place les destinations : l'ordre des distances est enfin respecté.",
-    "TRAPPIST-1 : une petite étoile, des planètes plus petites et des orbites aux écarts réels."
+    "TRAPPIST-1 : une petite étoile, des planètes plus petites et des orbites aux écarts réels.",
+    "Un menu « Systèmes » : le système solaire et TRAPPIST-1, dont on visite les sept planètes.",
+    "L'observatoire L2 accompagne désormais la Terre, à sa vraie place."
    ]
   },
   "en": {
-   "title": "Consistent distances",
+   "title": "Star systems and consistent distances",
    "items": [
     "A loading bar shows while the scenery is being prepared.",
     "Normandy loads first, the rest of the universe afterwards.",
     "Beyond the Solar System, one logarithmic rule now places every destination, so their order is finally right.",
-    "TRAPPIST-1: a small star, smaller planets and orbits with their real spacing."
+    "TRAPPIST-1: a small star, smaller planets and orbits with their real spacing.",
+    "A “Systems” menu: the Solar System and TRAPPIST-1, whose seven planets you can visit.",
+    "The L2 observatory now travels with Earth, where it belongs."
    ]
   }
  },

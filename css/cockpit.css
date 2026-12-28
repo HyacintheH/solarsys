@@ -47,6 +47,8 @@
 #cockpit .menu-fold { width: calc(50% - 3px); padding: 6px 2px; font-size: 9px; }
 #cockpit .menu-group { flex-flow: row wrap; justify-content: center; gap: 6px; }
 #cockpit .menu-group[hidden] { display: none; }
+#cockpit .system-group { flex-flow: row wrap; justify-content: center; gap: 6px; }
+#cockpit .system-group[hidden] { display: none; }
 #cockpit .menu-section-title { margin: 4px 0 0; }
 #cockpit .planet-btn { width: 44px; height: 44px; }
 #cockpit .poi-btn { width: calc(50% - 3px); padding: 5px 4px; }

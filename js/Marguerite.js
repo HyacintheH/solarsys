@@ -57,8 +57,10 @@ export function setupMarguerite(ctx) {
       return planet.visualRadius * 2 + 100;
     }
     const poi = ctx.pois.find((p) => p.data.id === spot.poi);
-    cow.position.copy(poi.mesh.position).add(new THREE.Vector3(-420, -160, -520));
-    return 260;
+    // Près de L2, petit et proche de la Terre, elle se serre contre la station
+    const scale = poi.nearEarth ? 0.12 : 1;
+    cow.position.copy(poi.mesh.position).add(new THREE.Vector3(-420, -160, -520).multiplyScalar(scale));
+    return 260 * scale;
   };
 
   const stop = () => {
