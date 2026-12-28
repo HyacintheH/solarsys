@@ -6,9 +6,9 @@
 3. Menu « Sitemaps » → `sitemap.xml`.
 
 ## Textes prêts à adapter
-- YouTube Short (vidéo du décollage) : « Décollage depuis la Normandie… puis tout le système solaire. Essayez : solarsys.netlify.app »
+- YouTube Short (vidéo du décollage) : « Décollage depuis la Normandie… puis tout l’univers. Essayez : solarsys.netlify.app »
 - Reddit (r/InternetIsBeautiful, r/threejs, r/space selon leurs règles) :
-  “I wrote a solar system simulator by hand years ago and recently expanded it with AI: you lift off from Normandy and fly to nebulae. Feedback welcome.”
-- Hacker News : « Show HN: Fly a spaceship through the solar system in your browser »
+  “Years ago I wrote a solar system simulator by hand; AI recently helped it grow into a universe explorer: lift off from Normandy and fly to nebulae. Feedback welcome.”
+- Hacker News : « Show HN: Fly a spaceship across the universe in your browser »
 
 Lis les règles de chaque communauté avant de publier.

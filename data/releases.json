@@ -1,5 +1,23 @@
 [
  {
+  "version": "3.30",
+  "date": "2026-12-28",
+  "fr": {
+   "title": "Décollage sans attendre dans le noir",
+   "items": [
+    "Une barre de chargement s'affiche pendant la préparation du décor.",
+    "La Normandie se charge en premier, le reste de l'univers ensuite."
+   ]
+  },
+  "en": {
+   "title": "No more waiting in the dark",
+   "items": [
+    "A loading bar shows while the scenery is being prepared.",
+    "Normandy loads first, the rest of the universe afterwards."
+   ]
+  }
+ },
+ {
   "version": "3.29",
   "date": "2026-12-28",
   "fr": {

@@ -23,7 +23,7 @@ import { setupAsteroidRush } from "./AsteroidRush.js";
 import { Atmosphere } from "./Atmosphere.js";
 import { Hyperspace } from "./Hyperspace.js";
 import { LaunchAudio } from "./LaunchAudio.js";
-import { upgrade, loadWithFallback } from "./TextureLibrary.js";
+import { upgrade, loadWithFallback, preload } from "./TextureLibrary.js";
 import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
 
 // --- CONFIGURATION ---
@@ -190,8 +190,20 @@ function init() {
   // Événements souris pour orienter le vaisseau en mode pilotage
   setupPilotMouseLook(renderer.domElement);
 
-  // Chargement asynchrone des planètes + destinations espace profond
-  Promise.all([loadPlanets(), loadDestinations()]).then(() => {
+  // D'abord le décor du départ, derrière la barre de chargement ; ensuite seulement
+  // les planètes et l'espace profond, pendant que le visiteur découvre la Normandie
+  const decor = preload(
+    ["horizon", "trees-atlas", "pad-concrete", "colombage", "terrain", "grass", "cloud-1", "cloud-2", "cloud-3", "cloud-4"],
+    (p) => window.boot?.progress(p)
+  );
+  const patience = new Promise((resolve) => setTimeout(resolve, 9000)); // réseau très lent
+  const ready = Promise.race([decor, patience]).then(
+    // deux images dessinées avant de lever le voile
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  );
+  ready.then(() => window.boot?.done());
+
+  ready.then(() => Promise.all([loadPlanets(), loadDestinations()])).then(() => {
     setupUI();
     createLabels();
     setViewMode(viewMode);
@@ -938,7 +950,7 @@ function setupUI() {
   const brand = document.createElement("div");
   brand.className = "menu-brand";
   const logo = document.createElement("img");
-  logo.src = "img/logo.png";
+  logo.src = "img/logo-small.webp";
   logo.alt = "";
   brand.append(logo, "SOLARSYS");
   brand.title = t("Retourner au Système Solaire", "Back to the Solar System");
