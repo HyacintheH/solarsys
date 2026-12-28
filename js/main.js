@@ -6,6 +6,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { Planet } from "./Planet.class.js";
 import { Spaceship } from "./Ship.class.js";
+import { createOrbit } from "./Orbite.js";
 import { setupCockpit } from "./Cockpit.js";
 import { DeepSpace } from "./DeepSpace.js";
 import { NasaGallery } from "./NasaGallery.js";
@@ -40,6 +41,7 @@ const planetsList = [
 ];
 
 let isPaused = false;
+let orbit = null; // mise en orbite terrestre après le décollage
 let timeScale = 1.0;
 let daysIncrement = 0;
 let simDate = new Date();
@@ -173,6 +175,7 @@ function init() {
   spaceship = new Spaceship(renderer);
   spaceship.attachToScene(scene);
   hyperspace = new Hyperspace(scene);
+  orbit = createOrbit(spaceship);
 
   // Audio procédural & séquence de décollage vertical depuis la Normandie vers l'espace
   launchAudio = new LaunchAudio();
@@ -341,6 +344,7 @@ function onLaunchComplete() {
   onWindowResize();
   lastFrameTime = performance.now();
   setCameraMode("pilot");
+  orbit?.start();
   if (spaceship) spaceship.updateChaseCamera(camera, 1);
 }
 
@@ -916,7 +920,8 @@ function travelToExoplanet(system, body) {
 // Ce qui bouge vite (L2, planètes d'un autre système) emmène le vaisseau avec lui
 const followed = { object: null, last: new THREE.Vector3(), now: new THREE.Vector3() };
 function followTarget() {
-  const object = activeTarget?.follow ? activeTarget.object3D : null;
+  // En orbite, c'est l'orbite qui place le vaisseau
+  const object = activeTarget?.follow && !(orbit?.active && cameraMode === "pilot") ? activeTarget.object3D : null;
   if (!object) {
     followed.object = null;
     return;
@@ -1509,10 +1514,12 @@ function animate() {
   // --- VAISSEAU & ESPACE PROFOND ---
   const modalOpen = nasaGallery && nasaGallery.isOpen;
   if (spaceship) {
+    if (asteroidRush?.active || blackHole?.active) orbit.stop();
     if (asteroidRush?.active) asteroidRush.update(dt);
     else if (blackHole?.active) blackHole.update(dt);
     else {
       spaceship.update(dt, cameraMode === "pilot" && !modalOpen);
+      orbit.step(dt, planetObjects.find((p) => p.data.name === "earth"), camera);
       if (cameraMode === "pilot") {
         spaceship.updateChaseCamera(camera, dt);
       }
