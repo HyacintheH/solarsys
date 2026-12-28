@@ -1,6 +1,6 @@
 /**
  * Le spectacle avant et pendant le décollage : tour des environs, oiseaux,
- * vaches normandes (dont Marguerite, qui s'est trompée de pâture) et légendes.
+ * vaches normandes qui cherchent Marguerite (on l'aperçoit dans l'espace) et légendes.
  */
 import * as THREE from "three";
 import { t as tr } from "./i18n.js";
@@ -58,17 +58,29 @@ export class LaunchFun {
       return cow;
     });
 
+    // Les copines : elles fouillent le pas de tir, le nez au sol
+    this.searchers = [[0.05, 19, 1], [1.35, 23, -1], [2.6, 18, 1], [3.9, 22, -1]].map(([angle, radius, dir], i) => {
+      const cow = buildCow(i % 2 === 0, i + 1);
+      cow.scale.setScalar(1.35);
+      cow.userData.search = { angle, radius, dir };
+      this.group.add(cow);
+      return cow;
+    });
+
+    // Marguerite, déjà là-haut : elle n'apparaît qu'en sortant de l'atmosphère
     this.marguerite = buildCow();
     this.group.add(this.marguerite);
+    // Toujours dans la scène (intensité seule) : ajouter une lumière en vol ferait recompiler les shaders
+    this.lamp = new THREE.PointLight(0xfff2d8, 0, 30, 0);
+    this.group.add(this.lamp);
     this.reset();
   }
 
   reset() {
     this.scared = 0;
-    this.marguerite.position.set(-12, PAD_TOP, -15);
-    this.marguerite.rotation.set(0, -0.7, 0);
-    this.marguerite.scale.setScalar(1.6);
-    this.marguerite.visible = true;
+    this.walk = 0;
+    this.marguerite.visible = false;
+    this.lamp.intensity = 0;
     this.say("");
   }
 
@@ -98,7 +110,28 @@ export class LaunchFun {
     camera.lookAt(churchLook.lerp(orbitLook, mix));
   }
 
-  update(dt, { time, t, altY, camera, touring, tourTime }) {
+  /** Marguerite traverse le champ en culbutant, puis file au loin. */
+  floatMarguerite(t, time, camera) {
+    const m = this.marguerite;
+    m.visible = t > 0.58 && t < 0.93;
+    this.lamp.intensity = m.visible ? 2.2 : 0;
+    if (!m.visible) return;
+    const k = (t - 0.58) / 0.35;
+    const depth = 45 + k * k * 110;
+    const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * depth;
+    const halfW = halfH * camera.aspect;
+    camera.updateMatrixWorld();
+    m.position.set(
+      halfW * lerp(0.8, 0.28, smoothstep(k, 0, 0.7)),
+      halfH * (lerp(0.2, 0.52, k) + Math.sin(time * 2) * 0.02),
+      -depth);
+    camera.localToWorld(m.position);
+    this.lamp.position.copy(m.position).lerp(camera.position, 8 / depth).y += 5;
+    m.rotation.set(time * 0.9, time * 0.6, time * 0.7);
+    m.scale.setScalar(camera.aspect < 1 ? 2.2 : 3.2);
+  }
+
+  update(dt, { time, t, camera, touring, tourTime }) {
     // Les oiseaux s'égaillent dès l'allumage
     if (t > 0.02) this.scared = Math.min(6, this.scared + dt);
     this.birds.forEach((bird) => {
@@ -119,33 +152,33 @@ export class LaunchFun {
       head.rotation.z += (look - head.rotation.z) * Math.min(1, dt * 3);
     });
 
-    const m = this.marguerite;
-    if (t > 0.1) {
-      // Aspirée par le décollage : elle tourbillonne à côté de la fusée
-      const k = smoothstep(t, 0.1, 0.17);
-      // À droite de la fusée, quel que soit l'angle de la caméra
-      const a = Math.atan2(camera.position.z, camera.position.x);
-      const side = camera.aspect < 1 ? 7 : 11;
-      m.position.set(
-        lerp(-12, Math.sin(a) * side, k),
-        Math.max(PAD_TOP, altY - 1 - (1 - k) * 9 + Math.sin(time * 2) * 1.5),
-        lerp(-15, -Math.cos(a) * side, k));
-      m.rotation.x += dt * 1.6;
-      m.rotation.z += dt * 1.1;
-      m.visible = t < 0.93;
-    } else {
-      m.userData.head.rotation.z = t > 0.02 ? 0.4 : Math.sin(time * 1.8) * 0.15;
-    }
+    // Recherche : elles tournent autour de la fusée, puis s'arrêtent pour la regarder partir
+    const leaving = t > 0.02;
+    if (!leaving) this.walk += dt;
+    this.searchers.forEach((cow, i) => {
+      const { angle, radius, dir } = cow.userData.search;
+      const a = angle + dir * this.walk * 0.09;
+      const step = leaving ? 0 : Math.abs(Math.sin(time * 5 + i * 1.7)) * 0.12;
+      cow.position.set(Math.cos(a) * radius, PAD_TOP + step, Math.sin(a) * radius);
+      cow.rotation.y = -a - dir * Math.PI / 2;
+      // Le nez au sol, avec de temps en temps un coup d'œil à la ronde
+      const peek = smoothstep(Math.sin(time * 1.1 + i * 1.9), 0.4, 0.8);
+      const head = cow.userData.head;
+      head.rotation.z += ((leaving ? 0.55 : lerp(-1.1, 0.15, peek)) - head.rotation.z) * Math.min(1, dt * 3);
+      head.rotation.y = leaving ? 0 : Math.sin(time * 2.2 + i) * 0.45 * peek;
+    });
+
+    this.floatMarguerite(t, time, camera);
 
     let line = "";
     if (touring) {
       if (tourTime < 3.6) line = tr("🔔 Sées sonne les cloches. Personne n'a prévenu les pigeons.", "🔔 The bells of Sées are ringing. Nobody warned the pigeons.");
-      else if (tourTime < 7.4) line = tr("🐄 Tiens, Marguerite broute sur le pas de tir.", "🐄 Oh look, Marguerite the cow is grazing on the launch pad.");
-      else line = tr("👨‍🌾 « Ça va décoller ? » « P'têt ben qu'oui, p'têt ben qu'non. »", "👨‍🌾 “Will it take off?” “Maybe yes, maybe no.” (Very Norman.)");
+      else if (tourTime < 7.4) line = tr("🐄 Les vaches cherchent Marguerite. Personne ne l'a vue depuis la traite.", "🐄 The cows are looking for Marguerite. Nobody has seen her since milking.");
+      else line = tr("👨‍🌾 « Elle est pas là-haut, des fois ? » « P'têt ben qu'oui, p'têt ben qu'non. »", "👨‍🌾 “Could she be up there?” “Maybe yes, maybe no.” (Very Norman.)");
     } else if (t > 0.13 && t < 0.46) {
-      line = tr("🐄 MEUUUH ! (Marguerite n'avait pas de billet.)", "🐄 MOOOO! (Marguerite did not have a ticket.)");
-    } else if (t > 0.62 && t < 0.88) {
-      line = tr("🛰️ Première vache normande en orbite. La crémière est inquiète.", "🛰️ First Norman cow in orbit. The dairy is worried.");
+      line = tr("🐄 MEUUUH ! (Traduction : « Si tu la vois, préviens-nous. »)", "🐄 MOOOO! (Translation: “If you see her, let us know.”)");
+    } else if (t >= 0.61 && t < 0.9) {
+      line = tr("🛰️ Là, qui flotte : Marguerite ! Retrouve-la avec le bouton 🐄.", "🛰️ Floating over there: Marguerite! Track her down with the 🐄 button.");
     }
     this.say(line);
   }

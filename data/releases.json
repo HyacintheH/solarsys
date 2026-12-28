@@ -1,6 +1,6 @@
 [
  {
-  "version": "3.31",
+  "version": "3.32",
   "date": "2026-12-28",
   "fr": {
    "title": "Proxima et Kepler-90",
@@ -16,6 +16,24 @@
     "Proxima Centauri, the nearest star, with its planets b and d.",
     "Kepler-90 and its eight planets, from small scorched worlds to giants.",
     "Two new stamps in the logbook."
+   ]
+  }
+ },
+ {
+  "version": "3.31",
+  "date": "2026-12-28",
+  "fr": {
+   "title": "Où est passée Marguerite ?",
+   "items": [
+    "Nouvelle intro : Marguerite ne décolle plus, le troupeau la cherche autour du pas de tir.",
+    "On l'aperçoit qui flotte dans l'espace : à vous de la retrouver avec le bouton 🐄."
+   ]
+  },
+  "en": {
+   "title": "Where did Marguerite go?",
+   "items": [
+    "New intro: Marguerite no longer takes off, the herd looks for her around the launch pad.",
+    "You catch a glimpse of her floating in space: find her with the 🐄 button."
    ]
   }
  },

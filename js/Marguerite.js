@@ -1,5 +1,5 @@
 /**
- * Où est Marguerite ? La vache du décollage s'est perdue : un indice, « tu chauffes, tu gèles »,
+ * Où est Marguerite ? La vache que le troupeau cherche dans l'intro : un indice, « tu chauffes, tu gèles »,
  * et un diplôme pour qui la retrouve.
  */
 import * as THREE from "three";
@@ -83,7 +83,7 @@ export function setupMarguerite(ctx) {
     cow.visible = true;
     place();
     button.classList.add("active");
-    panel.innerHTML = `<p>${t("Marguerite n'est jamais redescendue. Indice :", "Marguerite never came back down. Clue:")}<br><em>${clueOf(spot)}</em></p><strong></strong>`;
+    panel.innerHTML = `<p>${t("Les copines attendent Marguerite. Indice :", "The herd is waiting for Marguerite. Clue:")}<br><em>${clueOf(spot)}</em></p><strong></strong>`;
     panel.classList.remove("hidden");
   });
 
