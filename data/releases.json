@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.33",
+  "date": "2026-12-28",
+  "fr": {
+   "title": "En orbite",
+   "items": [
+    "Après le décollage, le vaisseau est en orbite autour de la Terre. La première commande vous rend la main."
+   ]
+  },
+  "en": {
+   "title": "In orbit",
+   "items": [
+    "After lift-off, the ship is in orbit around Earth. Your first command gives you the controls."
+   ]
+  }
+ },
+ {
   "version": "3.32",
   "date": "2026-12-28",
   "fr": {
