@@ -1,5 +1,23 @@
 [
  {
+  "version": "3.31",
+  "date": "2026-12-28",
+  "fr": {
+   "title": "Où est passée Marguerite ?",
+   "items": [
+    "Nouvelle intro : Marguerite ne décolle plus, le troupeau la cherche autour du pas de tir.",
+    "On l'aperçoit qui flotte dans l'espace : à vous de la retrouver avec le bouton 🐄."
+   ]
+  },
+  "en": {
+   "title": "Where did Marguerite go?",
+   "items": [
+    "New intro: Marguerite no longer takes off, the herd looks for her around the launch pad.",
+    "You catch a glimpse of her floating in space: find her with the 🐄 button."
+   ]
+  }
+ },
+ {
   "version": "3.30",
   "date": "2026-12-28",
   "fr": {
