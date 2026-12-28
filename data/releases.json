@@ -1,5 +1,25 @@
 [
  {
+  "version": "3.32",
+  "date": "2026-12-28",
+  "fr": {
+   "title": "Proxima et Kepler-90",
+   "items": [
+    "Proxima du Centaure, l'étoile la plus proche, et ses planètes b et d.",
+    "Kepler-90 et ses huit planètes, des petits mondes brûlants aux géantes.",
+    "Deux nouveaux tampons dans le carnet de vol."
+   ]
+  },
+  "en": {
+   "title": "Proxima and Kepler-90",
+   "items": [
+    "Proxima Centauri, the nearest star, with its planets b and d.",
+    "Kepler-90 and its eight planets, from small scorched worlds to giants.",
+    "Two new stamps in the logbook."
+   ]
+  }
+ },
+ {
   "version": "3.31",
   "date": "2026-12-28",
   "fr": {

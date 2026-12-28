@@ -33,7 +33,10 @@ function lightTime(ctx) {
   const poi = ctx.pois.find((p) => pos.distanceTo(p.mesh.position) <= p.interactionRadius);
   if (poi?.data.id === "lagrange-l2") return 1.5e6 / C;
   if (poi?.data.id === "voyager-1") return voyagerKm() / C;
-  if (poi) return LIGHT_YEARS[poi.data.id] * YEAR;
+  if (poi) {
+    const years = poi.data.lightYears ?? LIGHT_YEARS[poi.data.id];
+    return years ? years * YEAR : null;
+  }
   if (pos.length() > 19000) return null;
   const earth = ctx.planets.find((p) => p.data.name === "earth");
   return Math.max(1.3, (toAU(pos).distanceTo(toAU(earth.mesh.position)) * AU) / C);

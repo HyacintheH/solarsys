@@ -959,21 +959,23 @@ export class DeepSpace {
   /** Un autre système : son étoile et ses planètes, décrites dans destinations.json. */
   _buildStarSystem(r, dest) {
     const group = new THREE.Group();
-    const star = new THREE.Mesh(new THREE.SphereGeometry(r * 0.09, 48, 48), new THREE.MeshBasicMaterial({ color: 0xff5a2e }));
-    group.add(star, this._glow(0xff6b3d, r * 0.42, 0.55));
+    // Un système très étalé (Kepler-90) règle ses tailles pour que les planètes ne se chevauchent pas
+    const { starSize = 0.09, planetSize = 0.02, sizePower = 1, orbitScale = 1.5 } = dest;
+    const star = new THREE.Mesh(new THREE.SphereGeometry(r * starSize, 48, 48), new THREE.MeshBasicMaterial({ color: dest.starTint || 0xff5a2e }));
+    group.add(star, this._glow(dest.color || 0xff6b3d, r * starSize * 4.7, 0.55));
     // Les écarts entre orbites (UA), les tailles (Terre = 1) et les périodes (jours) sont
     // respectés ; planètes et étoile restent agrandies, sinon on ne les verrait pas.
     const list = dest.planets || [];
     const farthest = Math.max(...list.map((p) => p.au), 0.001);
     const planets = list.map((data, i) => {
-      const orbit = (r * 1.5 * data.au) / farthest;
+      const orbit = (r * orbitScale * data.au) / farthest;
       const line = new THREE.Mesh(
         new THREE.RingGeometry(orbit - 0.35, orbit + 0.35, 160).rotateX(-Math.PI / 2),
         new THREE.MeshBasicMaterial({ color: 0xffb59a, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false })
       );
       const color = new THREE.Color(data.color);
       const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 0.02 * data.earthRadius, 48, 48),
+        new THREE.SphereGeometry(r * planetSize * data.earthRadius ** sizePower, 48, 48),
         new THREE.MeshStandardMaterial({ color, roughness: 0.8, emissive: color, emissiveIntensity: 0.25 })
       );
       group.add(line, mesh);
