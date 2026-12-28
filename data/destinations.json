@@ -85,6 +85,7 @@
     },
     {
       "id": "voyager-1",
+      "lightYears": 0.00274,
       "name": "Voyager 1",
       "subtitle": "L'objet humain le plus lointain",
       "category": "probe",
@@ -127,6 +128,7 @@
     },
     {
       "id": "orion-nebula",
+      "lightYears": 1500,
       "name": "Nébuleuse d'Orion",
       "subtitle": "M42 — Pouponnière d'étoiles",
       "category": "nebula",
@@ -168,6 +170,7 @@
     },
     {
       "id": "pillars-of-creation",
+      "lightYears": 6500,
       "name": "Piliers de la Création",
       "subtitle": "M16 — Nébuleuse de l'Aigle",
       "category": "nebula",
@@ -205,6 +208,7 @@
     },
     {
       "id": "carina-nebula",
+      "lightYears": 7600,
       "name": "Nébuleuse de la Carène",
       "subtitle": "NGC 3372 / Falaises Cosmiques",
       "category": "nebula",
@@ -247,6 +251,7 @@
     },
     {
       "id": "milky-way-core",
+      "lightYears": 26000,
       "name": "Cœur de la Voie Lactée",
       "subtitle": "Sagittarius A* & Bulbe galactique",
       "category": "core",
@@ -288,6 +293,7 @@
     },
     {
       "id": "large-magellanic-cloud",
+      "lightYears": 163000,
       "name": "Grand Nuage de Magellan",
       "subtitle": "LMC & Nébuleuse de la Tarentule",
       "category": "galaxy",
@@ -329,6 +335,7 @@
     },
     {
       "id": "andromeda",
+      "lightYears": 2500000,
       "name": "Galaxie d'Andromède",
       "subtitle": "M31 — Notre grande voisine",
       "category": "galaxy",
@@ -370,6 +377,7 @@
     },
     {
       "id": "fornax-a",
+      "lightYears": 65000000,
       "name": "Fornax A (NGC 1316)",
       "subtitle": "Galaxie issue d'une fusion",
       "category": "galaxy",
@@ -406,6 +414,7 @@
     },
     {
       "id": "deep-field",
+      "lightYears": 4600000000,
       "name": "Champ Ultra-Profond",
       "subtitle": "Abell 3128 & SMACS 0723",
       "category": "deepfield",
@@ -477,6 +486,7 @@
     },
     {
       "id": "trappist-1",
+      "lightYears": 40,
       "name": "TRAPPIST-1",
       "subtitle": "Sept mondes autour d'une naine rouge",
       "category": "system",
@@ -512,6 +522,7 @@
     },
     {
       "id": "crab-nebula",
+      "lightYears": 6500,
       "name": "Nébuleuse du Crabe",
       "subtitle": "M1 — Reste de supernova",
       "category": "remnant",
@@ -547,6 +558,7 @@
     },
     {
       "id": "m87-black-hole",
+      "lightYears": 55000000,
       "name": "Trou noir M87*",
       "subtitle": "Le premier photographié",
       "category": "blackhole",

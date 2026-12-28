@@ -3,17 +3,21 @@
   "version": "3.30",
   "date": "2026-12-28",
   "fr": {
-   "title": "Décollage sans attendre dans le noir",
+   "title": "Des distances cohérentes",
    "items": [
     "Une barre de chargement s'affiche pendant la préparation du décor.",
-    "La Normandie se charge en premier, le reste de l'univers ensuite."
+    "La Normandie se charge en premier, le reste de l'univers ensuite.",
+    "Au-delà du système solaire, une même règle (logarithmique) place les destinations : l'ordre des distances est enfin respecté.",
+    "TRAPPIST-1 : une petite étoile, des planètes plus petites et des orbites aux écarts réels."
    ]
   },
   "en": {
-   "title": "No more waiting in the dark",
+   "title": "Consistent distances",
    "items": [
     "A loading bar shows while the scenery is being prepared.",
-    "Normandy loads first, the rest of the universe afterwards."
+    "Normandy loads first, the rest of the universe afterwards.",
+    "Beyond the Solar System, one logarithmic rule now places every destination, so their order is finally right.",
+    "TRAPPIST-1: a small star, smaller planets and orbits with their real spacing."
    ]
   }
  },

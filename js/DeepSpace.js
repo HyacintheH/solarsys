@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { t as tr } from "./i18n.js";
 import { loadGen } from "./TextureLibrary.js";
+import { rayonProfond } from "./Echelle.js";
 import { galaxyVolume, nebulaVolume } from "./Volume.js";
 
 // Images des destinations (img/gen/)
@@ -531,6 +532,8 @@ export class DeepSpace {
     this.destinations.forEach((dest, idx) => {
       const group = new THREE.Group();
       group.position.set(dest.position[0], dest.position[1], dest.position[2]);
+      // Le fichier donne la direction ; la distance suit la règle commune
+      if (dest.lightYears) group.position.setLength(rayonProfond(dest.lightYears));
 
       const primaryColor = new THREE.Color(dest.color || "#00d2ff");
       const secondaryColor = new THREE.Color(dest.secondaryColor || "#ffffff");
@@ -942,21 +945,29 @@ export class DeepSpace {
   /** TRAPPIST-1 : une naine rouge et ses sept planètes, les plus proches tournant le plus vite. */
   _buildStarSystem(r) {
     const group = new THREE.Group();
-    const star = new THREE.Mesh(new THREE.SphereGeometry(r * 0.2, 48, 48), new THREE.MeshBasicMaterial({ color: 0xff5a2e }));
-    group.add(star, this._glow(0xff6b3d, r * 1.05, 0.55));
+    const star = new THREE.Mesh(new THREE.SphereGeometry(r * 0.09, 48, 48), new THREE.MeshBasicMaterial({ color: 0xff5a2e }));
+    group.add(star, this._glow(0xff6b3d, r * 0.42, 0.55));
     const colors = [0xc9a27e, 0xd8c6a0, 0x8fb3c9, 0x7fc4a8, 0x6f9fd8, 0xb9d4e6, 0xdfe8ee];
+    // Valeurs d'Agol et al. (2021) : demi-grand axe (UA), rayon (Terre = 1), période (jours).
+    // Les écarts entre orbites et les tailles entre planètes sont respectés ; les planètes
+    // et l'étoile restent agrandies, sinon on ne les verrait pas.
+    const reel = [
+      [0.01154, 1.116, 1.51], [0.0158, 1.097, 2.42], [0.02227, 0.788, 4.05], [0.02925, 0.92, 6.1],
+      [0.03849, 1.045, 9.21], [0.04683, 1.129, 12.35], [0.06189, 0.755, 18.77],
+    ];
     const planets = colors.map((color, i) => {
-      const orbit = r * (0.34 + i * 0.13);
+      const [ua, taille, jours] = reel[i];
+      const orbit = (r * 1.5 * ua) / 0.06189;
       const line = new THREE.Mesh(
-        new THREE.RingGeometry(orbit - 1, orbit + 1, 128).rotateX(-Math.PI / 2),
+        new THREE.RingGeometry(orbit - 0.8, orbit + 0.8, 160).rotateX(-Math.PI / 2),
         new THREE.MeshBasicMaterial({ color: 0xffb59a, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false })
       );
       const planet = new THREE.Mesh(
-        new THREE.SphereGeometry(r * (0.052 + (i % 3) * 0.008), 32, 32),
+        new THREE.SphereGeometry(r * 0.02 * taille, 32, 32),
         new THREE.MeshStandardMaterial({ color, roughness: 0.8, emissive: color, emissiveIntensity: 0.25 })
       );
       group.add(line, planet);
-      return { planet, orbit, angle: i * 2.4, speed: 0.9 / Math.pow(1 + i * 0.45, 1.5) };
+      return { planet, orbit, angle: i * 2.4, speed: 0.75 / jours };
     });
     const animate = (dt) => planets.forEach((p) => {
       p.angle += p.speed * dt;
@@ -1117,7 +1128,7 @@ export class DeepSpace {
     if (dist < 14200) return tr("SYSTÈME SOLAIRE", "SOLAR SYSTEM");
     if (dist < 16800) return tr("CEINTURE DE KUIPER", "KUIPER BELT");
     if (dist < this.heliopauseRadius) return tr("HÉLIOSPHÈRE EXTERNE", "OUTER HELIOSPHERE");
-    if (dist < 58000) return tr("ESPACE INTERSTELLAIRE", "INTERSTELLAR SPACE");
+    if (dist < rayonProfond(100000)) return tr("ESPACE INTERSTELLAIRE", "INTERSTELLAR SPACE");
     return tr("ESPACE EXTRAGALACTIQUE", "EXTRAGALACTIC SPACE");
   }
 }
