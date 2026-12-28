@@ -1,5 +1,15 @@
 {
   "telescopes": {
+    "kepler": {
+      "id": "kepler",
+      "name": "Kepler",
+      "shortName": "Kepler",
+      "color": "#c9a3ff",
+      "launch": "7 mars 2009",
+      "orbit": "Orbite héliocentrique, à la traîne de la Terre",
+      "wavelength": "Visible",
+      "galleryUrl": "https://science.nasa.gov/mission/kepler/"
+    },
     "roman": {
       "id": "roman",
       "name": "Nancy Grace Roman",
@@ -485,6 +495,43 @@
       }
     },
     {
+      "id": "proxima",
+      "lightYears": 4.2,
+      "name": "Proxima du Centaure",
+      "subtitle": "L'étoile la plus proche du Soleil",
+      "category": "system",
+      "type": "Système planétaire",
+      "visualRadius": 500,
+      "distanceLabel": "4,2 AL",
+      "constellation": "Centaure",
+      "starTint": "#ff7052",
+      "position": [
+        9000,
+        -9000,
+        20000
+      ],
+      "color": "#ff6a4d",
+      "secondaryColor": "#ffb08a",
+      "description": "Cette petite naine rouge est notre plus proche voisine. Deux planètes y sont confirmées, dont une dans la zone tempérée.",
+      "highlights": [
+        "À 4,2 années-lumière seulement",
+        "Proxima b est dans la zone tempérée",
+        "Une étoile aux éruptions fréquentes"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "Proxima Centauri"
+        ]
+      },
+      "planets": [
+        {"letter": "d", "au": 0.02881, "earthRadius": 0.69, "days": 5.12, "color": "#8a6a58", "texture": "proxima/d", "temp": {"fr": "environ 10 °C (estimation)", "en": "about 10 °C (estimate)"}, "text": {"fr": "Une toute petite planète, d'au moins un quart de la masse de la Terre. Sa taille est estimée : on ne l'a pas mesurée.", "en": "A tiny planet, at least a quarter of Earth's mass. Its size is estimated, not measured."}},
+        {"letter": "b", "au": 0.04856, "earthRadius": 1.07, "days": 11.19, "color": "#a9553a", "texture": "proxima/b", "temp": {"fr": "environ −40 °C (estimation)", "en": "about −40 °C (estimate)"}, "text": {"fr": "L'exoplanète la plus proche de nous, dans la zone tempérée. On ignore encore si elle a une atmosphère.", "en": "The closest exoplanet to us, in the temperate zone. Whether it has an atmosphere is still unknown."}}
+      ]
+    },
+    {
       "id": "trappist-1",
       "lightYears": 40,
       "name": "TRAPPIST-1",
@@ -529,6 +576,53 @@
           "id:PIA21429"
         ]
       }
+    },
+    {
+      "id": "kepler-90",
+      "lightYears": 2790,
+      "name": "Kepler-90",
+      "subtitle": "Huit planètes, comme autour du Soleil",
+      "category": "system",
+      "type": "Système planétaire",
+      "visualRadius": 500,
+      "distanceLabel": "2 790 AL",
+      "constellation": "Dragon",
+      "starTint": "#fff1d6",
+      "position": [
+        14000,
+        21000,
+        -9000
+      ],
+      "color": "#ffd58a",
+      "secondaryColor": "#fff3d0",
+      "orbitScale": 2.4,
+      "starSize": 0.07,
+      "planetSize": 0.008,
+      "sizePower": 0.8,
+      "description": "Autour de cette étoile un peu plus grosse que le Soleil tournent huit planètes, rangées comme les nôtres : les petites près de l'étoile, les géantes plus loin, le tout plus serré que l'orbite de la Terre ou presque.",
+      "highlights": [
+        "Huit planètes connues, autant que le système solaire",
+        "Trois petites, puis des géantes",
+        "La plus lointaine est à 1 UA, comme la Terre"
+      ],
+      "telescopes": [
+        "kepler"
+      ],
+      "nasaQueries": {
+        "kepler": [
+          "Kepler-90"
+        ]
+      },
+      "planets": [
+        {"letter": "b", "au": 0.074, "earthRadius": 1.3, "days": 7.01, "color": "#7a3a22", "texture": "kepler90/b", "temp": {"fr": "environ 800 °C (estimation)", "en": "about 800 °C (estimate)"}, "text": {"fr": "La plus proche de l'étoile : une année y dure une semaine.", "en": "The closest to the star: a year lasts one week."}},
+        {"letter": "c", "au": 0.089, "earthRadius": 1.45, "days": 8.72, "color": "#b5b36a", "texture": "kepler90/c", "temp": {"fr": "environ 710 °C (estimation)", "en": "about 710 °C (estimate)"}, "text": {"fr": "Une autre petite planète brûlante, à peine plus grosse que b.", "en": "Another small scorching planet, slightly larger than b."}},
+        {"letter": "i", "au": 0.107, "earthRadius": 1.32, "days": 14.45, "color": "#4a2a20", "texture": "kepler90/i", "temp": {"fr": "environ 620 °C (estimation)", "en": "about 620 °C (estimate)"}, "text": {"fr": "La huitième annoncée, en 2017 : un réseau de neurones a repéré son signal dans les données de Kepler.", "en": "The eighth to be announced, in 2017: a neural network picked its signal out of Kepler's data."}},
+        {"letter": "d", "au": 0.32, "earthRadius": 2.87, "days": 59.74, "color": "#a9cccb", "texture": "kepler90/d", "temp": {"fr": "environ 245 °C (estimation)", "en": "about 245 °C (estimate)"}, "text": {"fr": "Près de trois fois le diamètre de la Terre : sans doute entourée d'une épaisse enveloppe de gaz.", "en": "Nearly three times Earth's width, probably wrapped in a thick envelope of gas."}, "gas": true, "locked": false},
+        {"letter": "e", "au": 0.42, "earthRadius": 2.61, "days": 91.94, "color": "#8fd3d0", "texture": "kepler90/e", "temp": {"fr": "environ 180 °C (estimation)", "en": "about 180 °C (estimate)"}, "text": {"fr": "Un monde gazeux de taille intermédiaire, entre la Terre et Neptune.", "en": "A gaseous world of intermediate size, between Earth and Neptune."}, "gas": true, "locked": false},
+        {"letter": "f", "au": 0.48, "earthRadius": 2.77, "days": 124.9, "color": "#a9a3b5", "texture": "kepler90/f", "temp": {"fr": "environ 150 °C (estimation)", "en": "about 150 °C (estimate)"}, "text": {"fr": "Proche de e en taille et en distance.", "en": "Close to e in both size and distance."}, "gas": true, "locked": false},
+        {"letter": "g", "au": 0.71, "earthRadius": 7.7, "days": 210.7, "color": "#dcc0c0", "texture": "kepler90/g", "temp": {"fr": "environ 75 °C (estimation)", "en": "about 75 °C (estimate)"}, "text": {"fr": "Grosse mais étonnamment légère : sa densité est très faible.", "en": "Large but surprisingly light: its density is very low."}, "gas": true, "locked": false},
+        {"letter": "h", "au": 1.01, "earthRadius": 11.25, "days": 331.6, "color": "#2b2a6b", "texture": "kepler90/h", "temp": {"fr": "environ 20 °C (estimation)", "en": "about 20 °C (estimate)"}, "text": {"fr": "Une géante de la taille de Jupiter, à peu près à la distance de la Terre à son étoile.", "en": "A giant the size of Jupiter, about as far from its star as Earth is from the Sun."}, "gas": true, "locked": false}
+      ]
     },
     {
       "id": "crab-nebula",

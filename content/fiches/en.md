@@ -290,6 +290,20 @@ Its nucleus, about 15 km long, is a very dark mix of ice and dust. Near the Sun 
 
 ## See you in 2061
 In 1986 Europe's Giotto probe photographed its nucleus up close. It passed its farthest point from the Sun in late 2023 and is now on its way back.
+=== proxima
+slug: proxima-centauri
+name: Proxima Centauri
+description: Proxima Centauri: the closest star to the Sun, 4.2 light-years away, and its planets b and d.
+Proxima Centauri is a small red dwarf 4.2 light-years away, in the southern constellation of Centaurus. It is the closest star to the Sun, yet too faint to see with the naked eye.
+
+## Proxima b
+Announced in 2016, it has at least Earth's mass and circles its star in 11 days, within the temperate zone. Whether it has an atmosphere is unknown.
+
+## Proxima d
+Smaller and closer in, it completes an orbit in 5 days. Its minimum mass is about a quarter of Earth's.
+
+## A restless neighbour
+Proxima flares often, which can strip the atmosphere from a nearby planet.
 === trappist-1
 slug: trappist-1
 name: TRAPPIST-1
@@ -304,6 +318,17 @@ Three or four receive an amount of energy that could allow liquid water, given t
 
 ## What James Webb has found
 The two innermost planets, b and c, show no thick atmosphere: scorching day sides and freezing nights. For the others, especially e, the question is still open. Red dwarfs have violent flares that can strip an atmosphere away, which is what current observations are testing.
+=== kepler-90
+slug: kepler-90
+name: Kepler-90
+description: Kepler-90: eight planets around a star about 2,800 light-years away, in Draco.
+Kepler-90 is a star slightly bigger and hotter than the Sun, about 2,800 light-years away in Draco. It has eight known planets, as many as the Solar System.
+
+## The same order as ours
+The three smallest sit close to the star, the giants farther out. But everything is packed tighter: the outermost, h, is about as far from its star as Earth is from the Sun.
+
+## The eighth planet
+Kepler-90 i was announced in 2017. A neural network picked its signal, too weak to have been retained before, out of the Kepler telescope's data.
 === crab-nebula
 slug: crab-nebula
 name: The Crab Nebula

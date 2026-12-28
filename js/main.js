@@ -883,16 +883,20 @@ function travelToExoplanet(system, body) {
     const planet = where();
     const toStar = system.mesh.position.clone().sub(planet).normalize();
     toStar.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.68).y = 0.22;
-    return planet.addScaledVector(toStar.normalize(), 70);
+    // Plus près d'une petite planète, plus loin d'une géante
+    const distance = Math.max(40, body.mesh.geometry.parameters.radius * 6.3);
+    return planet.addScaledVector(toStar.normalize(), distance);
   };
   const show = () => updateInfoPanel({
     name,
     info: {
       description: t(body.data.text.fr, body.data.text.en),
       temp_avg: t(body.data.temp.fr, body.data.temp.en),
-      composition: t("Roche", "Rock"),
+      composition: body.data.gas ? t("Gaz", "Gas") : t("Roche", "Rock"),
     },
-    rotationText: t("sans doute une face toujours tournée vers l'étoile", "probably one side always facing its star"),
+    rotationText: body.data.locked === false
+      ? t("inconnue", "unknown")
+      : t("sans doute une face toujours tournée vers l'étoile", "probably one side always facing its star"),
   });
 
   if (cameraMode === "pilot" && spaceship) {

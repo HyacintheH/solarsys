@@ -48,6 +48,11 @@
     }
   },
   "telescopes": {
+    "kepler": {
+      "launch": "7 March 2009",
+      "orbit": "Heliocentric orbit, trailing Earth",
+      "wavelength": "Visible"
+    },
     "roman": {
       "launch": "30 August 2026",
       "orbit": "Lagrange point L2",
@@ -205,6 +210,32 @@
         "Recorded for more than 2,000 years",
         "Visited up close by the Giotto probe in 1986",
         "Next visit in 2061"
+      ]
+    },
+    "proxima": {
+      "name": "Proxima Centauri",
+      "subtitle": "The closest star to the Sun",
+      "distanceLabel": "4.2 ly",
+      "constellation": "Centaurus",
+      "type": "Planetary system",
+      "description": "This small red dwarf is our nearest neighbour. Two planets are confirmed around it, one of them in the temperate zone.",
+      "highlights": [
+        "Only 4.2 light-years away",
+        "Proxima b is in the temperate zone",
+        "A star with frequent flares"
+      ]
+    },
+    "kepler-90": {
+      "name": "Kepler-90",
+      "subtitle": "Eight planets, like around the Sun",
+      "distanceLabel": "2,790 ly",
+      "constellation": "Draco",
+      "type": "Planetary system",
+      "description": "Eight planets circle this star, slightly bigger than the Sun, arranged like ours: small ones close in, giants farther out, all within about the distance from Earth to the Sun.",
+      "highlights": [
+        "Eight known planets, as many as the Solar System",
+        "Three small ones, then giants",
+        "The farthest is at 1 AU, like Earth"
       ]
     },
     "trappist-1": {

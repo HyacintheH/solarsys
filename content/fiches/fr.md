@@ -290,6 +290,20 @@ Son noyau, long d'une quinzaine de kilomètres, est un mélange de glace et de p
 
 ## Rendez-vous en 2061
 En 1986, la sonde européenne Giotto a photographié son noyau de près. Passée au plus loin du Soleil fin 2023, elle a entamé son retour.
+=== proxima
+slug: proxima-du-centaure
+name: Proxima du Centaure
+description: Proxima du Centaure : l'étoile la plus proche du Soleil, à 4,2 années-lumière, et ses planètes b et d.
+Proxima du Centaure est une petite naine rouge, à 4,2 années-lumière, dans la constellation australe du Centaure. C'est l'étoile la plus proche du Soleil, et pourtant on ne la voit pas à l'œil nu.
+
+## Proxima b
+Annoncée en 2016, elle a au moins la masse de la Terre et fait le tour de son étoile en 11 jours, dans la zone tempérée. On ignore si elle a une atmosphère.
+
+## Proxima d
+Plus petite et plus proche, elle boucle son orbite en 5 jours. Sa masse minimale est d'environ un quart de celle de la Terre.
+
+## Une voisine agitée
+Proxima connaît des éruptions fréquentes, qui peuvent arracher l'atmosphère d'une planète proche.
 === trappist-1
 slug: trappist-1
 name: TRAPPIST-1
@@ -304,6 +318,17 @@ Trois ou quatre d'entre elles reçoivent une quantité d'énergie qui permettrai
 
 ## Ce que James Webb a trouvé
 Les deux planètes les plus proches de l'étoile, b et c, ne montrent pas d'atmosphère épaisse : des faces brûlantes et des nuits glaciales. Pour les autres, en particulier e, la question reste ouverte. Une naine rouge connaît des éruptions violentes qui peuvent arracher une atmosphère, et c'est tout l'enjeu des observations en cours.
+=== kepler-90
+slug: kepler-90
+name: Kepler-90
+description: Kepler-90 : huit planètes autour d'une étoile à environ 2 800 années-lumière, dans le Dragon.
+Kepler-90 est une étoile un peu plus grosse et plus chaude que le Soleil, à environ 2 800 années-lumière, dans le Dragon. On lui connaît huit planètes, autant qu'au système solaire.
+
+## Le même ordre que chez nous
+Les trois plus petites sont près de l'étoile, les géantes plus loin. Mais tout est resserré : la plus lointaine, h, est à peu près à la distance de la Terre au Soleil.
+
+## La huitième planète
+Kepler-90 i a été annoncée en 2017. Un réseau de neurones a repéré son signal, trop faible pour avoir été retenu jusque-là, dans les données du télescope Kepler.
 === crab-nebula
 slug: nebuleuse-du-crabe
 name: La nébuleuse du Crabe

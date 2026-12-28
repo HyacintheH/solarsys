@@ -241,7 +241,15 @@ def planets():
         save(ring.convert("RGBA").resize((2048, 64), Image.LANCZOS), "planets/saturn-ring", 90)
 
 
+def exoplanets():
+    """Cartes des planètes d'autres systèmes (les dossiers trappist/ viennent de textures_carnet.py)."""
+    for system, letters in (("proxima", "bd"), ("kepler90", "bcidefgh")):
+        for letter in letters:
+            sphere_map(f"{system}/{letter}", (1024, 512))
+
+
 if __name__ == "__main__":
+    exoplanets()
     sphere_map("skybox", q=88)
     sphere_map("sun", (2048, 1024))
     for n in ("orion", "pillars", "carina", "milkyway-core", "lmc", "andromeda", "fornax-a"):
