@@ -859,15 +859,15 @@
   "version": "0.1",
   "date": "2018-10-14",
   "fr": {
-   "title": "Première version",
+   "title": "Premiers commits sur GitHub",
    "items": [
-    "Naissance de SolarSys, un système solaire dans le navigateur."
+    "SolarSys, né en 2016, arrive sur GitHub : un système solaire dans le navigateur."
    ]
   },
   "en": {
-   "title": "First version",
+   "title": "First commits on GitHub",
    "items": [
-    "SolarSys is born: a solar system in the browser."
+    "SolarSys, born in 2016, lands on GitHub: a solar system in the browser."
    ]
   }
  }
