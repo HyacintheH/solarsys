@@ -23,7 +23,7 @@ import { setupAsteroidRush } from "./AsteroidRush.js";
 import { Atmosphere } from "./Atmosphere.js";
 import { Hyperspace } from "./Hyperspace.js";
 import { LaunchAudio } from "./LaunchAudio.js";
-import { upgrade, loadWithFallback } from "./TextureLibrary.js";
+import { upgrade, loadWithFallback, preload } from "./TextureLibrary.js";
 import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
 
 // --- CONFIGURATION ---
@@ -190,8 +190,22 @@ function init() {
   // Événements souris pour orienter le vaisseau en mode pilotage
   setupPilotMouseLook(renderer.domElement);
 
-  // Chargement asynchrone des planètes + destinations espace profond
-  Promise.all([loadPlanets(), loadDestinations()]).then(() => {
+  // D'abord le décor du départ, derrière la barre de chargement ; ensuite seulement
+  // les planètes et l'espace profond, pendant que le visiteur découvre la Normandie
+  const decor = preload(
+    ["horizon", "trees-atlas", "pad-concrete", "colombage", "terrain", "grass", "cloud-1", "cloud-2", "cloud-3", "cloud-4"],
+    (p) => window.boot?.progress(p)
+  );
+  const patience = new Promise((resolve) => setTimeout(resolve, 9000)); // réseau très lent
+  const ready = Promise.race([decor, patience]).then(
+    // deux images dessinées avant de lever le voile
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  );
+  ready.then(() => window.boot?.done());
+
+  ready.then(() => Promise.all([loadPlanets(), loadDestinations()])).then(() => {
+    deepSpace.earth = planetObjects.find((p) => p.data.name === "earth")?.mesh;
+    deepSpace.followEarth();
     setupUI();
     createLabels();
     setViewMode(viewMode);
@@ -205,6 +219,7 @@ function init() {
         color: l2.data.color,
         data: l2.data,
         isPoi: true,
+        follow: l2.nearEarth,
       };
       highlightMenuButton("poi", l2.data.id);
       openMenuSection("universe"); // au départ, on montre l’Univers
@@ -274,6 +289,15 @@ function applyDebugParams() {
   if (params.has("galaxy")) wormhole.cross(params.get("galaxy"));
   const goto = params.get("goto");
   if (!goto) return;
+  // &goto=trappist-1:e vise une planète d'un autre système
+  const [systemId, letter] = goto.split(":");
+  const system = deepSpace?.poiObjects.find((p) => p.data.id === systemId);
+  const body = system?.bodies?.find((b) => b.data.letter === letter);
+  if (body) {
+    travelToExoplanet(system, body);
+    spaceship.warpDuration = 0.001;
+    return;
+  }
   const poi = deepSpace?.poiObjects.find((p) => p.data.id === goto);
   const planet = planetObjects.find((p) => p.data.name === goto);
   if (poi) travelToPoi(poi);
@@ -807,11 +831,25 @@ function travelToPoi(poi) {
     color: poi.data.color,
     data: poi.data,
     isPoi: true,
+    follow: poi.nearEarth,
   };
 
   highlightMenuButton("poi", poi.data.id);
 
-  if (cameraMode === "pilot" && spaceship) {
+  if (poi.nearEarth) {
+    const view = () => getSunlitApproachPoint(poi.mesh.position, 160);
+    if (cameraMode === "pilot" && spaceship) {
+      spaceship.warpTo(view(), 0, () => {
+        spaceship.lookAt(poi.mesh.position);
+        showProximityPrompt(poi);
+      }, { track: view, facing: () => poi.mesh.position });
+    } else {
+      camera.position.copy(view());
+      controls.target.copy(poi.mesh.position);
+      controls.update();
+      openPoiGallery(poi.data);
+    }
+  } else if (cameraMode === "pilot" && spaceship) {
     poi.load();
     const stopDist =
       poi.data.category === "probe"
@@ -830,6 +868,68 @@ function travelToPoi(poi) {
     controls.update();
     openPoiGallery(poi.data);
   }
+}
+
+// Une planète d'un autre système : on arrive du côté éclairé par son étoile
+function travelToExoplanet(system, body) {
+  focusedPlanet = null;
+  system.load();
+  const name = `${system.data.name} ${body.data.letter}`;
+  activeTarget = { name, object3D: body.mesh, color: system.data.color, data: { id: system.data.id }, isPoi: false, follow: true };
+  highlightMenuButton("exo", `${system.data.id}:${body.data.letter}`);
+
+  const where = () => body.mesh.getWorldPosition(new THREE.Vector3());
+  const view = () => {
+    const planet = where();
+    const toStar = system.mesh.position.clone().sub(planet).normalize();
+    toStar.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.68).y = 0.22;
+    return planet.addScaledVector(toStar.normalize(), 70);
+  };
+  const show = () => updateInfoPanel({
+    name,
+    info: {
+      description: t(body.data.text.fr, body.data.text.en),
+      temp_avg: t(body.data.temp.fr, body.data.temp.en),
+      composition: t("Roche", "Rock"),
+    },
+    rotationText: t("sans doute une face toujours tournée vers l'étoile", "probably one side always facing its star"),
+  });
+
+  if (cameraMode === "pilot" && spaceship) {
+    document.getElementById("planet-info-panel")?.classList.add("hidden");
+    spaceship.warpTo(view(), 0, () => {
+      spaceship.lookAt(where());
+      show();
+    }, { track: view, facing: where });
+  } else {
+    camera.position.copy(view());
+    controls.target.copy(where());
+    controls.update();
+    show();
+  }
+}
+
+// Ce qui bouge vite (L2, planètes d'un autre système) emmène le vaisseau avec lui
+const followed = { object: null, last: new THREE.Vector3(), now: new THREE.Vector3() };
+function followTarget() {
+  const object = activeTarget?.follow ? activeTarget.object3D : null;
+  if (!object) {
+    followed.object = null;
+    return;
+  }
+  object.getWorldPosition(followed.now);
+  if (followed.object === object && spaceship && !spaceship.isWarping) {
+    const delta = followed.now.clone().sub(followed.last);
+    if (cameraMode === "orbit") {
+      camera.position.add(delta);
+      controls.target.add(delta);
+    } else if (spaceship.group.position.distanceTo(followed.now) < 450) {
+      spaceship.group.position.add(delta);
+      camera.position.add(delta);
+    }
+  }
+  followed.object = object;
+  followed.last.copy(followed.now);
 }
 
 function openPoiGallery(destData) {
@@ -912,20 +1012,45 @@ function openMenuSection(id) {
   });
 }
 
+// Un système dans le volet « Systèmes » : un titre qui déplie ses planètes
+function addSystem(container, label, open) {
+  const head = document.createElement("button");
+  head.type = "button";
+  head.className = "system-fold";
+  head.textContent = label;
+  head.setAttribute("aria-expanded", String(open));
+  const group = document.createElement("div");
+  group.className = "system-group";
+  group.hidden = !open;
+  head.addEventListener("click", () => openSystem(group.hidden ? group : null));
+  container.append(head, group);
+  return group;
+}
+
+function openSystem(target) {
+  document.querySelectorAll(".system-group").forEach((group) => {
+    group.hidden = group !== target;
+    group.previousElementSibling.setAttribute("aria-expanded", String(group === target));
+  });
+}
+
 function highlightMenuButton(type, id) {
   document
     .querySelectorAll(".planet-btn, .poi-btn")
     .forEach((btn) => btn.classList.remove("active"));
 
   if (!type || !id) return;
-  const selector =
-    type === "planet"
-      ? `.planet-btn[data-planet="${id}"]`
-      : `.poi-btn[data-poi="${id}"]`;
+  const selector = {
+    planet: `.planet-btn[data-planet="${id}"]`,
+    exo: `.exo-btn[data-exo="${id}"]`,
+    poi: `.poi-btn[data-poi="${id}"]`,
+  }[type];
   const el = document.querySelector(selector);
   if (!el) return;
   el.classList.add("active");
   setTimeout(() => el.scrollIntoView({ block: "nearest" }));
+  const systemGroup = el.closest(".system-group");
+  if (systemGroup) openSystem(systemGroup);
   const group = el.closest(".menu-group");
   if (group) openMenuSection(group.id.replace("menu-", ""));
 }
@@ -938,7 +1063,7 @@ function setupUI() {
   const brand = document.createElement("div");
   brand.className = "menu-brand";
   const logo = document.createElement("img");
-  logo.src = "img/logo.png";
+  logo.src = "img/logo-small.webp";
   logo.alt = "";
   brand.append(logo, "SOLARSYS");
   brand.title = t("Retourner au Système Solaire", "Back to the Solar System");
@@ -958,7 +1083,8 @@ function setupUI() {
   menuContainer.appendChild(modeBtn);
 
   // --- VOLET SYSTÈME SOLAIRE ---
-  const solarGroup = addMenuSection(menuContainer, "solar", t("Système solaire", "Solar system"), false);
+  const systemsGroup = addMenuSection(menuContainer, "solar", t("Systèmes", "Systems"), false);
+  const solarGroup = addSystem(systemsGroup, t("Système solaire", "Solar system"), true);
 
   planetsList.forEach((name) => {
     const img = document.createElement("img");
@@ -984,13 +1110,38 @@ function setupUI() {
     solarGroup.appendChild(img);
   });
 
+  // Les autres systèmes : une vue d'ensemble, puis leurs planètes
+  (deepSpace?.poiObjects || []).filter((poi) => poi.bodies).forEach((poi) => {
+    const group = addSystem(systemsGroup, poi.data.name, false);
+    const overview = document.createElement("button");
+    overview.type = "button";
+    overview.className = "poi-btn";
+    overview.dataset.poi = poi.data.id;
+    overview.style.setProperty("--poi-color", poi.data.color || "#00d2ff");
+    overview.innerHTML = `<span class="poi-btn-name">${t("Vue d'ensemble", "Overview")}</span>`;
+    overview.addEventListener("click", () => travelToPoi(poi));
+    group.appendChild(overview);
+    poi.bodies.forEach((body) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "planet-btn exo-btn";
+      btn.dataset.exo = `${poi.data.id}:${body.data.letter}`;
+      btn.style.backgroundImage = `url(img/gen/${body.data.texture}.webp)`;
+      btn.style.backgroundColor = body.data.color;
+      btn.textContent = body.data.letter;
+      btn.title = `${poi.data.name} ${body.data.letter}`;
+      btn.addEventListener("click", () => travelToExoplanet(poi, body));
+      group.appendChild(btn);
+    });
+  });
+
   // --- VOLET UNIVERS, rangé par catégories ---
   const universeGroup = addMenuSection(menuContainer, "universe", t("Univers", "Universe"), true);
   const categories = [
     [["observatory", "probe"], t("Sondes", "Probes")],
     [["nebula", "remnant"], t("Nébuleuses", "Nebulae")],
     [["core", "galaxy", "deepfield"], t("Galaxies", "Galaxies")],
-    [["blackhole", "system", "comet"], t("Curiosités", "Wonders")],
+    [["blackhole", "comet"], t("Curiosités", "Wonders")],
   ];
 
   categories.forEach(([kinds, label]) => {
@@ -1370,6 +1521,7 @@ function animate() {
 
   if (deepSpace) {
     deepSpace.update(dt, spaceship, camera);
+    followTarget();
   }
 
   // Brouillard et secousses (pas pendant les scènes scriptées)
@@ -1425,6 +1577,8 @@ function updateInfoPanel(planetData) {
   const rotEl = document.getElementById("info-rotation");
 
   nameEl.textContent = bodyName(planetData.name);
+  // La lettre d'une exoplanète reste en minuscule
+  nameEl.style.textTransform = planetData.rotationText ? "none" : "";
 
   if (planetData.info) {
     descEl.textContent = planetData.info.description;
@@ -1433,9 +1587,11 @@ function updateInfoPanel(planetData) {
     // Sur téléphone, une version allégée de la photo suffit
     // Toutes les archives NASA n'ont pas de version allégée : on retombe alors sur l'originale
     const full = planetData.info.image;
-    imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = full; };
-    imgEl.src = window.innerWidth <= 820 ? full.replace("~orig.", "~medium.") : full;
-    imgEl.style.display = "block";
+    if (full) {
+      imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = full; };
+      imgEl.src = window.innerWidth <= 820 ? full.replace("~orig.", "~medium.") : full;
+    }
+    imgEl.style.display = full ? "block" : "none";
   } else {
     descEl.textContent = t("Données en cours de chargement...", "Data loading...");
     imgEl.style.display = "none";
@@ -1443,7 +1599,9 @@ function updateInfoPanel(planetData) {
     typeEl.textContent = "N/A";
   }
 
-  rotEl.textContent = Math.abs(planetData.rotation_period_hours) + t(" heures", " hours");
+  rotEl.textContent = planetData.rotationText || Math.abs(planetData.rotation_period_hours) + t(" heures", " hours");
+  // Pas de galerie NASA pour les mondes qu'aucun télescope ne photographie
+  document.getElementById("btn-planet-nasa").hidden = !planetData.info?.image;
   panel.classList.remove("hidden");
 }
 

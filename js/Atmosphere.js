@@ -151,7 +151,7 @@ export class Atmosphere {
       const force = name === "sun" ? 0.85 : ["jupiter", "saturn", "uranus", "neptune"].includes(name) ? 0.45 : 0;
       if (!force) continue;
       const d = at.distanceTo(planet.mesh.position) / planet.visualRadius;
-      shake = Math.max(shake, force * (1 - smoothstep(d, 1.6, name === "sun" ? 4.5 : 3.5)));
+      shake = Math.max(shake, force * (1 - smoothstep(d, 1.6, name === "sun" ? 2.6 : 3.5)));
     }
     return { density, nebula, shake };
   }

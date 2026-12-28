@@ -85,6 +85,7 @@
     },
     {
       "id": "voyager-1",
+      "lightYears": 0.00274,
       "name": "Voyager 1",
       "subtitle": "L'objet humain le plus lointain",
       "category": "probe",
@@ -127,6 +128,7 @@
     },
     {
       "id": "orion-nebula",
+      "lightYears": 1500,
       "name": "Nébuleuse d'Orion",
       "subtitle": "M42 — Pouponnière d'étoiles",
       "category": "nebula",
@@ -168,6 +170,7 @@
     },
     {
       "id": "pillars-of-creation",
+      "lightYears": 6500,
       "name": "Piliers de la Création",
       "subtitle": "M16 — Nébuleuse de l'Aigle",
       "category": "nebula",
@@ -205,6 +208,7 @@
     },
     {
       "id": "carina-nebula",
+      "lightYears": 7600,
       "name": "Nébuleuse de la Carène",
       "subtitle": "NGC 3372 / Falaises Cosmiques",
       "category": "nebula",
@@ -247,6 +251,7 @@
     },
     {
       "id": "milky-way-core",
+      "lightYears": 26000,
       "name": "Cœur de la Voie Lactée",
       "subtitle": "Sagittarius A* & Bulbe galactique",
       "category": "core",
@@ -288,6 +293,7 @@
     },
     {
       "id": "large-magellanic-cloud",
+      "lightYears": 163000,
       "name": "Grand Nuage de Magellan",
       "subtitle": "LMC & Nébuleuse de la Tarentule",
       "category": "galaxy",
@@ -329,6 +335,7 @@
     },
     {
       "id": "andromeda",
+      "lightYears": 2500000,
       "name": "Galaxie d'Andromède",
       "subtitle": "M31 — Notre grande voisine",
       "category": "galaxy",
@@ -370,6 +377,7 @@
     },
     {
       "id": "fornax-a",
+      "lightYears": 65000000,
       "name": "Fornax A (NGC 1316)",
       "subtitle": "Galaxie issue d'une fusion",
       "category": "galaxy",
@@ -406,6 +414,7 @@
     },
     {
       "id": "deep-field",
+      "lightYears": 4600000000,
       "name": "Champ Ultra-Profond",
       "subtitle": "Abell 3128 & SMACS 0723",
       "category": "deepfield",
@@ -477,12 +486,23 @@
     },
     {
       "id": "trappist-1",
+      "lightYears": 40,
       "name": "TRAPPIST-1",
       "subtitle": "Sept mondes autour d'une naine rouge",
       "category": "system",
       "distanceLabel": "40 AL",
       "constellation": "Verseau",
       "type": "Système planétaire",
+      "planets": [
+        {"letter": "b", "au": 0.01154, "earthRadius": 1.116, "days": 1.51, "color": "#c9a27e", "texture": "trappist/1", "temp": {"fr": "environ 125 °C", "en": "about 125 °C"}, "text": {"fr": "La plus proche de l'étoile. James Webb n'y a pas détecté d'atmosphère épaisse.", "en": "The closest to the star. James Webb has found no sign of a thick atmosphere there."}},
+        {"letter": "c", "au": 0.0158, "earthRadius": 1.097, "days": 2.42, "color": "#d8c6a0", "texture": "trappist/2", "temp": {"fr": "environ 65 °C", "en": "about 65 °C"}, "text": {"fr": "Presque de la taille de b. Les mesures de James Webb écartent une atmosphère dense de gaz carbonique.", "en": "Nearly the size of b. James Webb's measurements rule out a dense carbon dioxide atmosphere."}},
+        {"letter": "d", "au": 0.02227, "earthRadius": 0.788, "days": 4.05, "color": "#8fb3c9", "texture": "trappist/3", "temp": {"fr": "environ 15 °C", "en": "about 15 °C"}, "text": {"fr": "Plus petite que la Terre, près du bord intérieur de la zone tempérée.", "en": "Smaller than Earth, near the inner edge of the temperate zone."}},
+        {"letter": "e", "au": 0.02925, "earthRadius": 0.92, "days": 6.1, "color": "#7fc4a8", "texture": "trappist/4", "temp": {"fr": "environ −25 °C", "en": "about −25 °C"}, "text": {"fr": "L'une des plus suivies : avec une atmosphère adaptée, de l'eau liquide y serait possible.", "en": "One of the most watched: with the right atmosphere, liquid water could exist there."}},
+        {"letter": "f", "au": 0.03849, "earthRadius": 1.045, "days": 9.21, "color": "#6f9fd8", "texture": "trappist/5", "temp": {"fr": "environ −55 °C", "en": "about −55 °C"}, "text": {"fr": "À peu près de la taille de la Terre, dans la partie froide de la zone tempérée.", "en": "About Earth's size, in the cold part of the temperate zone."}},
+        {"letter": "g", "au": 0.04683, "earthRadius": 1.129, "days": 12.35, "color": "#b9d4e6", "texture": "trappist/6", "temp": {"fr": "environ −75 °C", "en": "about −75 °C"}, "text": {"fr": "La plus grosse des sept.", "en": "The largest of the seven."}},
+        {"letter": "h", "au": 0.06189, "earthRadius": 0.755, "days": 18.77, "color": "#dfe8ee", "texture": "trappist/7", "temp": {"fr": "environ −100 °C", "en": "about −100 °C"}, "text": {"fr": "La plus petite, la plus lointaine et la plus froide.", "en": "The smallest, farthest and coldest."}}
+      ],
+      "starTint": "#ff8a66",
       "position": [
         -19000,
         3000,
@@ -512,6 +532,7 @@
     },
     {
       "id": "crab-nebula",
+      "lightYears": 6500,
       "name": "Nébuleuse du Crabe",
       "subtitle": "M1 — Reste de supernova",
       "category": "remnant",
@@ -547,6 +568,7 @@
     },
     {
       "id": "m87-black-hole",
+      "lightYears": 55000000,
       "name": "Trou noir M87*",
       "subtitle": "Le premier photographié",
       "category": "blackhole",

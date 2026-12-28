@@ -8,8 +8,8 @@
     <meta name="google-site-verification" content="sMeRK6UETmlyAPQLPu8O7Mhad-Fo4hhxiY8ZTf9dsXk" />
 
 	<meta property="og:type" content="website">
-	<meta property="og:title" content="SolarSys, fly a spaceship through the solar system">
-	<meta property="og:description" content="Lift off from Normandy and explore planets, nebulae and galaxies in your browser.">
+	<meta property="og:title" content="SolarSys, fly a spaceship across the universe">
+	<meta property="og:description" content="Lift off from Normandy, explore planets, nebulae and galaxies, then jump into the multiverse.">
 	<meta property="og:url" content="https://solarsys.netlify.app/en/">
 	<meta property="og:image" content="https://solarsys.netlify.app/img/share.jpg">
 	<meta name="twitter:card" content="summary_large_image">
@@ -20,7 +20,7 @@
 	<link rel="alternate" hreflang="en" href="https://solarsys.netlify.app/en/">
 	<title>SolarSys | Spaceship &amp; 3D Observatory (Roman, JWST, Hubble)</title>
 	<meta name="description"
-		content="Fly a spaceship beyond the solar system and explore the nebulae, galaxies and deep fields photographed by Nancy Grace Roman, James Webb and Hubble.">
+		content="Fly a spaceship across the universe: planets, nebulae and galaxies photographed by Nancy Grace Roman, James Webb and Hubble, with a detour through the multiverse.">
 	<meta name="author" content="Hyacinthe Hervé">
 
 	<link rel="stylesheet" href="css/style.css">
@@ -38,9 +38,47 @@
     </script>
 
 <script data-goatcounter="https://solarsys.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+	<link rel="modulepreload" href="https://unpkg.com/three@0.160.0/build/three.module.js">
+	<link rel="modulepreload" href="js/main.js">
+	<link rel="modulepreload" href="js/LaunchSequence.js">
+	<link rel="modulepreload" href="js/LaunchDecor.js">
 </head>
 
 <body>
+
+	<!-- Écran de chargement : autonome (styles et script en ligne) pour s'afficher tout de suite -->
+	<div id="boot">
+		<style>
+			#boot { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(ellipse at 50% 120%, #3a2a22, #0b1224 55%, #04060f); color: #eef4ff; font: 600 13px/1.4 'Orbitron', system-ui, sans-serif; letter-spacing: 0.12em; transition: opacity 0.5s; }
+			#boot.done { opacity: 0; pointer-events: none; }
+			#boot-track { width: min(320px, 70vw); height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+			#boot-bar { width: 100%; height: 100%; transform-origin: left; transform: scaleX(0.04); background: linear-gradient(90deg, #00d2ff, #ffc36b); transition: transform 0.3s; }
+		</style>
+		<span>Preparing for lift-off…</span>
+		<div id="boot-track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><div id="boot-bar"></div></div>
+		<script>
+			(function () {
+				var box = document.getElementById("boot"), value = 0.04;
+				function set(v) {
+					value = Math.max(value, v);
+					document.getElementById("boot-bar").style.transform = "scaleX(" + value + ")";
+					box.firstElementChild.nextElementSibling.nextElementSibling.setAttribute("aria-valuenow", Math.round(value * 100));
+				}
+				// Pendant que le code arrive, la barre avance doucement jusqu'au tiers
+				var creep = setInterval(function () { set(value + (0.35 - value) * 0.08); }, 150);
+				window.boot = {
+					progress: function (p) { clearInterval(creep); set(0.35 + 0.65 * p); },
+					done: function () {
+						clearInterval(creep); set(1); box.classList.add("done");
+						setTimeout(function () { box.remove(); }, 600);
+					}
+				};
+				// Jamais bloqué : au bout de 20 s on laisse passer
+				setTimeout(function () { if (box.isConnected) window.boot.done(); }, 20000);
+			})();
+		</script>
+		<noscript><style>#boot { display: none; }</style></noscript>
+	</div>
 
 	<div class="main-layout">
 
@@ -68,7 +106,7 @@
 					<div id="launch-bubble" class="hidden" aria-live="polite"></div>
 					<div class="launch-top">
 						<div class="launch-brand">
-							<img src="img/logo.png" alt="" width="48" height="48">
+							<img src="img/logo-small.webp" alt="" width="48" height="48">
 							<span class="launch-kicker">MISSION SOLARSYS N-01</span>
 							<strong>NORMANDY → SPACE</strong>
 						</div>

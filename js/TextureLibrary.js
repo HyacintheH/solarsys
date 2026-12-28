@@ -50,6 +50,12 @@ function fetchTexture(name) {
   return cache.get(name);
 }
 
+// Télécharge d'avance une liste d'images en signalant l'avancement (les absentes comptent aussi)
+export function preload(names, onProgress) {
+  let done = 0;
+  return Promise.all(names.map((name) => fetchTexture(name).then(() => onProgress?.(++done / names.length))));
+}
+
 export async function loadGen(name, { color = true, repeat = null } = {}) {
   const base = await fetchTexture(name);
   if (!base) return null;
