@@ -134,7 +134,7 @@ def main():
         ordered = [pairs[k][lang] for k in sorted(pairs, reverse=True)]
         for post in ordered:
             path = f"/{t['root']}/{post['slug']}/"
-            sim = f"{'/en/' if lang == 'en' else '/'}?skip=1&goto={post['goto']}"
+            sim = f"{'/en/' if lang == 'en' else '/'}?goto={post['goto']}"
             figure = ""
             if post.get("image"):
                 figure = (f'<figure><img src="{html.escape(post["image"])}" alt="" loading="lazy">'

@@ -1,7 +1,8 @@
 /**
  * La carte postale : une photo depuis le cockpit, « Bons baisers de… », à garder ou à envoyer.
  */
-import { t, LOCALE, bodyName } from "./i18n.js";
+import { t, LOCALE } from "./i18n.js";
+import { placeOf, linkTo } from "./Share.js";
 
 const FROM_FR = {
   sun: "du Soleil", mercury: "de Mercure", venus: "de Vénus", earth: "de la Terre", mars: "de Mars",
@@ -14,13 +15,9 @@ const FROM_FR = {
 };
 
 function greeting(ctx) {
-  const pos = ctx.position();
-  const poi = ctx.pois.find((p) => pos.distanceTo(p.mesh.position) <= p.interactionRadius);
-  const planet = ctx.planets.find((p) => pos.distanceTo(p.mesh.position) <= p.visualRadius * 12 + 200);
-  const id = planet?.data.name || poi?.data.id;
-  const from = id ? FROM_FR[id] : "de l'espace";
-  const name = planet ? bodyName(planet.data.name) : poi?.data.name;
-  return t(`Bons baisers ${from || "de l'espace"}`, `Greetings from ${name || "space"}`);
+  const place = placeOf(ctx);
+  const from = place ? FROM_FR[place.id.split(":")[0]] : "de l'espace";
+  return t(`Bons baisers ${from || "de l'espace"}`, `Greetings from ${place?.name || "space"}`);
 }
 
 function drawCard(photo, title) {
@@ -74,6 +71,7 @@ export function setupPostcard(ctx) {
     photo.height = ctx.renderer.domElement.height;
     photo.getContext("2d").drawImage(ctx.renderer.domElement, 0, 0);
     const card = drawCard(photo, greeting(ctx));
+    const link = linkTo(placeOf(ctx)); // qui reçoit la carte arrive au même endroit
     const url = card.toDataURL("image/jpeg", 0.9);
     modal.innerHTML = `<div class="card-box">
       <img src="${url}" alt="${t("Ta carte postale", "Your postcard")}">
@@ -87,7 +85,7 @@ export function setupPostcard(ctx) {
       const share = modal.querySelector('[data-do="share"]');
       share.classList.remove("hidden");
       share.addEventListener("click", () => {
-        navigator.share({ files: [file], text: "https://solarsys.netlify.app/" }).catch(() => {});
+        navigator.share({ files: [file], text: link }).catch(() => {});
       });
     }, "image/jpeg", 0.9);
     modal.classList.remove("hidden");

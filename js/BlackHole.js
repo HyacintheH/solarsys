@@ -107,9 +107,9 @@ export function setupBlackHole(ctx) {
 
   // La Terre avance : on reste devant elle, le nez un peu dessous pour la voir au-dessus du vaisseau
   const faceEarth = (earth) => {
-    ship.group.position.copy(ctx.approach(earth.mesh.position, 55));
+    ship.group.position.copy(ctx.approach(earth.mesh.position, earth.visualRadius * 5));
     look.copy(earth.mesh.position);
-    look.y -= 13;
+    look.y -= earth.visualRadius * 1.2;
     ship.lookAt(look);
     ship.updateTransform();
   };

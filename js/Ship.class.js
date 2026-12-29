@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { t as tr, LOCALE } from "./i18n.js";
 import { loadGen, upgrade } from "./TextureLibrary.js";
+import { formatVitesse, KM_PAR_UNITE } from "./Echelle.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 /**
@@ -24,7 +24,7 @@ export class Spaceship {
     this.group.add(this.visualGroup);
 
     // Position spatiale par défaut (après sortie d'orbite)
-    this.group.position.set(1600, 1200, 10800);
+    this.group.position.set(2.2e6, 1.2e7, 3.4e7);
     this.yaw = Math.PI * 0.05;
     this.pitch = -0.05;
     this.roll = 0;
@@ -35,6 +35,11 @@ export class Spaceship {
     this.baseMaxSpeed = 1600;
     this.boostMaxSpeed = 9500;
     this.acceleration = 2200;
+    // Turbo : plus l'astre le plus proche est loin (gap, en unités), plus il peut aller vite
+    this.gap = 0;
+    this.boostCap = this.boostMaxSpeed;
+    this.kmPerUnit = KM_PAR_UNITE;
+    this.warpText = "";
     this.drag = 2.6;
     this.turnSpeed = 1.65;
     this.pitchSpeed = 1.1;
@@ -67,6 +72,7 @@ export class Spaceship {
     this.engineTrail = null;
     this.trailCount = 140;
     this.trailPositions = new Float32Array(this.trailCount * 3);
+    this.trailWorld = new Float64Array(this.trailCount * 3); // positions absolues, en double précision
     this.trailColors = new Float32Array(this.trailCount * 3);
     this.trailAges = new Float32Array(this.trailCount);
     this.trailHead = 0;
@@ -828,9 +834,7 @@ export class Spaceship {
     scene.add(this.group);
 
     for (let i = 0; i < this.trailCount; i++) {
-      this.trailPositions[i * 3] = this.group.position.x;
-      this.trailPositions[i * 3 + 1] = this.group.position.y;
-      this.trailPositions[i * 3 + 2] = this.group.position.z;
+      this.group.position.toArray(this.trailWorld, i * 3);
       this.trailAges[i] = 1;
     }
 
@@ -884,9 +888,7 @@ export class Spaceship {
           .applyQuaternion(this.group.quaternion)
           .add(this.group.position);
 
-        this.trailPositions[idx * 3] = this._nozzleWorld.x;
-        this.trailPositions[idx * 3 + 1] = this._nozzleWorld.y;
-        this.trailPositions[idx * 3 + 2] = this._nozzleWorld.z;
+        this._nozzleWorld.toArray(this.trailWorld, idx * 3);
         this.trailAges[idx] = 0;
       });
     }
@@ -904,8 +906,27 @@ export class Spaceship {
       this.trailColors[i * 3 + 2] = baseColor.b * life;
     }
 
+    // La carte graphique ne reçoit que l'écart au vaisseau, sinon la traînée tremble
+    const { x, y, z } = this.group.position;
+    this.engineTrail.position.copy(this.group.position);
+    for (let i = 0; i < this.trailCount * 3; i += 3) {
+      this.trailPositions[i] = this.trailWorld[i] - x;
+      this.trailPositions[i + 1] = this.trailWorld[i + 1] - y;
+      this.trailPositions[i + 2] = this.trailWorld[i + 2] - z;
+    }
     this.engineTrail.geometry.attributes.position.needsUpdate = true;
     this.engineTrail.geometry.attributes.color.needsUpdate = true;
+  }
+
+  /** Déplace tout d'un bloc : la planète voisine emmène le vaisseau dans sa course. */
+  carry(delta) {
+    this.group.position.add(delta);
+    this._camShipPos?.add(delta);
+    for (let i = 0; i < this.trailCount * 3; i += 3) {
+      this.trailWorld[i] += delta.x;
+      this.trailWorld[i + 1] += delta.y;
+      this.trailWorld[i + 2] += delta.z;
+    }
   }
 
   _bindEvents() {
@@ -947,7 +968,7 @@ export class Spaceship {
     this.warpYaw.turn = Math.atan2(Math.sin(turn), Math.cos(turn)); // par le plus court
 
     const dist = this.warpStartPos.distanceTo(this.warpTarget);
-    const tunnel = THREE.MathUtils.clamp(1.3 + dist / 45000, 1.3, 2.4);
+    const tunnel = THREE.MathUtils.clamp(0.7 + 0.18 * Math.log10(1 + dist), 1.3, 2.5);
     this.warpDuration = WARP_CHARGE + tunnel + WARP_EXIT;
     this.warpJumpAt = WARP_CHARGE / this.warpDuration;
     this.warpExitAt = 1 - WARP_EXIT / this.warpDuration;
@@ -995,7 +1016,8 @@ export class Spaceship {
       if (this.warpTrack) this.warpTarget.copy(this.warpTrack());
       this.group.position.copy(this.warpTarget);
       this.lookAt(this.warpFacing());
-      const room = Math.min(2500, 8 * this.warpTarget.distanceTo(this.warpFacing()));
+      const reach = this.warpTarget.distanceTo(this.warpFacing());
+      const room = reach < 320 ? reach * 4 : Math.min(reach * 0.8, 60000);
       const left = exiting ? Math.pow(1 - this.warpPhaseT, 3) : 1;
       this._forward.set(0, 0, -1).applyQuaternion(this.group.quaternion);
       this.group.position.addScaledVector(this._forward, -room * left);
@@ -1097,8 +1119,13 @@ export class Spaceship {
     this._quat.setFromEuler(this._euler);
     this._forward.set(0, 0, -1).applyQuaternion(this._quat);
 
-    const maxSpeed = this.isBoosting ? this.boostMaxSpeed : this.baseMaxSpeed;
-    const accel = this.isBoosting ? this.acceleration * 4.5 : this.acceleration;
+    // Le turbo monte en régime tant qu'on le tient, et ralentit de lui-même à l'approche d'un astre
+    this.boostCap = this.isBoosting
+      ? Math.min(this.boostCap * Math.exp(1.6 * dt), Math.max(this.boostMaxSpeed, this.gap * 0.7))
+      : this.boostMaxSpeed;
+    const fast = this.boostCap > this.boostMaxSpeed;
+    const maxSpeed = this.isBoosting ? this.boostCap : this.baseMaxSpeed;
+    const accel = fast ? this.boostCap * 4 : this.isBoosting ? this.acceleration * 4.5 : this.acceleration;
 
     if (throttleInput !== 0) {
       this.velocity.addScaledVector(this._forward, throttleInput * accel * dt);
@@ -1119,7 +1146,7 @@ export class Spaceship {
     this.group.position.addScaledVector(this.velocity, dt);
     this.speed = this.velocity.length();
 
-    const maxWorldRadius = 260000;
+    const maxWorldRadius = 6e9;
     if (this.group.position.length() > maxWorldRadius) {
       this.group.position.setLength(maxWorldRadius);
     }
@@ -1211,11 +1238,9 @@ export class Spaceship {
       .applyQuaternion(this.group.quaternion);
     const desiredPos = this._camOffset.add(this.group.position);
 
-    // À la sortie du saut, la caméra suit le vaisseau d'un bloc au lieu de courir derrière
+    // La caméra suit le vaisseau d'un bloc : aux vitesses réelles, elle ne le rattraperait jamais
     if (!this._camShipPos) this._camShipPos = this.group.position.clone();
-    if (phase === "exit" || phase === "tunnel") {
-      camera.position.add(this.group.position).sub(this._camShipPos);
-    }
+    camera.position.add(this.group.position).sub(this._camShipPos);
     this._camShipPos.copy(this.group.position);
     const smooth = this.snapCamera || this.cockpitView ? 1 : 1 - Math.exp(-dt * 8.0);
     this.snapCamera = false;
@@ -1246,16 +1271,7 @@ export class Spaceship {
   }
 
   getFormattedSpeed() {
-    const ratio = this.speed;
-    if (this.isWarping) {
-      const lyPerSec = (ratio / 400).toFixed(1);
-      return `WARP · ${lyPerSec} ${tr("AL/s", "ly/s")}`;
-    }
-    if (ratio < 10) return "0 km/s";
-    if (ratio < 1800) {
-      return `${Math.round(ratio * 42).toLocaleString(LOCALE)} km/s`;
-    }
-    const cMultiple = (ratio / 2200).toFixed(2);
-    return `${cMultiple} × c`;
+    if (this.isWarping) return `WARP · ${this.warpText}`;
+    return this.speed < 1 ? "0 km/s" : formatVitesse(this.speed * this.kmPerUnit);
   }
 }

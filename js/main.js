@@ -26,6 +26,8 @@ import { Hyperspace } from "./Hyperspace.js";
 import { LaunchAudio } from "./LaunchAudio.js";
 import { upgrade, loadWithFallback, preload } from "./TextureLibrary.js";
 import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
+import { setupShare } from "./Share.js";
+import { UA, directionCeleste, enUnites, kmParUnite, distanceKm, formatKm, formatVitesse } from "./Echelle.js";
 
 // --- CONFIGURATION ---
 const planetsList = [
@@ -42,15 +44,14 @@ const planetsList = [
 
 let isPaused = false;
 let orbit = null; // mise en orbite terrestre après le décollage
-let timeScale = 1.0;
-let daysIncrement = 0;
+let timeScale = 1.0; // heures simulées par seconde réelle
 let simDate = new Date();
 const dateDisplay = document.getElementById("date-display");
 
 let renderer, composer, bloomPass, scene, camera, controls, sun;
 let planetObjects = [];
 let focusedPlanet = null;
-let asteroidData = [];
+let starfield;
 let kuiperBelt;
 let mainAsteroidBelt;
 
@@ -97,34 +98,12 @@ let wasBare = false;
 
 let lastFrameTime = performance.now();
 
-const SETTINGS = {
-  globalSpeed: 1.5,
-  planetScale: 1.5,
-  auUnits: 2550, // 1 UA : distances en racine carrée, ordre et écarts restent lisibles
-  sunRadius: 300,
-};
+// Tailles et distances à la même échelle, sans exagération (voir Echelle.js)
+const SCALING_SYSTEM = { radius: enUnites, distance: enUnites };
 
-const SCALING_SYSTEM = {
-  radius: (km) => {
-    const raw = (km / 1200) * SETTINGS.planetScale;
-    return km < 4000 ? raw * 1.5 : raw;
-  },
-  distance: (km) => {
-    if (km === 0) return 0;
-    const au = km / 149600000;
-    return SETTINGS.auUnits * Math.sqrt(au);
-  },
-  // Lunes : éloignement en rayons de la planète, adouci par une racine carrée
-  satelliteDistance: (km, parentKm, parentRadius) => parentRadius * 2 * Math.sqrt(km / parentKm),
-  orbitalSpeed: (days) => {
-    return ((100 / Math.sqrt(days)) * 0.005 * SETTINGS.globalSpeed) / 100;
-  },
-  rotationSpeed: (hours) => {
-    const h = Math.abs(hours);
-    if (h === 0) return 0;
-    return (24 / h) * 0.005;
-  },
-};
+// Arrivée directe dans le simulateur, sans le décollage : ?skip=1, ?goto=saturn ou ?galaxy=dune
+const ARRIVAL = new URLSearchParams(window.location.search);
+const DIRECT = ["skip", "goto", "galaxy"].some((key) => ARRIVAL.has(key));
 
 function init() {
   const container = document.getElementById("world");
@@ -139,14 +118,14 @@ function init() {
 
   scene = new THREE.Scene();
 
-  // Far plane étendu à 1 500 000 pour accueillir l'espace profond & extragalactique
+  // Le plan lointain est presque à l'infini : de la Terre, on doit voir jusqu'aux étoiles
   camera = new THREE.PerspectiveCamera(
     48,
     container.clientWidth / container.clientHeight,
     0.5,
-    1500000
+    1e11
   );
-  camera.position.set(1600, 1250, 11000);
+  camera.position.set(2.2e6, 1.2e7, 3.4e7);
 
   // Post-processing cinématique : UnrealBloomPass calibré pour le Soleil, moteurs, nébuleuses & galaxies
   composer = new EffectComposer(renderer);
@@ -158,7 +137,16 @@ function init() {
     0.82  // seuil élevé : seules les vraies sources lumineuses blooment
   );
   composer.addPass(bloomPass);
-  composer.addPass(new OutputPass());
+  const outputPass = new OutputPass();
+  composer.addPass(outputPass);
+  // Un reflet exactement face au Soleil dépasse ce que l'image peut coder ; sans plafond,
+  // un seul pixel infini se propage dans le halo et noircit tout l'écran
+  const cap = (material) => {
+    material.fragmentShader = material.fragmentShader.replace(/texture2D\( tDiffuse, vUv \)/, "min( texture2D( tDiffuse, vUv ), vec4( 30.0 ) )");
+    material.needsUpdate = true;
+  };
+  cap(bloomPass.materialHighPassFilter);
+  cap(outputPass.material);
   atmosphere = new Atmosphere(scene, composer, { mobile: window.matchMedia("(pointer: coarse)").matches });
 
   // Lumière stellaire ambiante + hémisphérique pour que chaque texture reste riche et lisible
@@ -187,7 +175,7 @@ function init() {
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.05;
-  controls.maxDistance = 300000;
+  controls.maxDistance = 6e9;
   controls.enabled = false;
 
   // Événements souris pour orienter le vaisseau en mode pilotage
@@ -195,7 +183,8 @@ function init() {
 
   // D'abord le décor du départ, derrière la barre de chargement ; ensuite seulement
   // les planètes et l'espace profond, pendant que le visiteur découvre la Normandie
-  const decor = preload(
+  // Arrivée directe : pas de Normandie à préparer, le voile reste jusqu'à destination
+  const decor = DIRECT ? Promise.resolve() : preload(
     ["horizon", "trees-atlas", "pad-concrete", "colombage", "terrain", "grass", "cloud-1", "cloud-2", "cloud-3", "cloud-4"],
     (p) => window.boot?.progress(p)
   );
@@ -204,7 +193,7 @@ function init() {
     // deux images dessinées avant de lever le voile
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   );
-  ready.then(() => window.boot?.done());
+  if (!DIRECT) ready.then(() => window.boot?.done());
 
   ready.then(() => Promise.all([loadPlanets(), loadDestinations()])).then(() => {
     deepSpace.earth = planetObjects.find((p) => p.data.name === "earth")?.mesh;
@@ -237,7 +226,12 @@ function init() {
     wormhole = setupWormhole(getExploreContext());
     realScale = setupRealScale({ ...getExploreContext(), controls, bloomPass });
     cockpit = setupCockpit({ camera, ship: spaceship, container: document.getElementById("world"), onChange: onWindowResize });
-    applyDebugParams();
+    setupShare(getExploreContext());
+    if (DIRECT) {
+      window.boot?.progress(0.8);
+      applyArrival();
+      setTimeout(() => window.boot?.done(), 700); // le temps que les textures d'arrivée se posent
+    }
   });
 
   window.addEventListener("resize", onWindowResize);
@@ -247,6 +241,7 @@ function init() {
   document.body.classList.add("launching");
   onWindowResize();
   launchSequence.start();
+  if (DIRECT) launchSequence.finish();
   animate();
 }
 
@@ -262,6 +257,7 @@ function getExploreContext() {
     ship: spaceship,
     position: () => (cameraMode === "pilot" ? spaceship.group.position : camera.position),
     sector: () => currentSector,
+    target: () => activeTarget,
     render: () => composer.render(),
     composer,
     piloting: () => cameraMode === "pilot" && !asteroidRush?.active && !nasaGallery?.isOpen,
@@ -283,15 +279,14 @@ function getExploreContext() {
   };
 }
 
-// Mode debug : ?skip=1 passe le décollage, &goto=<destination|planète> y place le vaisseau
-function applyDebugParams() {
-  const params = new URLSearchParams(window.location.search);
-  if (!params.has("skip")) return;
-  if (launchSequence.isActive) launchSequence.finish();
+// Lien partagé : ?goto=<destination|planète> y place le vaisseau ; ?skip=1 seul, en orbite terrestre
+function applyArrival() {
+  const params = ARRIVAL;
   if (params.get("view") === "cockpit") setCameraMode("cockpit");
   if (params.has("galaxy")) wormhole.cross(params.get("galaxy"));
   const goto = params.get("goto");
   if (!goto) return;
+  orbit.stop(); // sinon l'orbite terrestre reprendrait aussitôt le vaisseau
   // &goto=trappist-1:e vise une planète d'un autre système
   const [systemId, letter] = goto.split(":");
   const system = deepSpace?.poiObjects.find((p) => p.data.id === systemId);
@@ -305,7 +300,7 @@ function applyDebugParams() {
   const planet = planetObjects.find((p) => p.data.name === goto);
   if (poi) travelToPoi(poi);
   else if (planet) {
-    isPaused = true; // sinon la planète s'éloigne après l'arrivée
+    highlightMenuButton("planet", goto);
     focusOnPlanet(planet);
   }
   if (spaceship.isWarping) spaceship.warpDuration = 0.001;
@@ -386,10 +381,6 @@ function loadPlanets() {
           sprite.scale.set(planet.visualRadius * 3.8, planet.visualRadius * 3.8, 1);
           sun.add(sprite);
         }
-
-        if (rawPlanetData.name === "earth") {
-          daysIncrement = (planet.orbitSpeed * 365.25) / (2 * Math.PI);
-        }
       });
     });
 }
@@ -412,14 +403,18 @@ function loadDestinations() {
 }
 
 function createStarfield() {
-  const geometry = new THREE.SphereGeometry(650000, 64, 64);
+  const geometry = new THREE.SphereGeometry(6e10, 64, 64);
   const material = new THREE.MeshBasicMaterial({
     side: THREE.BackSide,
     color: 0x000000,
+    depthWrite: false,
   });
-  const starfield = new THREE.Mesh(geometry, material);
-  // Voie lactée en diagonale plutôt que dans le plan des orbites
-  starfield.rotation.set(0.25, 0.6, 0.42);
+  starfield = new THREE.Mesh(geometry, material);
+  starfield.name = "ciel";
+  // La Voie lactée à sa vraie place : pôle nord galactique en haut de l'image, Sagittaire au centre
+  const pole = directionCeleste(12.857, 27.13);
+  const center = directionCeleste(17.761, -29.0).addScaledVector(pole, -directionCeleste(17.761, -29.0).dot(pole)).normalize();
+  starfield.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(center, pole, center.clone().cross(pole)));
   scene.add(starfield);
   loadWithFallback("skybox", "img/galaxy_starfield.png").then((result) => {
     if (!result) return;
@@ -429,154 +424,39 @@ function createStarfield() {
   });
 }
 
-// Trois formes de rochers : sommets déplacés selon leur position (pas de fissures)
-function makeRockGeometries(radius) {
-  return [1, 2, 3].map((seed) => {
-    const geo = new THREE.IcosahedronGeometry(radius, 1);
-    const pos = geo.attributes.position;
-    const v = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      const n = Math.sin(v.x * 12.9898 / radius + v.y * 78.233 / radius + v.z * 37.719 / radius + seed * 5.1) * 43758.5453;
-      v.multiplyScalar(0.7 + (n - Math.floor(n)) * 0.55);
-      pos.setXYZ(i, v.x, v.y, v.z);
-    }
-    geo.computeVertexNormals();
-    return geo;
-  });
-}
-
-// Répartit les instances entre les trois formes, sans en augmenter le nombre
-function makeBelt(geometries, material, count) {
-  const group = new THREE.Group();
-  geometries.forEach((g) => group.add(new THREE.InstancedMesh(g, material, Math.ceil(count / geometries.length))));
-  group.setAt = (i, matrix, color) => {
-    const mesh = group.children[i % geometries.length];
-    const j = Math.floor(i / geometries.length);
-    mesh.setMatrixAt(j, matrix);
-    mesh.setColorAt(j, color);
-  };
-  return group;
-}
-
-function upgradeRockMaterial(material) {
-  upgrade(material, "map", "asteroid", {}, (tex) => {
-    if (material.emissiveMap) material.emissiveMap = tex;
-  });
-  upgrade(material, "bumpMap", "asteroid-bump", { color: false }, () => (material.bumpScale = 0.8));
+// Une ceinture : chaque point est un astéroïde. En vrai, des centaines de milliers de km les
+// séparent ; de près il n'y a donc rien à voir, de loin on devine l'anneau.
+function makeBelt(count, innerAu, outerAu, thickness, color, opacity) {
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    // Plus dense au milieu de la ceinture que sur ses bords
+    const radius = (innerAu + ((Math.random() + Math.random()) / 2) * (outerAu - innerAu)) * UA;
+    const height = (Math.random() + Math.random() - 1) * radius * thickness;
+    positions.set([Math.cos(angle) * radius, height, Math.sin(angle) * radius], i * 3);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  const belt = new THREE.Points(geometry, new THREE.PointsMaterial({
+    color, size: 1.4, sizeAttenuation: false, transparent: true, opacity, depthWrite: false,
+  }));
+  scene.add(belt);
+  return belt;
 }
 
 function createMainAsteroidBelt() {
-  // Ceinture principale d'astéroïdes entre Mars (~228M km) et Jupiter (~778M km)
-  const count = 2400;
-  const innerRadius = SCALING_SYSTEM.distance(330000000);
-  const outerRadius = SCALING_SYSTEM.distance(540000000);
-
-  const geometries = makeRockGeometries(1.6);
-  const loader = new THREE.TextureLoader();
-  const rockTexture = loader.load("img/asteroid.jpg");
-  rockTexture.colorSpace = THREE.SRGBColorSpace;
-
-  const material = new THREE.MeshStandardMaterial({
-    map: rockTexture,
-    roughness: 0.92,
-    metalness: 0.08,
-    color: 0xbcb3a8,
-  });
-
-  mainAsteroidBelt = makeBelt(geometries, material, count);
-  upgradeRockMaterial(material);
-  const dummy = new THREE.Object3D();
-  const color = new THREE.Color();
-
-  for (let i = 0; i < count; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const radius = innerRadius + Math.random() * (outerRadius - innerRadius);
-    const y = (Math.random() - 0.5) * (radius * 0.035);
-    dummy.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
-    dummy.rotation.set(
-      Math.random() * Math.PI,
-      Math.random() * Math.PI,
-      Math.random() * Math.PI
-    );
-    const s = 0.5 + Math.random() * 2.2;
-    dummy.scale.set(s, s * (0.6 + Math.random() * 0.5), s);
-    dummy.updateMatrix();
-
-    const g = 0.55 + Math.random() * 0.45;
-    color.setRGB(g, g * 0.93, g * 0.85);
-    mainAsteroidBelt.setAt(i, dummy.matrix, color);
-  }
-
-  scene.add(mainAsteroidBelt);
+  mainAsteroidBelt = makeBelt(6000, 2.1, 3.4, 0.16, 0xcdbfa8, 0.4);
 }
 
 function createKuiperBelt() {
-  const count = 8000;
-  const startKm = 5000000000;
-  const endKm = 6000000000;
-
-  const innerRadius = SCALING_SYSTEM.distance(startKm);
-  const outerRadius = SCALING_SYSTEM.distance(endKm);
-
-  const geometries = makeRockGeometries(2);
-  const loader = new THREE.TextureLoader();
-  const rockTexture = loader.load("img/asteroid.jpg");
-
-  const material = new THREE.MeshStandardMaterial({
-    map: rockTexture,
-    emissiveMap: rockTexture,
-    emissive: 0xffffff,
-    emissiveIntensity: 0.3,
-    roughness: 0.85,
-    metalness: 0.15,
-    color: 0xaaaaaa,
-  });
-
-  kuiperBelt = makeBelt(geometries, material, count);
-  upgradeRockMaterial(material);
-  asteroidData = [];
-  const dummy = new THREE.Object3D();
-  const color = new THREE.Color();
-
-  for (let i = 0; i < count; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const radius = innerRadius + Math.random() * (outerRadius - innerRadius);
-    const y = (Math.random() - 0.5) * (radius * 0.02);
-
-    dummy.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
-    dummy.rotation.set(
-      Math.random() * Math.PI,
-      Math.random() * Math.PI,
-      Math.random() * Math.PI
-    );
-
-    const scale = 0.7 + Math.random() * 2.8;
-    dummy.scale.set(scale, scale, scale);
-    dummy.updateMatrix();
-
-    const grayLevel = 0.5 + Math.random() * 0.5;
-    color.setRGB(grayLevel, grayLevel * 0.9, grayLevel * 0.8);
-    kuiperBelt.setAt(i, dummy.matrix, color);
-
-    asteroidData.push({
-      id: i,
-      dummy: dummy.clone(),
-      rotationSpeed: {
-        x: (Math.random() - 0.5) * 0.02,
-        y: (Math.random() - 0.5) * 0.02,
-        z: (Math.random() - 0.5) * 0.02,
-      },
-    });
-  }
-
-  scene.add(kuiperBelt);
+  kuiperBelt = makeBelt(9000, 30, 50, 0.14, 0x9fb6d0, 0.35);
 }
 
 function createLabels() {
   const container = document.getElementById("world");
 
-  function addLabel(name, object3D, radiusOffset = 0, extraClass = "") {
+  // limit : au-delà de cette distance, le nom ne sert plus à rien (lunes, planètes d'une autre étoile)
+  function addLabel(name, object3D, radiusOffset = 0, extraClass = "", limit = Infinity) {
     if (!object3D) return;
     const div = document.createElement("div");
     div.className = "planet-label" + (extraClass ? ` ${extraClass}` : "");
@@ -588,18 +468,20 @@ function createLabels() {
       element: div,
       mesh: object3D,
       offsetY: radiusOffset,
+      limit,
+      width: div.textContent.length * 8 + 16,
     });
   }
 
   // Labels planètes et satellites
   planetObjects.forEach((p) => {
     if (!p || !p.data || !p.mesh) return;
-    addLabel(p.data.name, p.mesh, p.visualRadius + 50);
+    addLabel(p.data.name, p.mesh, p.visualRadius * 1.08);
 
     if (p.satellites && p.satellites.length > 0) {
       p.satellites.forEach((sat) => {
         if (sat && sat.data && sat.mesh) {
-          addLabel(sat.data.name, sat.mesh, 30, "satellite-label");
+          addLabel(sat.data.name, sat.mesh, sat.radius * 1.2, "satellite-label", sat.distance * 14);
         }
       });
     }
@@ -608,9 +490,9 @@ function createLabels() {
   // Label ceinture de Kuiper
   if (kuiperBelt) {
     const dummyLabelPoint = new THREE.Object3D();
-    dummyLabelPoint.position.set(SCALING_SYSTEM.distance(5500000000), 0, 0);
+    dummyLabelPoint.position.set(40 * UA, 0, 0);
     kuiperBelt.add(dummyLabelPoint);
-    addLabel(t("Ceinture de Kuiper", "Kuiper Belt"), dummyLabelPoint, 500, "satellite-label");
+    addLabel(t("Ceinture de Kuiper", "Kuiper Belt"), dummyLabelPoint, 0, "satellite-label");
   }
 
   // Labels des Points d'Intérêt de l'espace profond
@@ -622,6 +504,9 @@ function createLabels() {
         poi.data.visualRadius * 1.1 + 180,
         "poi-label"
       );
+      poi.bodies?.forEach((body) => addLabel(
+        body.data.letter, body.mesh, body.radius * 1.2, "satellite-label", poi.data.visualRadius * 12
+      ));
     });
   }
 }
@@ -639,9 +524,15 @@ function updateLabelsPosition() {
   const width = container.clientWidth;
   const height = container.clientHeight;
 
+  // Les noms qui se chevaucheraient s'effacent : les planètes passent en premier
+  const placed = [];
   labels.forEach((item) => {
     item.mesh.updateWorldMatrix(true, false);
     item.mesh.getWorldPosition(tempV);
+    if (tempV.distanceTo(camera.position) > item.limit) {
+      item.element.style.display = "none";
+      return;
+    }
     tempV.y += item.offsetY;
     tempV.project(camera);
 
@@ -649,20 +540,97 @@ function updateLabelsPosition() {
     if (tempV.z > -1 && tempV.z < 1) {
       const x = (tempV.x * 0.5 + 0.5) * width;
       const y = (tempV.y * -0.5 + 0.5) * height;
+      const hidden = x < -80 || x > width + 80 || y < -20 || y > height + 20
+        || placed.some((p) => Math.abs(p.x - x) < (p.width + item.width) / 2 && Math.abs(p.y - y) < 17);
+      item.element.style.display = hidden ? "none" : "block";
+      if (hidden) return;
+      placed.push({ x, y, width: item.width });
       item.element.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
-      item.element.style.display = "block";
     } else {
       item.element.style.display = "none";
     }
   });
 }
 
-function animateAsteroids() {
-  if (mainAsteroidBelt) {
-    mainAsteroidBelt.rotation.y += 0.00025 * timeScale;
+// Une heure simulée fait avancer les astres, et la date, d'autant
+function advanceTime(dt) {
+  const hours = timeScale * dt;
+  simDate.setTime(simDate.getTime() + hours * 3600000);
+  updateDateDisplay();
+  planetObjects.forEach((p) => p.update(timeScale, dt));
+  mainAsteroidBelt.rotation.y += (hours / (4.6 * 8766)) * 2 * Math.PI;
+  kuiperBelt.rotation.y += (hours / (250 * 8766)) * 2 * Math.PI;
+}
+
+/** Le ciel est à l'infini : il accompagne la caméra. */
+function followSky() {
+  starfield.position.copy(camera.position);
+}
+
+/** Chez une autre étoile, c'est elle qui éclaire ; très loin de toute étoile, la lumière baisse. */
+function placeSunlight() {
+  const light = planetObjects[0]?.sunLight;
+  if (!light || !deepSpace) return;
+  const home = deepSpace.poiObjects.find((poi) => poi.bodies && camera.position.distanceTo(poi.mesh.position) < poi.data.visualRadius * 20);
+  if (home) light.position.copy(home.mesh.position);
+  else light.position.set(0, 0, 0);
+  light.intensity = home ? 2.2 : 3.6 - 2.6 * THREE.MathUtils.smoothstep(camera.position.length(), 45 * UA, 170 * UA);
+}
+
+// La Terre file à 107 000 km/h : tout ce qui est près d'une planète partage sa course.
+// On cherche l'astre dominant, et le vaisseau avance avec lui.
+const moving = () => [...planetObjects.slice(1).map((p) => p.mesh), ...deepSpace.poiObjects.flatMap((poi) => (poi.bodies || []).map((b) => b.mesh))];
+const neighbour = { last: new Map(), now: new THREE.Vector3(), delta: new THREE.Vector3() };
+function carryShip() {
+  const at = spaceship.group.position;
+  let best = null;
+  let bestRatio = Infinity;
+  let gap = Infinity;
+  const consider = (mesh, radius, reach) => {
+    const distance = mesh.getWorldPosition(neighbour.delta).distanceTo(at);
+    gap = Math.min(gap, distance - radius);
+    if (!reach) return; // le Soleil ne bouge pas
+    const ratio = distance / (radius * reach);
+    if (ratio < bestRatio) { bestRatio = ratio; best = mesh; }
+  };
+  planetObjects.forEach((p) => consider(p.mesh, p.visualRadius, p === planetObjects[0] ? 0 : 300));
+  deepSpace.poiObjects.forEach((poi) => {
+    if (poi.nearEarth) return;
+    const distance = poi.mesh.position.distanceTo(at);
+    if (poi.bodies && distance < poi.data.visualRadius * 20) {
+      gap = Math.min(gap, distance);
+      poi.bodies.forEach((body) => consider(body.mesh, body.radius, 60));
+    } else gap = Math.min(gap, Math.max(0, distance - poi.data.visualRadius));
+  });
+  spaceship.gap = Math.max(0, gap);
+  spaceship.kmPerUnit = kmParUnite(at, deepSpace.poiObjects);
+
+  if (!best) return;
+  best.getWorldPosition(neighbour.now);
+  const jumping = spaceship.isWarping && spaceship.warpPhase !== "charge";
+  const last = neighbour.last.get(best);
+  if (last && !jumping) {
+    // L'emprise de la planète s'efface en douceur quand on s'en éloigne
+    const hold = 1 - THREE.MathUtils.smoothstep(bestRatio, 1, 2);
+    neighbour.delta.subVectors(neighbour.now, last).multiplyScalar(hold);
+    spaceship.carry(neighbour.delta);
+    if (cameraMode === "pilot") camera.position.add(neighbour.delta);
   }
-  if (!kuiperBelt || asteroidData.length === 0) return;
-  kuiperBelt.rotation.y += 0.0001 * timeScale;
+  moving().forEach((mesh) => {
+    if (!neighbour.last.has(mesh)) neighbour.last.set(mesh, new THREE.Vector3());
+    mesh.getWorldPosition(neighbour.last.get(mesh));
+  });
+}
+
+// On ne traverse pas une planète
+const surface = new THREE.Vector3();
+function stayOutside() {
+  if (spaceship.isWarping) return;
+  planetObjects.forEach((p) => {
+    surface.subVectors(spaceship.group.position, p.mesh.position);
+    const floor = p.visualRadius * 1.03 + 12;
+    if (surface.lengthSq() < floor * floor) spaceship.group.position.copy(p.mesh.position).add(surface.setLength(floor));
+  });
 }
 
 // Trois vues : derrière le vaisseau, à bord, caméra libre
@@ -802,8 +770,8 @@ function focusOnPlanet(planet) {
   if (cameraMode === "pilot" && spaceship) {
     const stopDist =
       planet.data.name === "saturn"
-        ? Math.max(190, planet.visualRadius * 8.5)
-        : Math.max(95, planet.visualRadius * 6.5);
+        ? planet.visualRadius * 7.5
+        : planet.visualRadius * 5;
     const approachPos = getSunlitApproachPoint(planet.mesh.position, stopDist);
     spaceship.warpTo(approachPos, 0, () => {
       spaceship.lookAt(planet.mesh.position);
@@ -813,7 +781,7 @@ function focusOnPlanet(planet) {
       facing: () => planet.mesh.position,
     });
   } else {
-    const zoomFactor = planet.data.name === "saturn" ? 14 : 9;
+    const zoomFactor = planet.data.name === "saturn" ? 9 : 6;
     const targetDistance = planet.visualRadius * zoomFactor;
     const camPos = getSunlitApproachPoint(planet.mesh.position, targetDistance);
 
@@ -853,6 +821,13 @@ function travelToPoi(poi) {
       controls.update();
       openPoiGallery(poi.data);
     }
+  } else if (cameraMode === "pilot" && spaceship && poi.bodies) {
+    // Un système se découvre d'en haut, pour voir ses orbites
+    poi.load();
+    spaceship.warpTo(systemView(poi), 0, () => {
+      spaceship.lookAt(poi.mesh.position);
+      showProximityPrompt(poi);
+    }, { facing: () => poi.mesh.position });
   } else if (cameraMode === "pilot" && spaceship) {
     poi.load();
     const stopDist =
@@ -866,12 +841,21 @@ function travelToPoi(poi) {
       showProximityPrompt(poi);
     });
   } else {
+    poi.load();
     const offset = new THREE.Vector3(0, poi.data.visualRadius * 0.4, poi.data.visualRadius * 2.2);
-    camera.position.copy(poi.mesh.position).add(offset);
+    camera.position.copy(poi.bodies ? systemView(poi) : offset.add(poi.mesh.position));
     controls.target.copy(poi.mesh.position);
     controls.update();
     openPoiGallery(poi.data);
   }
+}
+
+function systemView(poi) {
+  const direction = poi.mesh.position.clone().negate().normalize();
+  direction.y = 0;
+  direction.normalize().y = 0.65;
+  const narrow = Math.max(1, 1.1 / camera.aspect); // écran vertical : on recule
+  return poi.mesh.position.clone().addScaledVector(direction.normalize(), poi.data.visualRadius * 3.3 * narrow);
 }
 
 // Une planète d'un autre système : on arrive du côté éclairé par son étoile
@@ -888,7 +872,7 @@ function travelToExoplanet(system, body) {
     const toStar = system.mesh.position.clone().sub(planet).normalize();
     toStar.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.68).y = 0.22;
     // Plus près d'une petite planète, plus loin d'une géante
-    const distance = Math.max(40, body.mesh.geometry.parameters.radius * 6.3);
+    const distance = body.radius * 5;
     return planet.addScaledVector(toStar.normalize(), distance);
   };
   const show = () => updateInfoPanel({
@@ -917,28 +901,20 @@ function travelToExoplanet(system, body) {
   }
 }
 
-// Ce qui bouge vite (L2, planètes d'un autre système) emmène le vaisseau avec lui
+// Caméra libre : elle accompagne L2 ou une planète d'un autre système
 const followed = { object: null, last: new THREE.Vector3(), now: new THREE.Vector3() };
 function followTarget() {
-  // En orbite, c'est l'orbite qui place le vaisseau
-  const object = activeTarget?.follow && !(orbit?.active && cameraMode === "pilot") ? activeTarget.object3D : null;
-  if (!object) {
-    followed.object = null;
-    return;
-  }
-  object.getWorldPosition(followed.now);
-  if (followed.object === object && spaceship && !spaceship.isWarping) {
-    const delta = followed.now.clone().sub(followed.last);
-    if (cameraMode === "orbit") {
+  const object = cameraMode === "orbit" && activeTarget?.follow ? activeTarget.object3D : null;
+  if (object) {
+    object.getWorldPosition(followed.now);
+    if (followed.object === object) {
+      const delta = followed.now.clone().sub(followed.last);
       camera.position.add(delta);
       controls.target.add(delta);
-    } else if (spaceship.group.position.distanceTo(followed.now) < 450) {
-      spaceship.group.position.add(delta);
-      camera.position.add(delta);
     }
+    followed.last.copy(followed.now);
   }
   followed.object = object;
-  followed.last.copy(followed.now);
 }
 
 function openPoiGallery(destData) {
@@ -975,6 +951,8 @@ function openPlanetNasaGallery(planetData) {
   nasaGallery.open(pseudoDest);
 }
 
+// Le système vu de haut, jusqu'à Jupiter
+const OVERVIEW = new THREE.Vector3(0.6, 5.2, 9.5).multiplyScalar(UA);
 function resetView() {
   focusedPlanet = null;
   highlightMenuButton(null, null);
@@ -983,11 +961,11 @@ function resetView() {
   if (panel) panel.classList.add("hidden");
 
   if (cameraMode === "pilot" && spaceship) {
-    spaceship.warpTo(new THREE.Vector3(1600, 1200, 10800), 10, () => {
+    spaceship.warpTo(OVERVIEW, 0, () => {
       spaceship.lookAt(new THREE.Vector3(0, 0, 0));
     }, { facing: () => new THREE.Vector3(0, 0, 0) });
   } else {
-    camera.position.set(0, 2600, 8200);
+    camera.position.copy(OVERVIEW);
     controls.target.set(0, 0, 0);
     controls.update();
   }
@@ -1262,9 +1240,12 @@ function setupUI() {
   const speedSlider = document.getElementById("speed-slider");
   const speedValue = document.getElementById("speed-value");
   if (speedSlider && speedValue) {
+    // x1 : une heure par seconde. Le curseur accélère vite, jusqu'à 13 jours par seconde
+    speedSlider.title = t("x1 : une seconde vaut une heure", "x1: one second is one hour");
     speedSlider.addEventListener("input", (e) => {
-      timeScale = parseFloat(e.target.value);
-      speedValue.textContent = timeScale.toFixed(1);
+      const value = parseFloat(e.target.value);
+      timeScale = value <= 1 ? value : Math.round(value ** 2.5 * 10) / 10;
+      speedValue.textContent = timeScale.toFixed(timeScale < 10 ? 1 : 0);
     });
   }
 }
@@ -1335,7 +1316,13 @@ function updateShipHudAndProximity() {
 
   // 2. Vitesse
   const speedEl = document.getElementById("hud-speed-value");
-  if (speedEl) speedEl.textContent = spaceship.getFormattedSpeed();
+  if (speedEl) {
+    if (spaceship.isWarping && spaceship.warpPhase === "charge") {
+      const seconds = spaceship.warpDuration * (spaceship.warpExitAt - spaceship.warpJumpAt);
+      spaceship.warpText = formatVitesse(distanceKm(spaceship.warpStartPos, spaceship.warpTarget, deepSpace.poiObjects) / seconds);
+    }
+    speedEl.textContent = spaceship.getFormattedSpeed();
+  }
 
   // 3. Proximité des points d'intérêt
   let closestPoi = null;
@@ -1367,10 +1354,10 @@ function updateShipHudAndProximity() {
   if (activeTarget && activeTarget.object3D) {
     const targetWorldPos = new THREE.Vector3();
     activeTarget.object3D.getWorldPosition(targetWorldPos);
-    const dist = spaceship.group.position.distanceTo(targetWorldPos);
+    const dist = formatKm(distanceKm(spaceship.group.position, targetWorldPos, deepSpace.poiObjects));
 
     if (targetEl) {
-      targetEl.textContent = `${activeTarget.name} · ${formatDistance(dist)}`;
+      targetEl.textContent = `${activeTarget.name} · ${dist}`;
     }
 
     if (wp && cameraMode === "pilot" && !(nasaGallery && nasaGallery.isOpen)) {
@@ -1418,7 +1405,7 @@ function updateShipHudAndProximity() {
       wp.style.left = `${sx}px`;
       wp.style.top = `${sy}px`;
       document.getElementById("wp-label").textContent = activeTarget.name;
-      document.getElementById("wp-dist").textContent = formatDistance(dist);
+      document.getElementById("wp-dist").textContent = dist;
       wp.classList.remove("hidden");
     } else if (wp) {
       wp.classList.add("hidden");
@@ -1427,12 +1414,6 @@ function updateShipHudAndProximity() {
     if (targetEl) targetEl.textContent = "—";
     if (wp) wp.classList.add("hidden");
   }
-}
-
-function formatDistance(units) {
-  if (units < 1000) return `${Math.round(units)} u`;
-  if (units < 20000) return `${(units / 1000).toFixed(1)} ku`;
-  return `${Math.round(units / 1000)} ku`;
 }
 
 function onWindowResize() {
@@ -1466,6 +1447,7 @@ function animate() {
   // De l'autre côté du trou de ver, le système solaire attend
   if (wormhole?.active) {
     atmosphere.reset();
+    spaceship.gap = 0;
     wormhole.update(dt);
     return;
   }
@@ -1473,27 +1455,21 @@ function animate() {
   // Échelle réelle : seuls le Soleil, les planètes et leurs lunes sont dessinés
   if (realScale?.active) {
     atmosphere.reset();
-    if (!isPaused) planetObjects.forEach((p) => p.update(timeScale, dt));
+    if (!isPaused) advanceTime(dt);
     realScale.update(dt);
+    followSky();
     composer.render();
     return;
   }
 
   // --- MOUVEMENT DU SYSTÈME SOLAIRE ---
   if (!isPaused) {
-    const daysPassed = (daysIncrement || 0) * timeScale;
-    simDate.setTime(simDate.getTime() + daysPassed * 86400000);
-    updateDateDisplay();
-
-    if (sun) sun.rotation.y += 0.001 * timeScale;
-    animateAsteroids();
-
     let oldFocusPos = new THREE.Vector3();
     if (focusedPlanet) {
       oldFocusPos.copy(focusedPlanet.mesh.position);
     }
 
-    planetObjects.forEach((p) => p.update(timeScale, dt));
+    advanceTime(dt);
 
     if (focusedPlanet && cameraMode === "orbit") {
       const delta = new THREE.Vector3().subVectors(
@@ -1509,17 +1485,22 @@ function animate() {
     });
   }
 
+  deepSpace?.advance(isPaused ? 0 : timeScale * dt);
   planetObjects.forEach((p) => p.requestDetail(camera.position));
 
   // --- VAISSEAU & ESPACE PROFOND ---
   const modalOpen = nasaGallery && nasaGallery.isOpen;
   if (spaceship) {
-    if (asteroidRush?.active || blackHole?.active) orbit.stop();
+    const scripted = asteroidRush?.active || blackHole?.active;
+    if (scripted) orbit.stop();
+    if (deepSpace && !scripted) carryShip();
+    else neighbour.last.clear();
     if (asteroidRush?.active) asteroidRush.update(dt);
     else if (blackHole?.active) blackHole.update(dt);
     else {
       spaceship.update(dt, cameraMode === "pilot" && !modalOpen);
       orbit.step(dt, planetObjects.find((p) => p.data.name === "earth"), camera);
+      if (!orbit.active) stayOutside();
       if (cameraMode === "pilot") {
         spaceship.updateChaseCamera(camera, dt);
       }
@@ -1540,6 +1521,10 @@ function animate() {
   else if (spaceship && deepSpace) {
     atmosphere.update(dt, { camera, ship: spaceship, pois: deepSpace.poiObjects, planets: planetObjects, piloting: cameraMode === "pilot", aboard: document.body.classList.contains("cockpit") });
   }
+
+  followSky();
+  placeSunlight();
+  planetObjects.forEach((p) => p.updateView(camera));
 
   updateShipHudAndProximity();
   updateLabelsPosition();

@@ -12,7 +12,9 @@
 - Après toute modification de index.html : `python3 tools/build_en.py`. Textes JS : `t("fr", "en")` ; fiches anglaises : data/i18n-en.json.
 - Les textes (paragraphes, fiches, descriptions) sont toujours justifiés.
 - Blog : deux fichiers `content/blog/AAAA-MM-JJ-titre.{fr,en}.md` ; `draft: true` les garde hors de la liste publique (voir /blog/brouillons/). Netlify lance tools/build_blog.py.
-- Vérification rapide : `?skip=1&goto=<id destination ou nom de planète>`.
+- Arrivée directe, sans le décollage : `?goto=<id destination ou nom de planète>` (`trappist-1:e` pour une exoplanète), `?skip=1` en orbite terrestre, `?galaxy=dune`. C'est aussi le format des liens partagés (js/Share.js).
+- Échelle unique, tailles comme distances : 1 unité = 20 km (js/Echelle.js). Pas de taille ni de distance exagérée dans un système planétaire ; au-delà d'un jour-lumière, placement logarithmique mais distances affichées vraies.
+- Les coordonnées sont énormes : dans un shader, passer par `modelViewMatrix` (jamais `viewMatrix * modelMatrix`), et ne pas mettre de positions absolues dans un tampon de sommets.
 - Carnet de vol (js/Carnet.js) : à chaque nouveauté visitable ou jouable, ajouter dans la même PR son tampon (id dans PLACES ou EXTRAS, image img/gen/carnet/<id>.webp, voir tools/build_stamps.py) et créer les autres icônes nécessaires. 7 places libres sur la deuxième double page.
 
 ## Fiches « Découvrir »

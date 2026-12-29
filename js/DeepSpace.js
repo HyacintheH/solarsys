@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { t as tr } from "./i18n.js";
 import { loadGen } from "./TextureLibrary.js";
-import { rayonProfond } from "./Echelle.js";
+import { rayonProfond, directionCeleste, enUnites, UA } from "./Echelle.js";
+import { createDot } from "./Point.js";
 import { galaxyVolume, nebulaVolume } from "./Volume.js";
 
 // Images des destinations (img/gen/)
@@ -57,8 +58,11 @@ function buildVoyager() {
   return probe;
 }
 
-// 1,5 million de km, soit environ quatre fois la distance Terre-Lune du simulateur
-const L2_DISTANCE = 250;
+const L2_DISTANCE = enUnites(1500000);
+const SOLEIL_KM = 695700;
+const TERRE_KM = 6371;
+// Le fond étoilé est « à l'infini » : il suit la caméra
+const CIEL = 1e5;
 const L2_REDUCTION = 0.1;
 
 export class DeepSpace {
@@ -66,7 +70,7 @@ export class DeepSpace {
     this.scene = scene;
     this.destinations = destinations || [];
     this.poiObjects = [];
-    this.heliopauseRadius = 21000;
+    this.heliopauseRadius = 120 * UA;
     this.clock = 0;
 
     this.starTex = this._createStarSpriteTexture();
@@ -272,18 +276,22 @@ export class DeepSpace {
       blending: THREE.AdditiveBlending,
     });
 
+    mat.size *= CIEL;
     this.starPoints = new THREE.Points(geo, mat);
+    this.starPoints.scale.setScalar(CIEL);
+    this.starPoints.frustumCulled = false;
     this.scene.add(this.starPoints);
   }
 
   _buildHeliopauseBoundary() {
     this.heliopauseGroup = new THREE.Group();
+    const unit = this.heliopauseRadius / 21000; // largeur des anneaux et des grains
 
     // Double anneau lumineux marquant la sortie du système solaire
     const outerRing = new THREE.Mesh(
       new THREE.RingGeometry(
-        this.heliopauseRadius - 55,
-        this.heliopauseRadius + 55,
+        this.heliopauseRadius - 55 * unit,
+        this.heliopauseRadius + 55 * unit,
         160
       ).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({
@@ -299,8 +307,8 @@ export class DeepSpace {
 
     const innerRing = new THREE.Mesh(
       new THREE.RingGeometry(
-        this.heliopauseRadius - 260,
-        this.heliopauseRadius - 230,
+        this.heliopauseRadius - 260 * unit,
+        this.heliopauseRadius - 230 * unit,
         160
       ).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({
@@ -320,7 +328,7 @@ export class DeepSpace {
     for (let i = 0; i < pCount; i++) {
       const th = Math.random() * Math.PI * 2;
       const ph = Math.acos(2 * Math.random() - 1);
-      const rad = this.heliopauseRadius + (Math.random() - 0.5) * 600;
+      const rad = this.heliopauseRadius + (Math.random() - 0.5) * 600 * unit;
       pPos[i * 3] = rad * Math.sin(ph) * Math.cos(th);
       pPos[i * 3 + 1] = rad * Math.cos(ph) * 0.45;
       pPos[i * 3 + 2] = rad * Math.sin(ph) * Math.sin(th);
@@ -330,7 +338,7 @@ export class DeepSpace {
     const pMesh = new THREE.Points(
       pGeo,
       new THREE.PointsMaterial({
-        size: 320,
+        size: 320 * unit,
         map: this.starTex,
         color: 0x67e8f9,
         transparent: true,
@@ -535,9 +543,11 @@ export class DeepSpace {
   _buildPointsOfInterest() {
     this.destinations.forEach((dest, idx) => {
       const group = new THREE.Group();
-      group.position.set(dest.position[0], dest.position[1], dest.position[2]);
-      // Le fichier donne la direction ; la distance suit la règle commune
-      if (dest.lightYears) group.position.setLength(rayonProfond(dest.lightYears));
+      // Vraie direction dans le ciel ; la distance suit la règle commune
+      if (dest.position) group.position.set(...dest.position); // L2 : replacé près de la Terre à chaque image
+      else group.position.copy(directionCeleste(dest.ra, dest.dec)).setLength(dest.au ? dest.au * UA : rayonProfond(dest.lightYears));
+      // Un système planétaire est à la même échelle que le nôtre
+      if (dest.category === "system") dest.visualRadius = (Math.max(...dest.planets.map((p) => p.au)) * UA) / 1.5;
 
       const primaryColor = new THREE.Color(dest.color || "#00d2ff");
       const secondaryColor = new THREE.Color(dest.secondaryColor || "#ffffff");
@@ -547,6 +557,7 @@ export class DeepSpace {
       let secondaryRing = null;
       let loadImage = null;
       let animate = null;
+      let advance = null;
       let facing = null;
       let bodies = null;
 
@@ -584,7 +595,8 @@ export class DeepSpace {
         const system = this._buildStarSystem(r, dest);
         bodies = system.planets;
         group.add(system.group);
-        animate = system.animate;
+        advance = system.advance;
+        facing = system.face;
         loadImage = system.load;
       } else if (dest.category === "comet") {
         const comet = this._buildComet(r, group.position);
@@ -882,6 +894,7 @@ export class DeepSpace {
         })
       );
       beaconRing.rotation.x = Math.PI / 2;
+      beaconRing.visible = !bodies; // un système a déjà ses orbites pour repères
       group.add(beaconRing);
 
       this.scene.add(group);
@@ -898,6 +911,7 @@ export class DeepSpace {
         mesh: group,
         spinner,
         animate,
+        advance,
         face: (camera) => facing?.(camera),
         beaconRing,
         secondaryRing,
@@ -959,33 +973,49 @@ export class DeepSpace {
   /** Un autre système : son étoile et ses planètes, décrites dans destinations.json. */
   _buildStarSystem(r, dest) {
     const group = new THREE.Group();
-    // Un système très étalé (Kepler-90) règle ses tailles pour que les planètes ne se chevauchent pas
-    const { starSize = 0.09, planetSize = 0.02, sizePower = 1, orbitScale = 1.5 } = dest;
-    const star = new THREE.Mesh(new THREE.SphereGeometry(r * starSize, 48, 48), new THREE.MeshBasicMaterial({ color: dest.starTint || 0xff5a2e }));
-    group.add(star, this._glow(dest.color || 0xff6b3d, r * starSize * 4.7, 0.55));
-    // Les écarts entre orbites (UA), les tailles (Terre = 1) et les périodes (jours) sont
-    // respectés ; planètes et étoile restent agrandies, sinon on ne les verrait pas.
-    const list = dest.planets || [];
-    const farthest = Math.max(...list.map((p) => p.au), 0.001);
-    const planets = list.map((data, i) => {
-      const orbit = (r * orbitScale * data.au) / farthest;
-      const line = new THREE.Mesh(
-        new THREE.RingGeometry(orbit - 0.35, orbit + 0.35, 160).rotateX(-Math.PI / 2),
-        new THREE.MeshBasicMaterial({ color: 0xffb59a, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false })
+    // Étoile, planètes et orbites : tailles et distances réelles
+    const starRadius = enUnites(dest.starRadius * SOLEIL_KM);
+    const star = new THREE.Mesh(new THREE.SphereGeometry(starRadius, 64, 64), new THREE.MeshBasicMaterial({ color: dest.starTint || 0xff5a2e }));
+    const starDot = createDot(dest.color || 0xff6b3d, 0.045, starRadius);
+    group.add(star, this._glow(dest.color || 0xff6b3d, starRadius * 4.7, 0.55), starDot);
+    const planets = dest.planets.map((data, i) => {
+      const orbit = data.au * UA;
+      const circle = [...Array(1025)].map((_, k) => {
+        const a = (k / 1024) * Math.PI * 2;
+        return new THREE.Vector3(Math.cos(a) * orbit, 0, -Math.sin(a) * orbit);
+      });
+      const line = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(circle),
+        new THREE.LineBasicMaterial({ color: 0xffb59a, transparent: true, opacity: 0.35, depthWrite: false })
       );
       const color = new THREE.Color(data.color);
+      const radius = enUnites(data.earthRadius * TERRE_KM);
       const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(r * planetSize * data.earthRadius ** sizePower, 48, 48),
+        new THREE.SphereGeometry(radius, 48, 48),
         new THREE.MeshStandardMaterial({ color, roughness: 0.8, emissive: color, emissiveIntensity: 0.25 })
       );
+      const dot = createDot(0xffe4d2, 0.013, radius);
+      mesh.add(dot);
       group.add(line, mesh);
-      return { data, mesh, orbit, angle: i * 2.4, speed: 0.12 / data.days };
+      return { data, mesh, line, dot, radius, orbit, angle: i * 2.4 };
     });
-    const animate = (dt) => planets.forEach((p) => {
-      p.angle += p.speed * dt;
-      p.mesh.position.set(Math.cos(p.angle) * p.orbit, 0, Math.sin(p.angle) * p.orbit);
+    // Une année par « days » jours simulés
+    const advance = (hours) => planets.forEach((p) => {
+      p.angle += (2 * Math.PI * hours) / (p.data.days * 24);
+      p.mesh.position.set(Math.cos(p.angle) * p.orbit, 0, -Math.sin(p.angle) * p.orbit);
     });
-    animate(0);
+    advance(0);
+    const at = new THREE.Vector3();
+    const face = (camera) => {
+      const near = camera.position.distanceTo(group.getWorldPosition(at)) < r * 40;
+      planets.forEach((p) => {
+        p.line.visible = near;
+        const distance = p.mesh.getWorldPosition(at).distanceTo(camera.position);
+        p.line.material.opacity = 0.75 * THREE.MathUtils.smoothstep(distance / p.radius, 20, 80);
+        p.dot.userData.update(camera, r * 40);
+      });
+      starDot.userData.update(camera);
+    };
     const load = () => {
       // La surface du Soleil, teintée, pour l'étoile
       loadGen("sun").then((tex) => {
@@ -1005,7 +1035,7 @@ export class DeepSpace {
           m.needsUpdate = true;
         }));
     };
-    return { group, animate, load, planets };
+    return { group, advance, face, load, planets };
   }
 
   /** Comète : noyau irrégulier et queue poussée à l'opposé du Soleil. */
@@ -1051,10 +1081,17 @@ export class DeepSpace {
     return { group, load, animate: (dt) => { nucleus.rotation.y += dt * 0.2; nucleus.rotation.x += dt * 0.07; } };
   }
 
-  /** Répartit les étoiles d'une galaxie selon la luminosité de son image. */
+  /** Avant le vaisseau : ce qui tourne autour d'un astre, en heures simulées. */
+  advance(hours) {
+    this.poiObjects.forEach((poi) => poi.advance?.(hours));
+    this.followEarth();
+  }
+
   update(dt, ship, camera) {
     this.clock += dt;
-    this.followEarth();
+    this.starPoints.position.copy(camera.position);
+    // Depuis une autre étoile, la frontière du système solaire n'est plus visible
+    this.heliopauseGroup.visible = camera.position.length() < this.heliopauseRadius * 1.4;
 
     if (this.heliopauseGroup) {
       this.heliopauseGroup.rotation.y += dt * 0.015;
@@ -1104,33 +1141,21 @@ export class DeepSpace {
 
       if (this.warpLines.material.opacity > 0.02) {
         const pos = this.warpLines.geometry.attributes.position.array;
-        const quat = ship.group.quaternion;
-        const origin = ship.group.position;
-        const tmp1 = new THREE.Vector3();
-        const tmp2 = new THREE.Vector3();
+        // Traits calculés dans le repère du vaisseau, pour rester précis très loin du Soleil
+        this.warpLines.position.copy(ship.group.position);
+        this.warpLines.quaternion.copy(ship.group.quaternion);
         const advance = dt * (ship.isWarping ? 680 : ship.isBoosting ? 380 : 140);
 
-        for (let i = 0; i < this.warpLocalCoords.length; i++) {
-          const s = this.warpLocalCoords[i];
+        this.warpLocalCoords.forEach((s, i) => {
           s.z += advance;
           if (s.z > 40) {
             s.z = -390 - Math.random() * 60;
             s.x = (Math.random() - 0.5) * 280;
             s.y = (Math.random() - 0.5) * 190;
           }
-          const streakLen =
-            s.len * (ship.isWarping ? 3.5 : ship.isBoosting ? 1.9 : 0.7);
-          tmp1.set(s.x, s.y, s.z).applyQuaternion(quat).add(origin);
-          tmp2.set(s.x, s.y, s.z - streakLen).applyQuaternion(quat).add(origin);
-
-          const bi = i * 6;
-          pos[bi] = tmp1.x;
-          pos[bi + 1] = tmp1.y;
-          pos[bi + 2] = tmp1.z;
-          pos[bi + 3] = tmp2.x;
-          pos[bi + 4] = tmp2.y;
-          pos[bi + 5] = tmp2.z;
-        }
+          const length = s.len * (ship.isWarping ? 3.5 : ship.isBoosting ? 1.9 : 0.7);
+          pos.set([s.x, s.y, s.z, s.x, s.y, s.z - length], i * 6);
+        });
         this.warpLines.geometry.attributes.position.needsUpdate = true;
       }
     }
@@ -1148,8 +1173,8 @@ export class DeepSpace {
 
   getSectorName(position) {
     const dist = position.length();
-    if (dist < 14200) return tr("SYSTÈME SOLAIRE", "SOLAR SYSTEM");
-    if (dist < 16800) return tr("CEINTURE DE KUIPER", "KUIPER BELT");
+    if (dist < 30 * UA) return tr("SYSTÈME SOLAIRE", "SOLAR SYSTEM");
+    if (dist < 50 * UA) return tr("CEINTURE DE KUIPER", "KUIPER BELT");
     if (dist < this.heliopauseRadius) return tr("HÉLIOSPHÈRE EXTERNE", "OUTER HELIOSPHERE");
     if (dist < rayonProfond(100000)) return tr("ESPACE INTERSTELLAIRE", "INTERSTELLAR SPACE");
     return tr("ESPACE EXTRAGALACTIQUE", "EXTRAGALACTIC SPACE");

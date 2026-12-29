@@ -58,6 +58,11 @@
 		<script>
 			(function () {
 				var box = document.getElementById("boot"), value = 0.04;
+				// Lien partagé vers le simulateur : pas de décollage à annoncer
+				if (/[?&](skip|goto|galaxy)\b/.test(location.search)) {
+					document.body.classList.add("direct");
+					box.querySelector("span").textContent = document.documentElement.lang === "en" ? "Jumping to your destination…" : "Saut vers la destination…";
+				}
 				function set(v) {
 					value = Math.max(value, v);
 					document.getElementById("boot-bar").style.transform = "scaleX(" + value + ")";

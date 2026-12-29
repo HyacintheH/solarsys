@@ -5,11 +5,12 @@
 import * as THREE from "three";
 import { createGalaxyView } from "./GalaxyView.js";
 import { t } from "./i18n.js";
+import { UA } from "./Echelle.js";
 import { loadGen } from "./TextureLibrary.js";
 import { sfx } from "./Sfx.js";
 import { stamp } from "./Carnet.js";
 
-const POSITION = [-6500, 5000, -5500];
+const POSITION = [-6.5, 5, -5.5].map((n) => n * UA); // au-dessus du plan des planètes
 const RADIUS = 420;
 const CROSSING = 3.2; // secondes de tunnel
 
