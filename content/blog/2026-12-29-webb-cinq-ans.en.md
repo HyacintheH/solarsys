@@ -2,6 +2,8 @@
 title: Webb turns 5, on the trail of the first stars
 description: Five years after its Christmas launch, the Webb telescope is tracking down the very first stars in a faraway galaxy called Hebe.
 goto: deep-field
+image: https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2026/12/STScI-01M4RGRNK1RM91ZMJHWVPRT7C6.jpg?w=1024&h=496&fit=clip
+credit: NASA, ESA, CSA, STScI, JADES Collaboration, GA-NIFS; image processing: Alyssa Pagan (STScI)
 source_name: NASA Science
 source_url: https://science.nasa.gov/missions/webb/evidence-stacks-up-nasas-webb-details-some-of-first-stars-to-form/
 ---

@@ -2,6 +2,8 @@
 title: Webb fête ses 5 ans sur la piste des premières étoiles
 description: Cinq ans après son décollage de Noël, le télescope Webb traque les toutes premières étoiles dans la lointaine Hébé.
 goto: deep-field
+image: https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2026/12/STScI-01M4RGRNK1RM91ZMJHWVPRT7C6.jpg?w=1024&h=496&fit=clip
+credit: NASA, ESA, CSA, STScI, JADES Collaboration, GA-NIFS ; traitement : Alyssa Pagan (STScI)
 source_name: NASA Science
 source_url: https://science.nasa.gov/missions/webb/evidence-stacks-up-nasas-webb-details-some-of-first-stars-to-form/
 ---
