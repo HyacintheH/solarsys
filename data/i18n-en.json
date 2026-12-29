@@ -238,6 +238,19 @@
         "The farthest is at 1 AU, like Earth"
       ]
     },
+    "hd-100546": {
+      "name": "HD 100546",
+      "subtitle": "The largest planet ever found?",
+      "distanceLabel": "358 ly",
+      "constellation": "Musca",
+      "type": "Planetary system in the making",
+      "description": "A very young star, still wrapped in its disc of gas and dust. Inside that disc, astronomers have spotted what may be a giant planet being born, possibly the largest known.",
+      "highlights": [
+        "HD 100546 b: nearly 7 times as wide as Jupiter, by current estimates",
+        "Only a few million years old, against 4.6 billion for the Sun",
+        "The planet's size and nature are still debated"
+      ]
+    },
     "trappist-1": {
       "name": "TRAPPIST-1",
       "subtitle": "Seven worlds around a red dwarf",

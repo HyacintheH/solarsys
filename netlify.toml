@@ -4,3 +4,14 @@
   # Économie de déploiements (code 0 = construction annulée) : pas d'aperçu pour les PR,
   # et rien à reconstruire quand seule la documentation a changé.
   ignore = '''[ "$CONTEXT" = "deploy-preview" ] || { [ -n "$CACHED_COMMIT_REF" ] && [ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ":(exclude)docs" ":(exclude)AGENTS.md" ":(exclude)README.md"; }'''
+
+# Adresses courtes, à recopier à la main (les liens ne sont pas toujours cliquables sous une vidéo)
+[[redirects]]
+  from = "/geante"
+  to = "/?goto=hd-100546:b"
+  status = 302
+
+[[redirects]]
+  from = "/giant"
+  to = "/en/?goto=hd-100546:b"
+  status = 302

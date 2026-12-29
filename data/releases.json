@@ -1,5 +1,25 @@
 [
  {
+  "version": "3.36",
+  "date": "2026-12-29",
+  "fr": {
+   "title": "La planète géante",
+   "items": [
+    "HD 100546 b, peut-être la plus grosse planète jamais découverte : environ 77 Terres côte à côte, à l'échelle comme le reste.",
+    "Son étoile toute jeune, avec le disque de gaz et de poussière où la planète serait en train de naître.",
+    "Un nouveau tampon dans le carnet de vol."
+   ]
+  },
+  "en": {
+   "title": "The giant planet",
+   "items": [
+    "HD 100546 b, possibly the largest planet ever found: about 77 Earths side by side, to scale like everything else.",
+    "Its very young star, with the disc of gas and dust where the planet may still be forming.",
+    "A new stamp in the logbook."
+   ]
+  }
+ },
+ {
   "version": "3.35",
   "date": "2026-12-29",
   "fr": {

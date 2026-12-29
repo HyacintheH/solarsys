@@ -329,6 +329,20 @@ Les trois plus petites sont près de l'étoile, les géantes plus loin. Mais tou
 
 ## La huitième planète
 Kepler-90 i a été annoncée en 2017. Un réseau de neurones a repéré son signal, trop faible pour avoir été retenu jusque-là, dans les données du télescope Kepler.
+=== hd-100546
+slug: hd-100546
+name: HD 100546
+description: HD 100546 b, peut-être la plus grosse planète jamais découverte, dans le disque d'une jeune étoile à 358 années-lumière.
+HD 100546 est une étoile très jeune, à environ 358 années-lumière, dans la constellation australe de la Mouche. Elle a quelques millions d'années, contre 4,6 milliards pour le Soleil, et un vaste disque de gaz et de poussière l'entoure encore.
+
+## Une géante parmi les géantes
+En 2013, le Very Large Telescope, au Chili, a repéré dans ce disque un point brillant : HD 100546 b. Les mesures publiées en 2015 lui donnent près de 7 fois la largeur de Jupiter, soit environ 77 Terres côte à côte. Elle se trouve à 53 fois la distance de la Terre au Soleil, plus loin que Pluton ne s'éloigne jamais du nôtre.
+
+## Une planète en train de naître ?
+Elle serait encore en formation, à environ 660 °C. Une jeune planète géante est gonflée par sa propre chaleur, puis rétrécit en refroidissant.
+
+## Ce qu'on ne sait pas encore
+La marge d'erreur est large : entre 4 et près de 10 fois la largeur de Jupiter. Une partie de la lumière pourrait venir d'un disque de matière chaude autour de la planète, qui serait alors plus petite. En 2017, une autre équipe a même remis en question la nature de ce point brillant. Le simulateur montre la planète à sa taille estimée, avec une surface imaginée.
 === crab-nebula
 slug: nebuleuse-du-crabe
 name: La nébuleuse du Crabe

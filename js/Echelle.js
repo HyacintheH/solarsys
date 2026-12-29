@@ -43,13 +43,26 @@ export function directionCeleste(ra, dec) {
 }
 
 /**
+ * Est-on chez cette étoile ? HD 100546 est si vaste que sa zone recouvre d'autres destinations :
+ * tout près de l'une d'elles, c'est elle qui compte.
+ */
+const PORTEE_MAX = 270 * UA;
+export function chezEtoile(poi, position, pois, portee = 20) {
+  if (position.distanceTo(poi.mesh.position) > Math.min(poi.data.visualRadius * portee, PORTEE_MAX)) return false;
+  return !pois.some((p) => p !== poi && p.data.visualRadius < poi.data.visualRadius
+    && position.distanceTo(p.mesh.position) < p.data.visualRadius * 20 + 5000);
+}
+
+/**
  * Combien de km réels représente une unité à cet endroit.
  * Un objet lointain (nébuleuse, galaxie) a sa propre échelle, déduite de sa vraie taille.
  */
 export function kmParUnite(position, pois = []) {
   const rayon = position.length();
   if (rayon < RAYON_JOUR_LUMIERE * 0.98) return KM_PAR_UNITE;
-  const poi = pois.find((p) => position.distanceTo(p.mesh.position) < p.data.visualRadius * 12 + 5000);
+  const poi = pois.find((p) => (p.bodies
+    ? chezEtoile(p, position, pois, 12)
+    : position.distanceTo(p.mesh.position) < p.data.visualRadius * 12 + 5000));
   if (poi) return poi.data.radiusLy ? (poi.data.radiusLy * AL_KM) / poi.data.visualRadius : KM_PAR_UNITE;
   return Math.max(KM_PAR_UNITE, (kmReels(rayon) * Math.LN10) / PAS_PAR_DECADE);
 }

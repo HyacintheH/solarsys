@@ -18,7 +18,7 @@ IMAGES = {
     "large-magellanic-cloud": ("PIA07137", "medium"), "andromeda": ("PIA15416", "medium"),
     "fornax-a": ("PIA10116", "small"), "deep-field": ("webb_first_deep_field", "medium"),
     "lagrange-l2": None,  # capture du simulateur : pas de photo du point lui-même
-    "proxima": None, "kepler-90": None,  # pas de photo : l'image de partage du site
+    "proxima": None, "kepler-90": None, "hd-100546": None,  # pas de photo : l'image de partage du site
 }
 NASA_URL = "https://science.nasa.gov/"
 MORE = {

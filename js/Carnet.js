@@ -8,7 +8,7 @@ import { t, LOCALE, bodyName } from "./i18n.js";
 const PLANETS = ["mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"];
 const PLACES = ["voyager-1", "orion-nebula", "pillars-of-creation", "andromeda", "m87-black-hole", "crab-nebula", "trappist-1", "halley"];
 // Deuxième double page : les ajouts depuis la création du carnet
-const EXTRAS = ["pluto", "lagrange-l2", "carina-nebula", "milky-way-core", "large-magellanic-cloud", "fornax-a", "deep-field", "wormhole", "marguerite", "proxima", "kepler-90"];
+const EXTRAS = ["pluto", "lagrange-l2", "carina-nebula", "milky-way-core", "large-magellanic-cloud", "fornax-a", "deep-field", "wormhole", "marguerite", "proxima", "kepler-90", "hd-100546"];
 const ALL = [...PLANETS, ...PLACES, ...EXTRAS];
 const SPREADS = [[PLANETS, PLACES], [EXTRAS.slice(0, 8), EXTRAS.slice(8, 16)]];
 /** Tampons qui ne viennent pas d'une simple approche (trou de ver, Marguerite). */
@@ -141,9 +141,13 @@ export function setupCarnet(ctx) {
       const id = planet.data.name;
       if (ALL.includes(id) && !stamps[id] && here.distanceTo(planet.mesh.position) < Math.max(300, planet.visualRadius * 16)) return award(id);
     }
+    // La plus proche seulement : la zone d'un très grand système peut en recouvrir une autre
+    let near = null;
+    let best = Infinity;
     for (const poi of ctx.pois) {
-      const id = poi.data.id;
-      if (ALL.includes(id) && !stamps[id] && here.distanceTo(poi.mesh.position) < poi.interactionRadius) return award(id);
+      const d = here.distanceTo(poi.mesh.position);
+      if (d < poi.interactionRadius && d < best) { best = d; near = poi.data.id; }
     }
+    if (near && ALL.includes(near) && !stamps[near]) award(near);
   }, 500);
 }

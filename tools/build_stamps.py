@@ -145,3 +145,4 @@ if __name__ == "__main__":
     marguerite()
     disc("proxima", "img/gen/proxima/b.webp", (140, 52, 40), 1.1)
     disc("kepler-90", "img/gen/kepler90/h.webp", (40, 40, 110), 1.1)
+    disc("hd-100546", "img/gen/hd100546/b.webp", (150, 58, 22), 1.1)
