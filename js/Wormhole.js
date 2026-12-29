@@ -158,6 +158,8 @@ export function setupWormhole(ctx) {
     entry.dataset.poi = "wormhole";
     entry.style.setProperty("--poi-color", "#9d7bff");
     entry.innerHTML = `<span class="poi-btn-name">${t("Trou de ver", "Wormhole")}</span>`;
+    entry.dataset.stop = RADIUS * 3;
+    entry.target = mouth; // pour fixer le cap au clic droit
     entry.addEventListener("click", () => {
       ctx.pilot();
       ctx.aim(t("Trou de ver", "Wormhole"), mouth, "#9d7bff", "wormhole");

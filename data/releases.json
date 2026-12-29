@@ -1,6 +1,6 @@
 [
  {
-  "version": "3.35",
+  "version": "3.37",
   "date": "2026-12-29",
   "fr": {
    "title": "Allô la Terre, en temps réel",
@@ -16,6 +16,50 @@
     "“Calling Earth?” works everywhere again, even between the stars, using true distances.",
     "The message travels in real time, at the speed of light: minutes from Mars, hours from Neptune, centuries further out.",
     "Keep flying while it travels, or fast-forward the wait."
+   ]
+  }
+ },
+ {
+  "version": "3.36",
+  "date": "2026-12-29",
+  "fr": {
+   "title": "La planète géante",
+   "items": [
+    "HD 100546 b, peut-être la plus grosse planète jamais découverte : environ 77 Terres côte à côte, à l'échelle comme le reste.",
+    "Son étoile toute jeune, avec le disque de gaz et de poussière où la planète serait en train de naître.",
+    "Un nouveau tampon dans le carnet de vol."
+   ]
+  },
+  "en": {
+   "title": "The giant planet",
+   "items": [
+    "HD 100546 b, possibly the largest planet ever found: about 77 Earths side by side, to scale like everything else.",
+    "Its very young star, with the disc of gas and dust where the planet may still be forming.",
+    "A new stamp in the logbook."
+   ]
+  }
+ },
+ {
+  "version": "3.35",
+  "date": "2026-12-29",
+  "fr": {
+   "title": "Prenez les commandes",
+   "items": [
+    "Clic droit sur une destination du menu (appui long sur téléphone) : le cap est fixé, il suffit d'aller tout droit. Le clic gauche garde l'hyperespace.",
+    "On pilote à la manette ou au joystick.",
+    "Réglages ⚙️ : inverser la vue verticale, comme dans les jeux.",
+    "Visite guidée 🎓 : le tour de tous les boutons, à relancer quand on veut.",
+    "E fait clairement monter le vaisseau à l'écran, et F descendre."
+   ]
+  },
+  "en": {
+   "title": "Take the controls",
+   "items": [
+    "Right-click a destination in the menu (press and hold on a phone) to set a course, then just fly straight. Left click still jumps through hyperspace.",
+    "Fly with a controller or a joystick.",
+    "Settings ⚙️: invert the vertical look, as in games.",
+    "Guided tour 🎓: a walk through every button, to replay whenever you like.",
+    "E now clearly makes the ship rise on screen, and F descend."
    ]
   }
  },

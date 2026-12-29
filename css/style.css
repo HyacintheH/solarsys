@@ -2104,3 +2104,42 @@ body.launching #turbulence-warning { display: none; }
 .share-choices strong { display: block; font-size: 15px; }
 .share-box output { width: 100%; font-size: 13px; color: #9be7ff; overflow-wrap: anywhere; user-select: all; }
 .share-box .card-action { margin: 4px; }
+
+/* Cap fixé, réglages et visite guidée */
+#planet-menu :is(.planet-btn, .poi-btn) { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+#course-panel { position: absolute; top: 116px; left: 50%; transform: translateX(-50%); z-index: 945; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px); box-sizing: border-box; padding: 8px 8px 8px 16px; color: #fff; font-size: 13px; line-height: 1.35; background: rgba(6, 12, 22, 0.88); border: 1px solid #ffd166; border-radius: 18px; }
+#course-panel button, .tour-no { flex: none; width: 26px; height: 26px; padding: 0; font-size: 18px; line-height: 1; color: #fff; background: none; border: 0; cursor: pointer; }
+#course-panel.hidden, body.launching #course-panel, .hyperspace #course-panel, body.scripted #course-panel { display: none; }
+body.compact #course-panel { top: auto; bottom: 150px; width: max-content; font-size: 12px; }
+body.cockpit #course-panel { top: 60px; bottom: auto; }
+.settings-box { width: min(480px, 100%); box-sizing: border-box; font-size: 13px; line-height: 1.45; }
+.settings-box p { margin: 0; width: 100%; text-align: justify; }
+.settings-box h3 { margin: 6px 0 0; font-size: 14px; align-self: flex-start; }
+.settings-box table { width: 100%; border-collapse: collapse; text-align: left; }
+.settings-box :is(th, td) { padding: 4px 8px 4px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.settings-box th { width: 110px; font-weight: 600; color: #9be7ff; white-space: nowrap; }
+.settings-toggle { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 10px 14px; text-align: left; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; cursor: pointer; }
+.settings-toggle strong { display: block; font-size: 15px; }
+.card-box .settings-toggle input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #00d2ff; }
+#tour { position: fixed; inset: 0; z-index: 2600; }
+#tour.hidden { display: none; }
+.tour-light { position: absolute; border: 2px solid #ffd166; border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.62); transition: left 0.25s, top 0.25s, width 0.25s, height 0.25s; }
+.tour-card { position: absolute; width: min(330px, calc(100vw - 90px)); box-sizing: border-box; padding: 14px 16px; color: #fff; background: #0a1220; border: 1px solid rgba(0, 210, 255, 0.6); border-radius: 14px; }
+.tour-card small { color: #9be7ff; }
+.tour-card h2 { margin: 2px 0 6px; font-family: 'Orbitron', sans-serif; font-size: 15px; color: #ffd166; }
+.tour-card p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; text-align: justify; }
+.tour-card div { display: flex; flex-wrap: wrap; gap: 8px; }
+.tour-card .card-action { margin: 0; padding: 9px 14px; }
+.tour-card .card-action:disabled { opacity: 0.35; cursor: default; }
+.tour-card .card-action[hidden] { display: none; }
+#tour-offer { position: absolute; left: 50%; top: 116px; transform: translateX(-50%); z-index: 945; display: flex; align-items: center; gap: 10px; white-space: nowrap; padding: 8px 10px 8px 16px; color: #fff; font-size: 13px; background: rgba(6, 12, 22, 0.92); border: 1px solid #ffd166; border-radius: 22px; }
+body.launching #tour-offer, body.scripted #tour-offer, body.cockpit #tour-offer { display: none; }
+#world:has(#course-panel:not(.hidden)) #tour-offer { display: none; }
+body.compact #tour-offer { top: auto; bottom: 150px; gap: 4px; font-size: 12px; padding-left: 12px; }
+body.compact #tour-offer .card-action { padding: 8px 10px; font-size: 10px; }
+@media (prefers-reduced-motion: reduce) { .tour-light { transition: none; } }
+@media (max-height: 500px) {
+    body.compact #explore-bar { display: grid; grid-template-columns: 40px 40px; direction: rtl; }
+    body.compact #tour-offer { bottom: 12px; }
+    body.compact #course-panel { bottom: 60px; }
+}

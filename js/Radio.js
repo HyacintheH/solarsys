@@ -4,7 +4,7 @@
  * Et, près de Voyager 1, le compteur de son éloignement.
  */
 import { t, LOCALE } from "./i18n.js";
-import { distanceKm, formatKm } from "./Echelle.js";
+import { distanceKm, etoileDe, formatKm } from "./Echelle.js";
 
 const C = 299792.458; // km/s
 const DAY = 86400; // s
@@ -51,9 +51,9 @@ function lightTime(ctx) {
   if (near?.data.id === "lagrange-l2") return 1.5e6 / C;
   if (near?.data.id === "voyager-1") return voyagerKm() / C;
   // Autour d'une destination lointaine : sa distance connue, l'échelle logarithmique y est trop grossière
-  let far = null;
+  let far = etoileDe(pos, ctx.pois) || null;
   let best = PRES;
-  ctx.pois.forEach((p) => {
+  if (!far) ctx.pois.forEach((p) => {
     const d = pos.distanceTo(p.mesh.position);
     if (p.data.lightYears && d < best) [far, best] = [p, d];
   });

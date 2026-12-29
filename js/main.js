@@ -27,7 +27,11 @@ import { LaunchAudio } from "./LaunchAudio.js";
 import { upgrade, loadWithFallback, preload } from "./TextureLibrary.js";
 import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
 import { setupShare } from "./Share.js";
-import { UA, directionCeleste, enUnites, kmParUnite, distanceKm, formatKm, formatVitesse } from "./Echelle.js";
+import { setupSettings } from "./Settings.js";
+import { createGamepad } from "./Gamepad.js";
+import { setupTour } from "./Tour.js";
+import { setupCourse } from "./Course.js";
+import { UA, directionCeleste, enUnites, kmParUnite, chezEtoile, distanceKm, formatKm, formatVitesse } from "./Echelle.js";
 
 // --- CONFIGURATION ---
 const planetsList = [
@@ -70,6 +74,9 @@ let blackHole = null;
 let asteroidRush = null;
 let wormhole = null;
 let realScale;
+let gamepad = null;
+let tour = null;
+let course = null;
 let destinationsData = { telescopes: {}, destinations: [] };
 
 let cameraMode = "pilot"; // "pilot" (vaisseau) | "orbit" (caméra libre SolarSys)
@@ -164,6 +171,7 @@ function init() {
   spaceship.attachToScene(scene);
   hyperspace = new Hyperspace(scene);
   orbit = createOrbit(spaceship);
+  gamepad = createGamepad(spaceship, padActions());
 
   // Audio procédural & séquence de décollage vertical depuis la Normandie vers l'espace
   launchAudio = new LaunchAudio();
@@ -227,6 +235,16 @@ function init() {
     realScale = setupRealScale({ ...getExploreContext(), controls, bloomPass });
     cockpit = setupCockpit({ camera, ship: spaceship, container: document.getElementById("world"), onChange: onWindowResize });
     setupShare(getExploreContext());
+    course = setupCourse({ ship: spaceship, find: destinationOf, begin: beginCourse });
+    tour = setupTour({
+      prepare: () => {
+        if (getView() !== "pilot") setCameraMode("pilot");
+        if (VIEW_MODES[viewMode].bare) setViewMode(1);
+        document.getElementById("planet-info-panel")?.classList.add("hidden");
+      },
+    });
+    setupSettings({ gamepadName: () => gamepad.name(), startTour: () => tour.start() });
+    document.getElementById("explore-bar").appendChild(document.getElementById("btn-tour"));
     if (DIRECT) {
       window.boot?.progress(0.8);
       applyArrival();
@@ -571,7 +589,7 @@ function followSky() {
 function placeSunlight() {
   const light = planetObjects[0]?.sunLight;
   if (!light || !deepSpace) return;
-  const home = deepSpace.poiObjects.find((poi) => poi.bodies && camera.position.distanceTo(poi.mesh.position) < poi.data.visualRadius * 20);
+  const home = deepSpace.poiObjects.find((poi) => poi.bodies && chezEtoile(poi, camera.position, deepSpace.poiObjects));
   if (home) light.position.copy(home.mesh.position);
   else light.position.set(0, 0, 0);
   light.intensity = home ? 2.2 : 3.6 - 2.6 * THREE.MathUtils.smoothstep(camera.position.length(), 45 * UA, 170 * UA);
@@ -597,7 +615,7 @@ function carryShip() {
   deepSpace.poiObjects.forEach((poi) => {
     if (poi.nearEarth) return;
     const distance = poi.mesh.position.distanceTo(at);
-    if (poi.bodies && distance < poi.data.visualRadius * 20) {
+    if (poi.bodies && chezEtoile(poi, at, deepSpace.poiObjects)) {
       gap = Math.min(gap, distance);
       poi.bodies.forEach((body) => consider(body.mesh, body.radius, 60));
     } else gap = Math.min(gap, Math.max(0, distance - poi.data.visualRadius));
@@ -858,12 +876,98 @@ function systemView(poi) {
   return poi.mesh.position.clone().addScaledVector(direction.normalize(), poi.data.visualRadius * 3.3 * narrow);
 }
 
+// Ce que désigne un bouton du menu : où aller, à quelle distance s'arrêter, que montrer en arrivant
+function destinationOf(button) {
+  const { planet: name, exo, poi: id } = button.dataset;
+  if (name) {
+    const planet = planetObjects.find((p) => p.data.name === name);
+    return planet && {
+      target: { name: bodyName(name), object3D: planet.mesh, color: "#00d2ff", data: planet.data, isPoi: false },
+      stop: planet.visualRadius * (name === "saturn" ? 7.5 : 5),
+      menu: ["planet", name],
+      arrive: () => { focusedPlanet = planet; updateInfoPanel(planet.data); },
+    };
+  }
+  if (exo) {
+    const [systemId, letter] = exo.split(":");
+    const system = deepSpace.poiObjects.find((p) => p.data.id === systemId);
+    const body = system.bodies.find((b) => b.data.letter === letter);
+    return {
+      target: exoTarget(system, body), stop: body.radius * 5, menu: ["exo", exo],
+      load: system.load, arrive: () => updateInfoPanel(exoInfo(system, body)),
+    };
+  }
+  const poi = deepSpace.poiObjects.find((p) => p.data.id === id);
+  if (poi) {
+    return {
+      target: { name: poi.data.name, object3D: poi.mesh, color: poi.data.color, data: poi.data, isPoi: true, follow: poi.nearEarth },
+      stop: poi.nearEarth ? 160 : poi.data.category === "probe" ? 1000 : Math.max(1500, poi.data.visualRadius * 3.1),
+      menu: ["poi", id], load: poi.load, arrive: () => showProximityPrompt(poi),
+    };
+  }
+  // Le trou de ver n'est pas une destination du fichier : son bouton porte sa cible
+  return button.target?.isObject3D && {
+    target: { name: button.textContent.trim(), object3D: button.target, color: "#9d7bff", data: { id }, isPoi: false },
+    stop: Number(button.dataset.stop), menu: ["poi", id], arrive: () => {},
+  };
+}
+
+function beginCourse(destination) {
+  if (cameraMode !== "pilot") setCameraMode("pilot");
+  orbit.stop();
+  focusedPlanet = null;
+  document.getElementById("planet-info-panel")?.classList.add("hidden");
+  destination.load?.();
+  activeTarget = destination.target;
+  highlightMenuButton(...destination.menu);
+}
+
+// Ce que font les boutons de la manette
+function padActions() {
+  const visible = (selector) => [...document.querySelectorAll(selector)].find((el) => el.offsetWidth && !el.disabled);
+  const busy = () => document.body.classList.contains("scripted") || tour?.active;
+  const start = () => { if (launchSequence?.isActive) visible("#btn-launch-voice")?.click(); };
+  return {
+    launch: start,
+    main() {
+      if (launchSequence?.isActive) return start();
+      if (tour?.active) return visible('#tour [data-do="next"]')?.click();
+      if (!nasaGallery?.isOpen) visible(".context-action, #btn-open-poi")?.click();
+    },
+    back() {
+      if (launchSequence?.isActive) return launchSequence.finish();
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true }));
+    },
+    jump: () => { if (!busy()) course?.jump(); },
+    view: () => { if (!busy() && !launchSequence?.isActive) cycleView(); },
+    pause: () => document.getElementById("btn-pause")?.click(),
+    course: (step) => { if (!busy() && !launchSequence?.isActive) course?.cycle(step); },
+  };
+}
+
+function exoTarget(system, body) {
+  return { name: `${system.data.name} ${body.data.letter}`, object3D: body.mesh, color: system.data.color, data: { id: system.data.id }, isPoi: false, follow: true };
+}
+
+function exoInfo(system, body) {
+  return {
+    name: `${system.data.name} ${body.data.letter}`,
+    info: {
+      description: t(body.data.text.fr, body.data.text.en),
+      temp_avg: t(body.data.temp.fr, body.data.temp.en),
+      composition: body.data.gas ? t("Gaz", "Gas") : t("Roche", "Rock"),
+    },
+    rotationText: body.data.locked === false
+      ? t("inconnue", "unknown")
+      : t("sans doute une face toujours tournée vers l'étoile", "probably one side always facing its star"),
+  };
+}
+
 // Une planète d'un autre système : on arrive du côté éclairé par son étoile
 function travelToExoplanet(system, body) {
   focusedPlanet = null;
   system.load();
-  const name = `${system.data.name} ${body.data.letter}`;
-  activeTarget = { name, object3D: body.mesh, color: system.data.color, data: { id: system.data.id }, isPoi: false, follow: true };
+  activeTarget = exoTarget(system, body);
   highlightMenuButton("exo", `${system.data.id}:${body.data.letter}`);
 
   const where = () => body.mesh.getWorldPosition(new THREE.Vector3());
@@ -875,17 +979,7 @@ function travelToExoplanet(system, body) {
     const distance = body.radius * 5;
     return planet.addScaledVector(toStar.normalize(), distance);
   };
-  const show = () => updateInfoPanel({
-    name,
-    info: {
-      description: t(body.data.text.fr, body.data.text.en),
-      temp_avg: t(body.data.temp.fr, body.data.temp.en),
-      composition: body.data.gas ? t("Gaz", "Gas") : t("Roche", "Rock"),
-    },
-    rotationText: body.data.locked === false
-      ? t("inconnue", "unknown")
-      : t("sans doute une face toujours tournée vers l'étoile", "probably one side always facing its star"),
-  });
+  const show = () => updateInfoPanel(exoInfo(system, body));
 
   if (cameraMode === "pilot" && spaceship) {
     document.getElementById("planet-info-panel")?.classList.add("hidden");
@@ -1437,6 +1531,8 @@ function animate() {
   const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
   lastFrameTime = now;
 
+  gamepad.update();
+
   if (launchSequence && launchSequence.isActive) {
     launchSequence.update(dt);
     return;
@@ -1498,7 +1594,8 @@ function animate() {
     if (asteroidRush?.active) asteroidRush.update(dt);
     else if (blackHole?.active) blackHole.update(dt);
     else {
-      spaceship.update(dt, cameraMode === "pilot" && !modalOpen);
+      course?.update(cameraMode === "pilot");
+      spaceship.update(dt, cameraMode === "pilot" && !modalOpen && !tour?.active);
       orbit.step(dt, planetObjects.find((p) => p.data.name === "earth"), camera);
       if (!orbit.active) stayOutside();
       if (cameraMode === "pilot") {

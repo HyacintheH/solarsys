@@ -630,6 +630,40 @@
           "id:PIA16697"
         ]
       }
+    },
+    {
+      "id": "hd-100546",
+      "lightYears": 358,
+      "name": "HD 100546",
+      "subtitle": "La plus grosse planète jamais découverte ?",
+      "category": "system",
+      "type": "Système planétaire en formation",
+      "visualRadius": 500,
+      "distanceLabel": "358 AL",
+      "constellation": "Mouche",
+      "starTint": "#dce7ff",
+      "ra": 11.557, "dec": -70.195,
+      "starRadius": 1.85,
+      "color": "#bcd2ff",
+      "secondaryColor": "#ffa25c",
+      "disc": {"inner": 13, "bright": 22, "edge": 42, "outer": 80, "color": "#c9713a", "hot": "#ffe0b0"},
+      "description": "Une étoile toute jeune, encore entourée de son disque de gaz et de poussière. Dans ce disque, les astronomes ont repéré ce qui pourrait être une planète géante en train de naître, peut-être la plus grosse connue.",
+      "highlights": [
+        "HD 100546 b : près de 7 fois la largeur de Jupiter, selon les estimations",
+        "Quelques millions d'années seulement, contre 4,6 milliards pour le Soleil",
+        "Taille et nature de la planète encore débattues"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "protoplanetary disk"
+        ]
+      },
+      "planets": [
+        {"letter": "b", "au": 53, "earthRadius": 77, "days": 91000, "color": "#ff7a35", "glow": 0.8, "texture": "hd100546/b", "temp": {"fr": "environ 660 °C (estimation)", "en": "about 660 °C (estimate)"}, "text": {"fr": "Peut-être la plus grosse planète jamais découverte : environ 77 Terres côte à côte, près de 7 fois la largeur de Jupiter. Elle serait encore en train de se former. Sa taille reste à confirmer : une partie de cette lueur pourrait venir d'un disque de matière chaude autour d'elle.", "en": "Possibly the largest planet ever found: about 77 Earths side by side, nearly 7 times as wide as Jupiter. It may still be forming. Its size is unconfirmed: part of this glow could come from a disc of hot material around it."}, "gas": true, "locked": false}
+      ]
     }
   ]
 }

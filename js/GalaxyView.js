@@ -240,7 +240,7 @@ export function createGalaxyView(ctx, data, onBack) {
   function resetTrail() {
     if (!ship.engineTrail) return;
     const p = ship.group.position;
-    for (let i = 0; i < ship.trailCount; i++) ship.trailPositions.set([p.x, p.y, p.z], i * 3);
+    for (let i = 0; i < ship.trailCount; i++) p.toArray(ship.trailWorld, i * 3);
     ship.trailAges.fill(1);
     ship.engineTrail.geometry.attributes.position.needsUpdate = true;
     ship._camShipPos = null;

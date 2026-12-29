@@ -329,6 +329,20 @@ The three smallest sit close to the star, the giants farther out. But everything
 
 ## The eighth planet
 Kepler-90 i was announced in 2017. A neural network picked its signal, too weak to have been retained before, out of the Kepler telescope's data.
+=== hd-100546
+slug: hd-100546
+name: HD 100546
+description: HD 100546 b, possibly the largest planet ever found, inside the disc of a young star 358 light-years away.
+HD 100546 is a very young star about 358 light-years away, in the southern constellation Musca. It is a few million years old, against 4.6 billion for the Sun, and a vast disc of gas and dust still surrounds it.
+
+## A giant among giants
+In 2013, the Very Large Telescope in Chile spotted a bright point inside this disc: HD 100546 b. Measurements published in 2015 make it nearly 7 times as wide as Jupiter, or about 77 Earths side by side. It lies 53 times farther from its star than Earth is from the Sun, farther out than Pluto ever gets in our own system.
+
+## A planet being born?
+It may still be forming, at about 660 °C. A young giant planet is puffed up by its own heat, then shrinks as it cools.
+
+## What we don't know yet
+The margin of error is wide: from 4 to nearly 10 times the width of Jupiter. Part of the light could come from a disc of hot material around the planet, which would then be smaller. In 2017, another team even questioned what this bright point really is. The simulator shows the planet at its estimated size, with an imagined surface.
 === crab-nebula
 slug: crab-nebula
 name: The Crab Nebula
