@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { loadGen, upgrade } from "./TextureLibrary.js";
+import { settings } from "./Settings.js";
 import { formatVitesse, KM_PAR_UNITE } from "./Echelle.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
@@ -16,6 +17,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 // Durées du saut hyperespace (en secondes)
 const WARP_CHARGE = 1.15;
 const WARP_EXIT = 0.75;
+const MAX_PITCH = Math.PI * 0.47;
 
 export class Spaceship {
   constructor(renderer = null) {
@@ -62,6 +64,12 @@ export class Spaceship {
 
     // Clavier
     this.keys = new Set();
+    // Manette (voir Gamepad.js), de -1 à 1
+    this.axes = { turn: 0, pitch: 0, lift: 0, throttle: 0, boost: false, brake: false };
+    // Cap fixé : { aim, left, release }, tenu tant que le pilote ne tourne pas
+    this.course = null;
+    this.docked = false;
+    this.climb = 0;
 
     // Éléments animés
     this.thrusterPlumes = [];
@@ -958,12 +966,13 @@ export class Spaceship {
     const dir = new THREE.Vector3().subVectors(targetPos, this.group.position).normalize();
     if (dir.lengthSq() === 0) dir.set(0, 0, -1);
 
+    this.course?.release();
     this.warpStartPos.copy(this.group.position);
     this.warpTarget = targetPos.clone().addScaledVector(dir, -stopDistance);
     this.warpTrack = track;
     this.warpFacing = facing || (() => targetPos);
     this.warpYaw = { from: this.yaw, turn: 0, pitch: this.pitch, toPitch: 0 };
-    this.warpYaw.toPitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.95, 0.95));
+    this.warpYaw.toPitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.995, 0.995));
     const turn = Math.atan2(-dir.x, -dir.z) - this.yaw;
     this.warpYaw.turn = Math.atan2(Math.sin(turn), Math.cos(turn)); // par le plus court
 
@@ -1048,16 +1057,30 @@ export class Spaceship {
     if (dir.lengthSq() === 0) return;
 
     this.yaw = Math.atan2(-dir.x, -dir.z);
-    this.pitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.95, 0.95));
+    this.pitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.995, 0.995));
     this.updateTransform();
   }
 
+  /** Tourne vers la destination, puis garde le nez dessus. Renvoie le virage, pour l'inclinaison des ailes. */
+  _holdCourse(dt) {
+    const dir = this._forward.subVectors(this.course.aim, this.group.position).normalize();
+    const yaw = Math.atan2(-dir.x, -dir.z) - this.yaw;
+    const turn = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    const tilt = Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1)) - this.pitch;
+    const step = (gap) => (Math.abs(gap) < 0.002 ? gap : gap * Math.min(1, dt * 3.5));
+    this.yaw += step(turn);
+    this.pitch += step(tilt);
+    return THREE.MathUtils.clamp(turn * 1.5, -1, 1);
+  }
+
   addLookDelta(dx, dy) {
+    if (Math.abs(dx) + Math.abs(dy) > 2) this.course?.release();
+    if (settings.invertY) dy = -dy;
     this.yaw -= dx * 0.004;
     this.pitch = THREE.MathUtils.clamp(
       this.pitch - dy * 0.003,
-      -Math.PI * 0.44,
-      Math.PI * 0.44
+      -MAX_PITCH,
+      MAX_PITCH
     );
   }
 
@@ -1086,6 +1109,7 @@ export class Spaceship {
     let turnInput = 0;
     let verticalInput = 0;
     let brake = false;
+    let padPitch = 0;
 
     if (controlsEnabled) {
       if (this.keys.has("KeyW") || this.keys.has("ArrowUp")) throttleInput += 1;
@@ -1095,9 +1119,23 @@ export class Spaceship {
       if (this.keys.has("KeyE") || this.keys.has("KeyR")) verticalInput += 1;
       if (this.keys.has("KeyF") || this.keys.has("KeyC")) verticalInput -= 1;
       if (this.keys.has("Space")) brake = true;
+      const pad = this.axes;
+      if (pad.boost && !pad.throttle) throttleInput += 1; // à la manette, le turbo seul suffit
+      throttleInput = THREE.MathUtils.clamp(throttleInput + pad.throttle, -1, 1);
+      turnInput = THREE.MathUtils.clamp(turnInput + pad.turn, -1, 1);
+      verticalInput = THREE.MathUtils.clamp(verticalInput + pad.lift, -1, 1);
+      brake ||= pad.brake;
+      padPitch = pad.pitch;
       this.isBoosting =
-        (this.keys.has("ShiftLeft") || this.keys.has("ShiftRight")) &&
+        (this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") || pad.boost) &&
         throttleInput > 0;
+      if (turnInput || verticalInput || padPitch) this.course?.release();
+      // Arrivé à destination : on y reste tant que l'accélérateur n'a pas été relâché
+      if (!throttleInput) this.docked = false;
+      if (this.docked) {
+        throttleInput = 0;
+        this.isBoosting = false;
+      }
     } else {
       this.isBoosting = false;
     }
@@ -1107,10 +1145,12 @@ export class Spaceship {
 
     this.yaw += turnInput * this.turnSpeed * dt;
     this.pitch = THREE.MathUtils.clamp(
-      this.pitch + verticalInput * this.pitchSpeed * 0.65 * dt,
-      -Math.PI * 0.44,
-      Math.PI * 0.44
+      this.pitch + (verticalInput * 0.65 + padPitch) * this.pitchSpeed * dt,
+      -MAX_PITCH,
+      MAX_PITCH
     );
+    if (this.course) turnInput = this._holdCourse(dt);
+    this.climb = THREE.MathUtils.lerp(this.climb, verticalInput, Math.min(1, dt * 9));
 
     const targetRoll = turnInput * 0.54;
     this.roll = THREE.MathUtils.lerp(this.roll, targetRoll, Math.min(1, dt * 6));
@@ -1124,7 +1164,9 @@ export class Spaceship {
       ? Math.min(this.boostCap * Math.exp(1.6 * dt), Math.max(this.boostMaxSpeed, this.gap * 0.7))
       : this.boostMaxSpeed;
     const fast = this.boostCap > this.boostMaxSpeed;
-    const maxSpeed = this.isBoosting ? this.boostCap : this.baseMaxSpeed;
+    let maxSpeed = this.isBoosting ? this.boostCap : this.baseMaxSpeed;
+    // Cap fixé : on ralentit tout seul en arrivant
+    if (this.course) maxSpeed = Math.min(maxSpeed, Math.max(120, this.course.left * 1.5));
     const accel = fast ? this.boostCap * 4 : this.isBoosting ? this.acceleration * 4.5 : this.acceleration;
 
     if (throttleInput !== 0) {
@@ -1225,6 +1267,7 @@ export class Spaceship {
     this._euler.set(this.pitch, this.yaw, 0, "YXZ");
     this.group.quaternion.setFromEuler(this._euler);
     this.visualGroup.rotation.z = this.roll;
+    this.visualGroup.rotation.x = this.climb * 0.2; // le nez se lève ou plonge
     this.visualGroup.position.y = Math.sin(this.clock * 2.1) * 0.12;
   }
 
@@ -1234,7 +1277,8 @@ export class Spaceship {
     const boostPull = phase === "charge" ? -6 * k * k : phase === "tunnel" ? -4 : this.isBoosting ? 12 : 0;
     this._camOffset
       // À bord : l'œil est juste devant le nez, sans retard sur le vaisseau
-      .set(0, this.cockpitView ? 1.6 : 10.5, this.cockpitView ? -3.5 : 36 + boostPull)
+      // En montant, le vaisseau s'élève dans l'image ; en descendant, il s'y enfonce
+      .set(0, this.cockpitView ? 1.6 : 10.5 - this.climb * 4.5, this.cockpitView ? -3.5 : 36 + boostPull)
       .applyQuaternion(this.group.quaternion);
     const desiredPos = this._camOffset.add(this.group.position);
 

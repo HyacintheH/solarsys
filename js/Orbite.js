@@ -30,7 +30,7 @@ export function createOrbit(ship) {
     step(dt, earth, camera) {
       if (!wanted || !earth) return;
       // La souris ou le doigt ont tourné le vaisseau, une touche est enfoncée ou un saut part
-      const taken = ship.isWarping || PILOT_KEYS.some((code) => ship.keys.has(code))
+      const taken = ship.isWarping || ship.course || PILOT_KEYS.some((code) => ship.keys.has(code)) || Object.values(ship.axes).some(Boolean)
         || (angle !== null && (ship.yaw !== yaw || ship.pitch !== pitch));
       if (taken) return stop();
 
