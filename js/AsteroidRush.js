@@ -201,8 +201,8 @@ export function setupAsteroidRush(ctx) {
       bounds.x = Math.min(32, distance * tan * camera.aspect * 0.85);
 
       const key = (...codes) => codes.some((c) => ship.keys.has(c));
-      const moveX = (key("KeyD", "ArrowRight") ? 1 : 0) - (key("KeyA", "ArrowLeft") ? 1 : 0);
-      const moveY = (key("KeyW", "ArrowUp", "KeyE") ? 1 : 0) - (key("KeyS", "ArrowDown", "KeyF") ? 1 : 0);
+      const moveX = (key("KeyD", "ArrowRight") ? 1 : 0) - (key("KeyA", "ArrowLeft") ? 1 : 0) - ship.axes.turn;
+      const moveY = (key("KeyW", "ArrowUp", "KeyE") ? 1 : 0) - (key("KeyS", "ArrowDown", "KeyF") ? 1 : 0) + ship.axes.pitch;
       if (playing) {
         target.x = THREE.MathUtils.clamp(target.x + moveX * 48 * dt, -bounds.x, bounds.x);
         target.y = THREE.MathUtils.clamp(target.y + moveY * 40 * dt, bounds.down, bounds.up);

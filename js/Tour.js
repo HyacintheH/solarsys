@@ -1,0 +1,156 @@
+/**
+ * Visite guidée : un projecteur passe de bouton en bouton. Proposée à la première venue,
+ * puis disponible en permanence (🎓).
+ */
+import { t } from "./i18n.js";
+import { settings, save } from "./Settings.js";
+
+const compact = () => document.body.classList.contains("compact");
+
+const STEPS = [
+  ["#planet-menu", t("Les destinations", "Destinations"),
+    () => compact()
+      ? t("Touche une destination pour y sauter en hyperespace. Appuie longuement dessus pour fixer le cap : le vaisseau s'oriente et il suffit d'aller tout droit.", "Tap a destination to jump there through hyperspace. Press and hold to set a course: the ship turns by itself and you just fly straight.")
+      : t("Clic gauche : saut en hyperespace. Clic droit : le cap est fixé, le vaisseau s'oriente et il suffit d'aller tout droit.", "Left click: hyperspace jump. Right click: a course is set, the ship turns by itself and you just fly straight.")],
+  ['.menu-fold[data-section="solar"]', t("Systèmes", "Systems"), t("Le système solaire, et d'autres étoiles avec leurs planètes.", "The Solar System, and other stars with their planets.")],
+  ['.menu-fold[data-section="universe"]', t("Univers", "Universe"), t("Sondes, nébuleuses, galaxies, trou noir… et un trou de ver.", "Probes, nebulae, galaxies, a black hole… and a wormhole.")],
+  [".menu-brand", "SolarSys", t("Pour revenir voir le système solaire d'en haut.", "Takes you back above the Solar System.")],
+  ["#btn-camera-mode", t("La vue", "The view"), t("Derrière le vaisseau, dans le cockpit, ou caméra libre.", "Behind the ship, inside the cockpit, or free camera.")],
+  ["#ship-hud", t("Tableau de bord", "Flight display"), t("Où tu es, ta vitesse, et la vraie distance jusqu'à ta cible.", "Where you are, your speed, and the true distance to your target.")],
+  ["#flight-controls-bar", t("Piloter", "Flying"), t("Avance, tourne, monte avec E et descends avec F. Maintiens Maj pour le turbo : il accélère tant que rien n'est proche.", "Move, turn, climb with E and descend with F. Hold Shift to boost: it keeps speeding up while nothing is near.")],
+  ["#pad-left", t("Avancer", "Moving"), t("▲ avance, ▼ recule, ■ freine. Glisse le doigt sur l'espace pour orienter le vaisseau.", "▲ forward, ▼ reverse, ■ brake. Drag your finger across space to steer.")],
+  ["#pad-right", t("Monter, descendre, foncer", "Up, down, boost"), t("⤒ monte, ⤓ descend. ⚡ est le turbo : garde-le appuyé avec ▲.", "⤒ climbs, ⤓ descends. ⚡ is the boost: hold it together with ▲.")],
+  ["#speed-controls", t("Le temps", "Time"), t("À x1, une seconde vaut une heure. Accélère pour voir tourner les planètes.", "At x1, one second is one hour. Speed it up to watch the planets move.")],
+  ["#btn-pause", "Pause", t("Fige les astres ; le vaisseau, lui, vole toujours.", "Freezes planets and moons; your ship keeps flying.")],
+  ["#btn-view", t("L'affichage", "Display"), t("Noms, orbites, ou plus rien du tout pour une belle photo.", "Names, orbits, or nothing at all for a clean picture.")],
+  ["#btn-share", t("Partager", "Share"), t("Un lien vers l'endroit où tu es, avec ou sans le décollage.", "A link to where you are, with or without the lift-off.")],
+  ["#btn-radio", t("Allô la Terre ?", "Hello Earth?"), t("Envoie un message et vois combien de temps il met à arriver.", "Send a message and see how long it takes to get there.")],
+  ["#btn-cow", t("Où est Marguerite ?", "Where is Marguerite?"), t("Une vache s'est perdue dans l'espace. Suis les indices.", "A cow is lost in space. Follow the clues.")],
+  ["#btn-postcard", t("Carte postale", "Postcard"), t("Une photo de ta vue, à garder ou à envoyer.", "A picture of your view, to keep or to send.")],
+  ["#btn-carnet", t("Carnet de vol", "Logbook"), t("Un tampon par lieu visité, et un diplôme à la fin.", "One stamp per place visited, and a diploma at the end.")],
+  ["#btn-rush", t("Pluie d'astéroïdes", "Asteroid shower"), t("Un jeu d'adresse d'une minute.", "A one-minute game of skill.")],
+  ["#btn-real-scale", t("Plan à l'échelle", "Scale map"), t("Le système solaire vu d'en haut, pour sentir le vide.", "The Solar System from above, to feel how empty it is.")],
+  ["#btn-sound-toggle", t("Le son", "Sound"), t("Moteurs, ambiances et hyperespace.", "Engines, ambience and hyperspace.")],
+  ["#btn-settings", t("Réglages", "Settings"), t("Vue verticale inversée, manette ou joystick.", "Inverted look, controller or joystick.")],
+  ["#btn-tour", t("Bon voyage !", "Have a good trip!"), t("Tu peux relancer cette visite ici quand tu veux.", "You can replay this tour here at any time.")],
+];
+
+export function setupTour({ prepare }) {
+  const world = document.getElementById("world");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = "btn-tour";
+  button.textContent = "🎓";
+  button.title = t("Visite guidée", "Guided tour");
+  button.setAttribute("aria-label", button.title);
+  document.getElementById("explore-bar").appendChild(button);
+
+  const root = document.createElement("div");
+  root.id = "tour";
+  root.className = "hidden";
+  root.innerHTML = `<div class="tour-light"></div>
+    <div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+      <small></small><h2 id="tour-title"></h2><p aria-live="polite"></p>
+      <div><button type="button" class="card-action" data-do="back">←</button>
+      <button type="button" class="card-action" data-do="next"></button>
+      <button type="button" class="card-action" data-do="stop">${t("Terminer", "End tour")}</button></div></div>`;
+  document.body.appendChild(root);
+  const $ = (s) => root.querySelector(s);
+  $('[data-do="back"]').setAttribute("aria-label", t("Étape précédente", "Previous step"));
+
+  let steps = [];
+  let at = 0;
+  const active = () => !root.classList.contains("hidden");
+  const find = (selector) => document.querySelector(selector);
+
+  const show = () => {
+    const [selector, title, text] = steps[at];
+    const target = find(selector);
+    // Sur téléphone, certains boutons sont rangés sous ☰
+    document.body.classList.toggle("menu-open", compact() && ["#btn-sound-toggle"].includes(selector));
+    target.scrollIntoView({ block: "nearest" });
+    const box = target.getBoundingClientRect();
+    const light = $(".tour-light").style;
+    const left = Math.max(4, box.left - 6);
+    const top = Math.max(4, box.top - 6);
+    const right = Math.min(innerWidth - 4, box.right + 6);
+    const bottom = Math.min(innerHeight - 4, box.bottom + 6);
+    Object.assign(light, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
+    $("small").textContent = `${at + 1} / ${steps.length}`;
+    $("h2").textContent = title;
+    $("p").textContent = typeof text === "function" ? text() : text;
+    $('[data-do="next"]').textContent = at === steps.length - 1 ? t("C'est parti", "Let's go") : t("Suivant →", "Next →");
+    $('[data-do="back"]').disabled = at === 0;
+    $('[data-do="stop"]').hidden = at === steps.length - 1;
+    // La carte se met du côté où il y a de la place
+    const card = $(".tour-card");
+    const w = card.offsetWidth;
+    const h = card.offsetHeight;
+    const clamp = (v, max) => Math.max(10, Math.min(v, max - 10));
+    let x = clamp((left + right) / 2 - w / 2, innerWidth - w);
+    let y = bottom + 14;
+    if (y + h > innerHeight - 10) y = top - h - 14;
+    if (y < 10) { // élément très haut (le menu) : la carte passe à côté
+      y = clamp(innerHeight / 2 - h / 2, innerHeight - h);
+      x = right + 14 + w < innerWidth ? right + 14 : clamp(left - w - 14, innerWidth - w);
+    }
+    card.style.left = `${x}px`;
+    card.style.top = `${y}px`;
+    $('[data-do="next"]').focus({ preventScroll: true });
+  };
+  const stop = () => {
+    root.classList.add("hidden");
+    document.body.classList.remove("menu-open");
+  };
+  const move = (step) => {
+    if (at + step >= steps.length) return stop();
+    at = Math.max(0, at + step);
+    show();
+  };
+  const start = () => {
+    settings.toured = true;
+    save();
+    offer.remove();
+    prepare();
+    document.body.classList.add("menu-open"); // pour compter aussi les boutons rangés sous ☰
+    steps = STEPS.filter(([selector]) => find(selector)?.offsetWidth);
+    document.body.classList.remove("menu-open");
+    at = 0;
+    root.classList.remove("hidden");
+    show();
+  };
+  root.addEventListener("click", (e) => {
+    const what = e.target.dataset?.do;
+    if (what === "next") move(1);
+    if (what === "back") move(-1);
+    if (what === "stop") stop();
+  });
+  // Pendant la visite, le clavier ne pilote pas
+  window.addEventListener("keydown", (e) => {
+    if (!active()) return;
+    if (e.key === "Escape") stop();
+    else if (e.key === "ArrowRight") move(1);
+    else if (e.key === "ArrowLeft") move(-1);
+    else if (["Enter", " ", "Tab"].includes(e.key)) { e.stopPropagation(); return; }
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+  window.addEventListener("resize", () => active() && show());
+  button.addEventListener("click", start);
+
+  // Première venue : une proposition discrète, jamais imposée
+  const offer = document.createElement("div");
+  offer.id = "tour-offer";
+  offer.innerHTML = `<span>${t("Première visite ?", "First time here?")}</span>
+    <button type="button" class="card-action">${t("Faire le tour des boutons", "Show me the buttons")}</button>
+    <button type="button" class="tour-no" aria-label="${t("Non merci", "No thanks")}">×</button>`;
+  if (!settings.toured) world.appendChild(offer);
+  offer.querySelector(".card-action").addEventListener("click", start);
+  offer.querySelector(".tour-no").addEventListener("click", () => {
+    settings.toured = true;
+    save();
+    offer.remove();
+  });
+
+  return { start, get active() { return active(); } };
+}
