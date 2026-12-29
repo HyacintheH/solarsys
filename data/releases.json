@@ -1,5 +1,25 @@
 [
  {
+  "version": "3.35",
+  "date": "2026-12-29",
+  "fr": {
+   "title": "Allô la Terre, en temps réel",
+   "items": [
+    "« Allô la Terre ? » fonctionne à nouveau partout, même entre les étoiles, avec les vraies distances.",
+    "Le message voyage en temps réel, à la vitesse de la lumière : quelques minutes depuis Mars, des heures depuis Neptune, des siècles au-delà.",
+    "Vous pouvez continuer à voler pendant qu'il avance, ou accélérer l'attente."
+   ]
+  },
+  "en": {
+   "title": "Calling Earth, in real time",
+   "items": [
+    "“Calling Earth?” works everywhere again, even between the stars, using true distances.",
+    "The message travels in real time, at the speed of light: minutes from Mars, hours from Neptune, centuries further out.",
+    "Keep flying while it travels, or fast-forward the wait."
+   ]
+  }
+ },
+ {
   "version": "3.34",
   "date": "2026-12-29",
   "fr": {
