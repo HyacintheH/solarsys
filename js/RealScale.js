@@ -1,4 +1,4 @@
-// Vue « échelle réelle » : tailles et distances à la même échelle, pour voir à quel point l'espace est vide
+// Plan du système solaire : la même échelle que le simulateur, vue de haut, pour voir à quel point l'espace est vide
 import * as THREE from "three";
 import { t, bodyName, LOCALE } from "./i18n.js";
 
@@ -16,7 +16,7 @@ export function setupRealScale(ctx) {
   const button = document.createElement("button");
   button.type = "button";
   button.id = "btn-real-scale";
-  button.innerHTML = `📏 <span>${t("Échelle réelle", "True scale")}</span>`;
+  button.innerHTML = `📏 <span>${t("Plan à l'échelle", "Scale map")}</span>`;
   document.getElementById("explore-bar").appendChild(button);
 
   const ui = document.createElement("div");
@@ -108,6 +108,11 @@ export function setupRealScale(ctx) {
 
   const setScale = (on) => {
     planets.forEach((p) => {
+      if (p.sunActivity) {
+        p.dot.scale.setScalar(on ? (0.045 * p.visualRadius) / radiusUnits(p) : 0.045);
+        p.dot.material.opacity = 1;
+      }
+      if (p.sunActivity) p.sunActivity.group.visible = !on; // ses grains ne suivent pas le changement d'échelle
       const km = Number(p.data.radius_km);
       p.mesh.scale.setScalar(on ? radiusUnits(p) / p.visualRadius : 1);
       if (p.semiMajorAxisKm) {
@@ -136,10 +141,13 @@ export function setupRealScale(ctx) {
     };
     const keep = new Set(planets.flatMap((p) => [p.mesh, p.orbitLine]));
     scene.children.forEach((o) => {
-      const sky = o.geometry?.parameters?.radius === 650000;
+      const sky = o.name === "ciel";
       if (!keep.has(o) && !o.isLight && !sky) o.visible = false;
     });
-    planets.forEach((p) => (p.orbitLine.visible = p.semiMajorAxisKm > 0));
+    planets.forEach((p) => {
+      p.orbitLine.visible = p.semiMajorAxisKm > 0;
+      p.orbitLine.material.opacity = 0.28;
+    });
     setScale(true);
     document.body.classList.add("scripted", "real-scale");
     ui.classList.remove("hidden");
@@ -223,7 +231,10 @@ export function setupRealScale(ctx) {
     }
     camera.near = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.02, 0.001, 10);
     camera.updateProjectionMatrix();
-    planets.forEach((p) => p.requestDetail(camera.position));
+    planets.forEach((p) => {
+      p.requestDetail(camera.position);
+      if (p.sunActivity) p.dot.visible = focus !== p; // de loin, le Soleil reste un point brillant
+    });
     drawLabels();
   };
 

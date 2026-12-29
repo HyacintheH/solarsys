@@ -49,6 +49,7 @@
         }
       },
       "eccentricity": 0.2056,
+      "perihelion_longitude_deg": 77.46,
       "mean_anomaly_deg": 174.79
     },
     {
@@ -78,6 +79,7 @@
         }
       },
       "eccentricity": 0.0068,
+      "perihelion_longitude_deg": 131.53,
       "mean_anomaly_deg": 50.11
     },
     {
@@ -109,13 +111,15 @@
         }
       },
       "eccentricity": 0.0167,
+      "perihelion_longitude_deg": 102.94,
       "mean_anomaly_deg": 357.51,
       "satellites": [
         {
           "name": "moon",
           "radius_km": 1737.4,
           "distance_from_parent_km": 384400,
-          "orbital_period_days": 27.3,
+          "orbital_period_days": 27.3217,
+          "mean_longitude_deg": 218.32,
           "rotation_period_hours": 655.7,
           "texture": {
             "map": "moonmap.jpg",
@@ -151,6 +155,7 @@
         }
       },
       "eccentricity": 0.0934,
+      "perihelion_longitude_deg": 336.04,
       "mean_anomaly_deg": 19.41,
       "satellites": [
         {
@@ -195,6 +200,7 @@
         }
       },
       "eccentricity": 0.0484,
+      "perihelion_longitude_deg": 14.75,
       "mean_anomaly_deg": 20.02,
       "satellites": [
         {
@@ -259,6 +265,7 @@
         }
       },
       "eccentricity": 0.0556,
+      "perihelion_longitude_deg": 92.43,
       "mean_anomaly_deg": 317.02,
       "satellites": [
         {
@@ -344,6 +351,7 @@
         }
       },
       "eccentricity": 0.0472,
+      "perihelion_longitude_deg": 170.96,
       "mean_anomaly_deg": 142.23,
       "satellites": [
         {
@@ -409,6 +417,7 @@
         }
       },
       "eccentricity": 0.0086,
+      "perihelion_longitude_deg": 48.12,
       "mean_anomaly_deg": 256.22,
       "satellites": [
         {
@@ -441,6 +450,7 @@
         "bump": "plutobump.jpg"
       },
       "eccentricity": 0.2488,
+      "perihelion_longitude_deg": 224.07,
       "mean_anomaly_deg": 14.88,
       "satellites": [
         {

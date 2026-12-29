@@ -109,7 +109,7 @@ def build():
                            for k in (group[i - 1], group[(i + 1) % len(group)]))
             content = (f'<p><a href="/{ROOT[lang]}/">{t["all"]}</a></p><h1>{html.escape(f["name"])}</h1>'
                        f'<figure><img src="{image}" alt="{html.escape(f["name"])}"><figcaption>{t["credit"] if IMAGES[key] else "SolarSys"}</figcaption></figure>\n'
-                       f'{markdown(f["body"])}\n<p><a class="cta" href="{home}?skip=1&amp;goto={key}">{t["go"]}</a></p>'
+                       f'{markdown(f["body"])}\n<p><a class="cta" href="{home}?goto={key}">{t["go"]}</a></p>'
                        f'<ul>{near}</ul>')
             if key in MORE:
                 content += f'<p class="source">{t["more"]} : <a href="{NASA_URL}{MORE[key]}" rel="noopener">NASA Science</a></p>'

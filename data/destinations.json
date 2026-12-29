@@ -102,11 +102,7 @@
       "distanceLabel": "1 jour-lumière",
       "constellation": "Ophiuchus",
       "type": "Sonde spatiale",
-      "position": [
-        12000,
-        5200,
-        -30000
-      ],
+      "ra": 17.27, "dec": 12.4,
       "visualRadius": 220,
       "color": "#e8c268",
       "secondaryColor": "#ffffff",
@@ -145,11 +141,7 @@
       "distanceLabel": "1 500 AL",
       "constellation": "Orion",
       "type": "Nébuleuse en émission",
-      "position": [
-        -28000,
-        4500,
-        32000
-      ],
+      "ra": 5.588, "dec": -5.39, "radiusLy": 12,
       "visualRadius": 1900,
       "color": "#ff6fa3",
       "secondaryColor": "#6ec6ff",
@@ -187,11 +179,7 @@
       "distanceLabel": "6 500 AL",
       "constellation": "Serpent",
       "type": "Colonnes de gaz et poussière",
-      "position": [
-        36000,
-        6200,
-        -18000
-      ],
+      "ra": 18.313, "dec": -13.8, "radiusLy": 2.5,
       "visualRadius": 2000,
       "color": "#ff8f3f",
       "secondaryColor": "#2ec4b6",
@@ -225,11 +213,7 @@
       "distanceLabel": "7 600 AL",
       "constellation": "Carène",
       "type": "Complexe de formation stellaire",
-      "position": [
-        22000,
-        -7500,
-        48000
-      ],
+      "ra": 10.752, "dec": -59.87, "radiusLy": 150,
       "visualRadius": 2600,
       "color": "#ff9f1c",
       "secondaryColor": "#4cc9f0",
@@ -268,11 +252,7 @@
       "distanceLabel": "26 000 AL",
       "constellation": "Sagittaire",
       "type": "Centre galactique & trou noir supermassif",
-      "position": [
-        -48000,
-        -4000,
-        -36000
-      ],
+      "ra": 17.761, "dec": -29.0, "radiusLy": 5000,
       "visualRadius": 2800,
       "color": "#ffd166",
       "secondaryColor": "#ff5d8f",
@@ -310,11 +290,7 @@
       "distanceLabel": "163 000 AL",
       "constellation": "Dorade / Table",
       "type": "Galaxie satellite naine",
-      "position": [
-        -66000,
-        -14000,
-        32000
-      ],
+      "ra": 5.393, "dec": -69.76, "radiusLy": 16000,
       "visualRadius": 3600,
       "color": "#64dfdf",
       "secondaryColor": "#f72585",
@@ -352,11 +328,7 @@
       "distanceLabel": "2,5 millions AL",
       "constellation": "Andromède",
       "type": "Galaxie spirale",
-      "position": [
-        88000,
-        14000,
-        -52000
-      ],
+      "ra": 0.712, "dec": 41.27, "radiusLy": 76000,
       "visualRadius": 4500,
       "color": "#90e0ef",
       "secondaryColor": "#f4a261",
@@ -394,11 +366,7 @@
       "distanceLabel": "65 millions AL",
       "constellation": "Fourneau",
       "type": "Galaxie elliptique lenticulaire",
-      "position": [
-        76000,
-        -16000,
-        82000
-      ],
+      "ra": 3.378, "dec": -37.21, "radiusLy": 110000,
       "visualRadius": 3800,
       "color": "#e0aaff",
       "secondaryColor": "#ffd166",
@@ -431,11 +399,7 @@
       "distanceLabel": "4,6 à 13 milliards AL",
       "constellation": "Horloge / Poisson Volant",
       "type": "Amas de galaxies & lentilles gravitationnelles",
-      "position": [
-        -24000,
-        22000,
-        -118000
-      ],
+      "ra": 7.389, "dec": -73.45, "radiusLy": 3000000,
       "visualRadius": 4400,
       "color": "#c77dff",
       "secondaryColor": "#4cc9f0",
@@ -473,11 +437,7 @@
       "distanceLabel": "Au-delà de Neptune",
       "constellation": "Hydre",
       "type": "Comète périodique",
-      "position": [
-        -9000,
-        -2500,
-        -13000
-      ],
+      "ra": 8.35, "dec": 2.0, "au": 35,
       "visualRadius": 300,
       "color": "#9be7ff",
       "secondaryColor": "#ffffff",
@@ -505,11 +465,7 @@
       "distanceLabel": "4,2 AL",
       "constellation": "Centaure",
       "starTint": "#ff7052",
-      "position": [
-        9000,
-        -9000,
-        20000
-      ],
+      "ra": 14.495, "dec": -62.68, "starRadius": 0.154,
       "color": "#ff6a4d",
       "secondaryColor": "#ffb08a",
       "description": "Cette petite naine rouge est notre plus proche voisine. Deux planètes y sont confirmées, dont une dans la zone tempérée.",
@@ -550,11 +506,7 @@
         {"letter": "h", "au": 0.06189, "earthRadius": 0.755, "days": 18.77, "color": "#dfe8ee", "texture": "trappist/7", "temp": {"fr": "environ −100 °C", "en": "about −100 °C"}, "text": {"fr": "La plus petite, la plus lointaine et la plus froide.", "en": "The smallest, farthest and coldest."}}
       ],
       "starTint": "#ff8a66",
-      "position": [
-        -19000,
-        3000,
-        -14000
-      ],
+      "ra": 23.108, "dec": -5.04, "starRadius": 0.119,
       "visualRadius": 500,
       "color": "#ff7a59",
       "secondaryColor": "#ffd166",
@@ -588,17 +540,9 @@
       "distanceLabel": "2 790 AL",
       "constellation": "Dragon",
       "starTint": "#fff1d6",
-      "position": [
-        14000,
-        21000,
-        -9000
-      ],
+      "ra": 18.962, "dec": 49.31, "starRadius": 1.2,
       "color": "#ffd58a",
       "secondaryColor": "#fff3d0",
-      "orbitScale": 2.4,
-      "starSize": 0.07,
-      "planetSize": 0.008,
-      "sizePower": 0.8,
       "description": "Autour de cette étoile un peu plus grosse que le Soleil tournent huit planètes, rangées comme les nôtres : les petites près de l'étoile, les géantes plus loin, le tout plus serré que l'orbite de la Terre ou presque.",
       "highlights": [
         "Huit planètes connues, autant que le système solaire",
@@ -633,11 +577,7 @@
       "distanceLabel": "6 500 AL",
       "constellation": "Taureau",
       "type": "Reste de supernova et pulsar",
-      "position": [
-        -36000,
-        10000,
-        4000
-      ],
+      "ra": 5.576, "dec": 22.01, "radiusLy": 5.5,
       "visualRadius": 1700,
       "color": "#ff8c42",
       "secondaryColor": "#4cc9f0",
@@ -669,11 +609,7 @@
       "distanceLabel": "55 millions AL",
       "constellation": "Vierge",
       "type": "Trou noir supermassif",
-      "position": [
-        40000,
-        18000,
-        70000
-      ],
+      "ra": 12.514, "dec": 12.39, "radiusLy": 0.014,
       "visualRadius": 1500,
       "color": "#ffab40",
       "secondaryColor": "#fff1c1",

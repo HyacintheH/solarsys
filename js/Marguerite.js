@@ -4,6 +4,7 @@
  */
 import * as THREE from "three";
 import { t, LANG, LOCALE } from "./i18n.js";
+import { distanceKm, formatKm } from "./Echelle.js";
 import { buildCow } from "./Cow.js";
 import { stamp } from "./Carnet.js";
 
@@ -53,8 +54,8 @@ export function setupMarguerite(ctx) {
     if (spot.planet) {
       const planet = ctx.planets.find((p) => p.data.name === spot.planet);
       const away = planet.mesh.position.clone().normalize();
-      cow.position.copy(planet.mesh.position).addScaledVector(away, planet.visualRadius * 4 + 120);
-      return planet.visualRadius * 2 + 100;
+      cow.position.copy(planet.mesh.position).addScaledVector(away, planet.visualRadius * 3 + 300);
+      return Math.max(350, planet.visualRadius * 0.6);
     }
     const poi = ctx.pois.find((p) => p.data.id === spot.poi);
     // Près de L2, petit et proche de la Terre, elle se serre contre la station
@@ -79,7 +80,9 @@ export function setupMarguerite(ctx) {
     spot = HIDEOUTS[index];
     last = Infinity;
     since = 1;
-    cow.scale.setScalar(spot.planet === "venus" || spot.planet === "mars" || spot.planet === "pluto" ? 4 : 7);
+    // Près d'une géante, il faut une vache à la hauteur pour l'apercevoir
+    const planet = ctx.planets.find((p) => p.data.name === spot.planet);
+    cow.scale.setScalar(Math.max(7, (planet?.visualRadius || 0) / 50));
     cow.visible = true;
     place();
     button.classList.add("active");
@@ -112,7 +115,7 @@ export function setupMarguerite(ctx) {
       const trend = !moved ? "🤔" : distance < last - 1 ? t("Tu chauffes 🔥", "Getting warmer 🔥") : distance > last + 1 ? t("Tu refroidis 🥶", "Getting colder 🥶") : "🤔";
       last = distance;
       const near = distance < 1500 ? t("Tu l'entends presque ! Regarde autour.", "You can almost hear her! Look around.") : trend;
-      panel.querySelector("strong").textContent = `${near} · ${Math.round(distance).toLocaleString(LOCALE)} u`;
+      panel.querySelector("strong").textContent = `${near} · ${formatKm(distanceKm(ctx.position(), cow.position, ctx.pois))}`;
     },
   };
 }

@@ -1,5 +1,31 @@
 [
  {
+  "version": "3.34",
+  "date": "2026-12-29",
+  "fr": {
+   "title": "Grandeur nature",
+   "items": [
+    "Tout le système solaire est à la même échelle : tailles, distances, lunes et anneaux. La Terre redevient immense à côté du vaisseau, et Neptune vraiment lointaine.",
+    "Les planètes sont à leur vraie position du jour, et tournent à leur vraie vitesse : une seconde vaut une heure, et le curseur accélère jusqu'à treize jours par seconde.",
+    "Proxima, TRAPPIST-1 et Kepler-90 sont aussi à l'échelle, étoile et planètes comprises.",
+    "Distances et vitesses s'affichent en kilomètres, en unités astronomiques ou en années-lumière.",
+    "Le turbo monte en régime dans le vide et ralentit à l'approche d'un astre. Pour aller loin, l'hyperespace reste le plus sûr.",
+    "Bouton « Partager » : le lien peut mener au décollage, directement dans le simulateur, ou à l'endroit où vous êtes."
+   ]
+  },
+  "en": {
+   "title": "True to size",
+   "items": [
+    "The whole Solar System now uses a single scale: sizes, distances, moons and rings. Earth is huge again next to the ship, and Neptune is truly far away.",
+    "Planets are where they really are today and move at their real speed: one second is one hour, and the slider goes up to thirteen days per second.",
+    "Proxima, TRAPPIST-1 and Kepler-90 are to scale too, stars and planets alike.",
+    "Distances and speeds are shown in kilometres, astronomical units or light-years.",
+    "The boost builds up in empty space and slows down near a planet or star. For long trips, hyperspace is still your best bet.",
+    "Share button: the link can lead to the lift-off, straight into the simulator, or to the very place you are."
+   ]
+  }
+ },
+ {
   "version": "3.33",
   "date": "2026-12-28",
   "fr": {
