@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { t as tr } from "./i18n.js";
 import { loadGen } from "./TextureLibrary.js";
-import { rayonProfond, directionCeleste, enUnites, UA } from "./Echelle.js";
+import { rayonProfond, directionCeleste, enUnites, UA, chezEtoile } from "./Echelle.js";
+import { buildDustDisc } from "./DustDisc.js";
 import { createDot } from "./Point.js";
 import { galaxyVolume, nebulaVolume } from "./Volume.js";
 
@@ -996,9 +997,13 @@ export class DeepSpace {
       );
       const dot = createDot(0xffe4d2, 0.013, radius);
       mesh.add(dot);
+      // Une planète encore brûlante rayonne d'elle-même
+      if (data.glow) mesh.add(this._glow(data.color, radius * 4.2, data.glow * 0.5));
       group.add(line, mesh);
       return { data, mesh, line, dot, radius, orbit, angle: i * 2.4 };
     });
+    const disc = dest.disc ? buildDustDisc(dest.disc) : null;
+    if (disc) group.add(disc);
     // Une année par « days » jours simulés
     const advance = (hours) => planets.forEach((p) => {
       p.angle += (2 * Math.PI * hours) / (p.data.days * 24);
@@ -1007,7 +1012,9 @@ export class DeepSpace {
     advance(0);
     const at = new THREE.Vector3();
     const face = (camera) => {
-      const near = camera.position.distanceTo(group.getWorldPosition(at)) < r * 40;
+      const near = camera.position.distanceTo(group.getWorldPosition(at)) < r * 40
+        && (!disc || chezEtoile(this.poiObjects.find((p) => p.data === dest), camera.position, this.poiObjects));
+      if (disc) disc.visible = near;
       planets.forEach((p) => {
         p.line.visible = near;
         const distance = p.mesh.getWorldPosition(at).distanceTo(camera.position);
@@ -1031,7 +1038,7 @@ export class DeepSpace {
           m.map = m.emissiveMap = tex;
           m.color.set(0xffffff);
           m.emissive.set(0xffffff);
-          m.emissiveIntensity = 0.35;
+          m.emissiveIntensity = p.data.glow ?? 0.35;
           m.needsUpdate = true;
         }));
     };

@@ -43,7 +43,7 @@ def parse(path, known):
     for key in ("title", "description", "goto", "source_name", "source_url"):
         if not meta.get(key):
             fail(f"{name} : champ « {key} » manquant")
-    if meta["goto"] not in known:
+    if meta["goto"].split(":")[0] not in known:  # « hd-100546:b » : une planète d'un autre système
         fail(f"{name} : goto « {meta['goto']} » inconnu. Valeurs : {', '.join(sorted(known))}")
     for key in ("source_url", "image"):
         if meta.get(key) and not meta[key].startswith("https://"):
@@ -51,7 +51,10 @@ def parse(path, known):
     if meta.get("image"):
         if not meta.get("credit"):
             fail(f"{name} : « credit » obligatoire avec une image")
-        if os.environ.get("NETLIFY"):
+        if meta["image"].startswith(SITE + "/"):  # image du dépôt : pas encore en ligne à cet instant
+            if not os.path.exists(meta["image"][len(SITE) + 1:]):
+                fail(f"{name} : image absente du dépôt")
+        elif os.environ.get("NETLIFY"):
             try:
                 urllib.request.urlopen(urllib.request.Request(meta["image"], method="HEAD"), timeout=20)
             except Exception as error:

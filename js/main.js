@@ -31,7 +31,7 @@ import { setupSettings } from "./Settings.js";
 import { createGamepad } from "./Gamepad.js";
 import { setupTour } from "./Tour.js";
 import { setupCourse } from "./Course.js";
-import { UA, directionCeleste, enUnites, kmParUnite, distanceKm, formatKm, formatVitesse } from "./Echelle.js";
+import { UA, directionCeleste, enUnites, kmParUnite, chezEtoile, distanceKm, formatKm, formatVitesse } from "./Echelle.js";
 
 // --- CONFIGURATION ---
 const planetsList = [
@@ -589,7 +589,7 @@ function followSky() {
 function placeSunlight() {
   const light = planetObjects[0]?.sunLight;
   if (!light || !deepSpace) return;
-  const home = deepSpace.poiObjects.find((poi) => poi.bodies && camera.position.distanceTo(poi.mesh.position) < poi.data.visualRadius * 20);
+  const home = deepSpace.poiObjects.find((poi) => poi.bodies && chezEtoile(poi, camera.position, deepSpace.poiObjects));
   if (home) light.position.copy(home.mesh.position);
   else light.position.set(0, 0, 0);
   light.intensity = home ? 2.2 : 3.6 - 2.6 * THREE.MathUtils.smoothstep(camera.position.length(), 45 * UA, 170 * UA);
@@ -615,7 +615,7 @@ function carryShip() {
   deepSpace.poiObjects.forEach((poi) => {
     if (poi.nearEarth) return;
     const distance = poi.mesh.position.distanceTo(at);
-    if (poi.bodies && distance < poi.data.visualRadius * 20) {
+    if (poi.bodies && chezEtoile(poi, at, deepSpace.poiObjects)) {
       gap = Math.min(gap, distance);
       poi.bodies.forEach((body) => consider(body.mesh, body.radius, 60));
     } else gap = Math.min(gap, Math.max(0, distance - poi.data.visualRadius));
