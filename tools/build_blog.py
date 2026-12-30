@@ -3,12 +3,14 @@
 Toute erreur arrête la construction : rien n'est publié. Aucune dépendance."""
 import datetime, glob, html, json, os, re, shutil, sys, urllib.request
 
+import menu
+
 SITE = "https://solarsys.netlify.app"
 TEXT = {
-    "fr": {"root": "blog", "title": "Actualités spatiales", "back": "← Simulateur", "all": "← Tous les articles",
+    "fr": {"root": "blog", "title": "Actualités spatiales", "all": "← Tous les articles",
            "go": "🚀 Voir dans le simulateur", "credit": "Image", "source": "Source", "other": "English",
            "draft": "Brouillon à relire : non référencé.", "empty": "Les premiers articles arrivent bientôt."},
-    "en": {"root": "en/blog", "title": "Space news", "back": "← Simulator", "all": "← All articles",
+    "en": {"root": "en/blog", "title": "Space news", "all": "← All articles",
            "go": "🚀 See it in the simulator", "credit": "Image", "source": "Source", "other": "Français",
            "draft": "Draft under review: not indexed.", "empty": "First articles coming soon."},
 }
@@ -83,12 +85,6 @@ def markdown(body):
     return "\n".join(out)
 
 
-RESEAUX = {
-    'fr': '<p class="reseaux">Suivez SolarSys : <a href="https://www.youtube.com/@solarsys-simulator" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="https://www.instagram.com/solarsys.simulator/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.linkedin.com/company/solarsys-simulator/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>',
-    'en': '<p class="reseaux">Follow SolarSys: <a href="https://www.youtube.com/@solarsys-simulator" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="https://www.instagram.com/solarsys.simulator/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.linkedin.com/company/solarsys-simulator/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>',
-}
-
-
 def page(lang, title, description, path, other, content, draft=False, image=None):
     t = TEXT[lang]
     extra = '<meta name="robots" content="noindex">' if draft else "".join(
@@ -109,18 +105,39 @@ def page(lang, title, description, path, other, content, draft=False, image=None
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<script src="/js/theme.js"></script>
 <link rel="stylesheet" href="/css/page.css">
 <script data-goatcounter="https://solarsys.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <main>
-<nav><a href="{'/en/' if lang == 'en' else '/'}">{t['back']}</a><a href="{other}" hreflang="{'fr' if lang == 'en' else 'en'}">{t['other']}</a></nav>
+{menu.header(lang, 'blog', other)}
 {content}
-<footer>{RESEAUX[lang]}</footer>
+{menu.footer(lang)}
 </main>
 </body>
 </html>
 """
+
+
+def thumb(url):
+    """Version réduite pour le sommaire, quand la source en propose une."""
+    if url.startswith("https://images-assets.nasa.gov/"):
+        return re.sub(r"~(orig|large|medium)\.", "~small.", url)
+    if url.startswith("https://assets.science.nasa.gov/dynamicimage/"):
+        return url.split("?")[0] + "?w=400&h=260&fit=crop"
+    return url
+
+
+def card(root, post):
+    link = f"/{root}/{post['slug']}/"
+    picture = ""
+    if post.get("image"):
+        src = post["image"].removeprefix(SITE)
+        picture = (f'<a class="thumb" href="{link}" tabindex="-1" aria-hidden="true">'
+                   f'<img src="{html.escape(thumb(src))}" alt="" loading="lazy"></a>')
+    return (f'<article class="card">{picture}<div><h2><a href="{link}">{html.escape(post["title"])}</a></h2>'
+            f'<time datetime="{post["date"]}">{post["date"]}</time><p>{html.escape(post["description"])}</p></div></article>')
 
 
 def write(path, text):
@@ -157,10 +174,7 @@ def main():
             write(f".{path}index.html", page(lang, post["title"], post["description"], path,
                                              f"/{TEXT[other_lang]['root']}/{post['slug']}/", content, post["draft"], post.get("image")))
         for draft, folder in ((False, ""), (True, "brouillons/")):
-            items = "".join(
-                f'<article><h2><a href="/{t["root"]}/{p["slug"]}/">{html.escape(p["title"])}</a></h2>'
-                f'<time datetime="{p["date"]}">{p["date"]}</time><p>{html.escape(p["description"])}</p></article>'
-                for p in ordered if p["draft"] == draft) or f'<p>{t["empty"]}</p>'
+            items = "".join(card(t["root"], p) for p in ordered if p["draft"] == draft) or f'<p>{t["empty"]}</p>'
             path = f"/{t['root']}/{folder}"
             write(f".{path}index.html", page(lang, t["title"], t["title"], path,
                                              f"/{TEXT[other_lang]['root']}/{folder}", f"<h1>{t['title']}</h1>{items}", draft))

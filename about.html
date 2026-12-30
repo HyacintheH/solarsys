@@ -7,6 +7,7 @@
 	<meta name="description" content="L'histoire de SolarSys : un simulateur dont la première mouture, écrite à la main, date de 2016, puis développé avec l'aide de l'IA.">
 	<link rel="icon" href="favicon.ico">
 	<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+	<script src="js/theme.js"></script>
 	<link rel="stylesheet" href="css/page.css">
 <script data-goatcounter="https://solarsys.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <link rel="canonical" href="https://solarsys.netlify.app/about.html">
@@ -16,7 +17,7 @@
 </head>
 <body>
 	<main>
-		<nav><a href="/">← Simulateur / Simulator</a><a href="releases.html">Notes de version / Release notes</a></nav>
+		<nav class="menu"><a data-key="sim" href="/"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#rocket"/></svg><span>Simulateur</span></a><a data-key="blog" href="/blog/"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#blog"/></svg><span>Blog</span></a><a data-key="explore" href="/decouvrir/"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#explore"/></svg><span>Découvrir</span></a><a data-key="releases" href="/releases.html"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#releases"/></svg><span>Notes de version</span></a><a data-key="about" href="/about.html?lang=fr" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#about"/></svg><span>À propos</span></a><span class="tools"><button type="button" class="theme" aria-label="Mode clair ou sombre" title="Mode clair ou sombre"><span class="sun"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#sun"/></svg></span><span class="moon"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#moon"/></svg></span></button><a class="lang" href="?lang=en" hreflang="en">English</a></span></nav>
 
 		<section lang="fr">
 			<h1>À propos</h1>
@@ -32,7 +33,6 @@
 			<p>Une remarque, une idée, une nouvelle de Marguerite ? Écrivez-moi :<br><a class="email">(activez JavaScript pour voir l'adresse)</a></p>
 			<p>Le code du site est ouvert, avec toute son histoire, sur <a href="https://github.com/HyacintheH/solarsys" target="_blank" rel="noopener noreferrer">mon GitHub</a>.</p>
 			<p>Les visites sont comptées avec <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">GoatCounter</a>, sans cookies.</p>
-			<p class="reseaux">Suivez SolarSys : <a href="https://www.youtube.com/@solarsys-simulator" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="https://www.instagram.com/solarsys.simulator/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.linkedin.com/company/solarsys-simulator/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
 		</section>
 
 		<section lang="en">
@@ -49,9 +49,10 @@
 			<p>A remark, an idea, news of Marguerite? Write to me:<br><a class="email">(enable JavaScript to see the address)</a></p>
 			<p>The site's code is open, with its whole history, on <a href="https://github.com/HyacintheH/solarsys" target="_blank" rel="noopener noreferrer">my GitHub</a>.</p>
 			<p>Visits are counted with <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">GoatCounter</a>, without cookies.</p>
-			<p class="reseaux">Follow SolarSys: <a href="https://www.youtube.com/@solarsys-simulator" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="https://www.instagram.com/solarsys.simulator/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.linkedin.com/company/solarsys-simulator/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
 		</section>
+		<footer class="reseaux"><span>Suivez SolarSys</span><a href="https://www.youtube.com/@solarsys-simulator" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#youtube"/></svg></a><a href="https://www.instagram.com/solarsys.simulator/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#instagram"/></svg></a><a href="https://www.linkedin.com/company/solarsys-simulator/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#linkedin"/></svg></a></footer>
 	</main>
+	<script type="module" src="js/menu.js"></script>
 	<script>
 		// Adresse assemblée ici pour échapper aux robots à spam les plus simples
 		const address = ["solarsys.simulator", "gmail.com"].join("@");

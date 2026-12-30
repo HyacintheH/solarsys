@@ -1,9 +1,10 @@
 // Notes de version : contenu dans data/releases.json (fr et en)
+import { lang } from "./menu.js";
+
 const TEXT = {
-  fr: { heading: "Notes de version", back: "← Retour au simulateur", other: "English", locale: "fr-FR" },
-  en: { heading: "Release notes", back: "← Back to the simulator", other: "Français", locale: "en-GB" },
+  fr: { heading: "Notes de version", locale: "fr-FR" },
+  en: { heading: "Release notes", locale: "en-GB" },
 };
-let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr";
 const releases = await fetch("data/releases.json").then((r) => r.json());
 
 function el(tag, text) {
@@ -14,11 +15,8 @@ function el(tag, text) {
 
 function render() {
   const t = TEXT[lang];
-  document.documentElement.lang = lang;
   document.title = `SolarSys | ${t.heading}`;
   document.getElementById("heading").textContent = t.heading;
-  document.getElementById("back").textContent = t.back;
-  document.getElementById("lang").textContent = t.other;
   document.getElementById("releases").replaceChildren(
     ...releases.map((release) => {
       const article = document.createElement("article");
@@ -35,9 +33,4 @@ function render() {
   );
 }
 
-document.getElementById("lang").addEventListener("click", () => {
-  lang = lang === "fr" ? "en" : "fr";
-  history.replaceState(null, "", lang === "en" ? "?lang=en" : location.pathname);
-  render();
-});
 render();

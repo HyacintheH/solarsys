@@ -1,30 +1,51 @@
 /* Pages de contenu (notes de version, blog) */
-:root { color-scheme: dark; }
-body { margin: 0; background: #05070f; color: #dfe6f5; font: 16px/1.6 system-ui, sans-serif; }
+:root { color-scheme: dark; --bg: #05070f; --text: #dfe6f5; --link: #4fd8ff; --muted: #8592ad; --line: #1d2538; --border: #3a4660; --menu: #b9c4dc; --hover: #111a30; --on: #13233f; --strong: #fff; --draft: #f5b041; }
+:root[data-theme="light"] { color-scheme: light; --bg: #f7f9fd; --text: #1b2233; --link: #005fa8; --muted: #56627d; --line: #d8deeb; --border: #b4bfd4; --menu: #3b4660; --hover: #e8eef9; --on: #dbeafe; --strong: #000; --draft: #8a5a00; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, sans-serif; }
 main { max-width: 680px; margin: 0 auto; padding: 24px 18px 64px; }
-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-a { color: #4fd8ff; }
-button { background: none; color: inherit; border: 1px solid #3a4660; border-radius: 20px; padding: 6px 14px; cursor: pointer; }
+.icon { width: 1em; height: 1em; fill: currentColor; flex: none; }
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.menu a { display: inline-flex; align-items: center; gap: 6px; border-radius: 20px; padding: 5px 9px; font-size: 0.9rem; text-decoration: none; color: var(--menu); }
+.menu a:hover { background: var(--hover); color: var(--strong); }
+.menu a[aria-current] { background: var(--on); color: var(--link); }
+.menu .tools { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.menu .lang { border: 1px solid var(--border); }
+.menu .theme { display: inline-flex; padding: 7px; border-radius: 50%; color: var(--menu); border-color: var(--border); }
+.theme .sun, .theme .moon { display: inline-flex; }
+:root[data-theme="light"] .theme .sun, :root:not([data-theme="light"]) .theme .moon { display: none; }
+.reseaux { display: flex; justify-content: center; align-items: center; gap: 18px; border-top: 1px solid var(--line); margin-top: 32px; padding-top: 18px; color: var(--muted); font-size: 0.9rem; }
+.reseaux a { display: inline-flex; font-size: 1.5rem; padding: 4px; }
+section[hidden] + section { border-top: 0; margin-top: 0; }
+.card { display: flex; gap: 16px; padding-top: 16px; }
+.card .thumb { flex: 0 0 168px; }
+.card .thumb img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.card h2 { margin-top: 0; line-height: 1.35; }
+.card p { margin-bottom: 4px; }
+a { color: var(--link); }
+button { background: none; color: inherit; border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; cursor: pointer; }
 h1 { font-size: 1.7rem; }
-article { border-top: 1px solid #1d2538; padding: 8px 0 12px; }
+article { border-top: 1px solid var(--line); padding: 8px 0 12px; }
 article h2 { font-size: 1.15rem; margin-bottom: 2px; }
-time { color: #8592ad; font-size: 0.85rem; }
+time { color: var(--muted); font-size: 0.85rem; }
 figure { margin: 18px 0; }
 img { width: 100%; height: auto; border-radius: 10px; }
-figcaption, .source { color: #8592ad; font-size: 0.85rem; }
-.cta { display: inline-block; border: 1px solid #4fd8ff; border-radius: 24px; padding: 10px 20px; text-decoration: none; }
-footer { border-top: 1px solid #1d2538; margin-top: 32px; }
-main p.reseaux { text-align: left; hyphens: manual; }
-.draft { border: 1px solid #f5b041; color: #f5b041; border-radius: 8px; padding: 6px 12px; }
+figcaption, .source { color: var(--muted); font-size: 0.85rem; }
+.cta { display: inline-block; border: 1px solid var(--link); border-radius: 24px; padding: 10px 20px; text-decoration: none; }
+.draft { border: 1px solid var(--draft); color: var(--draft); border-radius: 8px; padding: 6px 12px; }
 
 /* Les textes sont toujours justifiés */
 main p, main li { text-align: justify; hyphens: auto; }
-section + section { border-top: 1px solid #1d2538; margin-top: 32px; }
+section + section { border-top: 1px solid var(--line); margin-top: 32px; }
 h2 { font-size: 1.15rem; }
 
 article h3 { font-size: 1.05rem; margin: 8px 0 2px; }
 article p { margin-top: 0; }
 
 @media (max-width: 600px) {
-    main nav { gap: 12px; font-size: 0.85rem; }
+    .menu a { font-size: 0.82rem; padding: 4px 8px; }
+    .card { gap: 12px; }
+    .card .thumb { flex-basis: 96px; }
+    .card .thumb img { aspect-ratio: 1; }
+    .card h2 { font-size: 1rem; }
+    .card p { font-size: 0.88rem; }
 }
