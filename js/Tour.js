@@ -1,6 +1,6 @@
 /**
  * Visite guidée : un projecteur passe de bouton en bouton. Proposée à la première venue,
- * puis disponible en permanence (🎓).
+ * puis disponible en permanence (🎓). Le cockpit a la sienne : elle se lance à la première montée à bord.
  */
 import { t } from "./i18n.js";
 import { settings, save } from "./Settings.js";
@@ -35,7 +35,25 @@ const STEPS = [
   ["#btn-tour", t("Bon voyage !", "Have a good trip!"), t("Tu peux relancer cette visite ici quand tu veux.", "You can replay this tour here at any time.")],
 ];
 
-export function setupTour({ prepare }) {
+// À bord. Quatrième élément : l'écran à afficher d'abord sur téléphone.
+const COCKPIT_STEPS = [
+  [".ck-glass", t("Bienvenue à bord !", "Welcome aboard!"),
+    () => compact()
+      ? t("Voici ton pare-brise. Glisse le doigt sur l'espace pour orienter le vaisseau.", "This is your windshield. Drag your finger across space to steer the ship.")
+      : t("Voici ton pare-brise. Fais glisser la souris pour orienter le vaisseau ; les touches de pilotage restent les mêmes, avec Maj pour le turbo.", "This is your windshield. Drag the mouse to steer the ship; the flight keys stay the same, with Shift to boost.")],
+  [".ck-tabs", t("Trois écrans", "Three screens"), t("Navigation, vol, systèmes : touche un onglet pour changer d'écran.", "Navigation, flight, systems: tap a tab to switch screens.")],
+  ["#ck-nav", "Navigation",
+    () => compact()
+      ? t("Touche une destination et regarde devant toi : c'est parti pour l'hyperespace. Un appui long fixe seulement le cap.", "Tap a destination and look ahead: off you go through hyperspace. Press and hold to set a course instead.")
+      : t("Clique sur une destination et regarde devant toi : c'est parti pour l'hyperespace. Un clic droit fixe seulement le cap.", "Click a destination and look ahead: off you go through hyperspace. Right-click to set a course instead."), "nav"],
+  ["#ck-nav > header", t("Voir en grand", "Enlarge a screen"), t("Clique sur le titre d'un écran pour l'agrandir. Il se range tout seul quand tu choisis une destination.", "Click a screen's title to enlarge it. It folds away by itself when you pick a destination.")],
+  ["#ck-flight", t("Vol", "Flight"), t("Où tu es, ta vitesse, et la vraie distance jusqu'à ta cible.", "Where you are, your speed, and the true distance to your target."), "flight"],
+  ["#ck-systems", t("Systèmes", "Systems"), t("La date, la vitesse du temps, la pause et le son. À l'arrivée, la fiche de la planète s'affiche ici.", "The date, the speed of time, pause and sound. When you arrive, the planet's details show up here."), "systems"],
+  ["#btn-camera-mode", t("Changer de vue", "Change view"), t("Pour quitter le cockpit et passer en caméra libre.", "Leaves the cockpit for the free camera.")],
+  ["#btn-tour", t("Bon vol !", "Have a good flight!"), t("Tu peux revoir cette présentation ici quand tu veux.", "You can replay this introduction here at any time.")],
+];
+
+export function setupTour({ prepare, cockpit }) {
   const world = document.getElementById("world");
   const button = document.createElement("button");
   button.type = "button";
@@ -60,11 +78,13 @@ export function setupTour({ prepare }) {
 
   let steps = [];
   let at = 0;
+  let onBoard = false; // la visite en cours est celle du cockpit
   const active = () => !root.classList.contains("hidden");
   const find = (selector) => document.querySelector(selector);
 
   const show = () => {
-    const [selector, title, text] = steps[at];
+    const [selector, title, text, screen] = steps[at];
+    if (screen) cockpit.show(screen);
     const target = find(selector);
     // Sur téléphone, certains boutons sont rangés sous ☰
     document.body.classList.toggle("menu-open", compact() && ["#btn-sound-toggle"].includes(selector));
@@ -101,6 +121,7 @@ export function setupTour({ prepare }) {
   const stop = () => {
     root.classList.add("hidden");
     document.body.classList.remove("menu-open");
+    if (onBoard) cockpit.show("nav");
   };
   const move = (step) => {
     if (at + step >= steps.length) return stop();
@@ -108,13 +129,21 @@ export function setupTour({ prepare }) {
     show();
   };
   const start = () => {
-    settings.toured = true;
+    onBoard = cockpit.aboard;
+    settings[onBoard ? "cockpitToured" : "toured"] = true;
     save();
-    offer.remove();
-    prepare();
+    if (onBoard) cockpit.shrink();
+    else {
+      offer.remove();
+      prepare();
+    }
     document.body.classList.add("menu-open"); // pour compter aussi les boutons rangés sous ☰
-    steps = STEPS.filter(([selector]) => find(selector)?.offsetWidth);
+    steps = (onBoard ? COCKPIT_STEPS : STEPS).filter(([selector, , , screen]) => {
+      if (screen) cockpit.show(screen);
+      return find(selector)?.offsetWidth;
+    });
     document.body.classList.remove("menu-open");
+    if (onBoard) cockpit.show("nav");
     at = 0;
     root.classList.remove("hidden");
     show();
@@ -152,5 +181,14 @@ export function setupTour({ prepare }) {
     offer.remove();
   });
 
-  return { start, get active() { return active(); } };
+  return {
+    start,
+    get active() { return active(); },
+    /** À chaque image. free : rien d'autre n'occupe le pilote (saut, galerie, autre galaxie…). */
+    update(free) {
+      if (active()) {
+        if (onBoard && !cockpit.aboard) stop(); // on a quitté le cockpit entre-temps
+      } else if (free && cockpit.aboard && !settings.cockpitToured) start();
+    },
+  };
 }
