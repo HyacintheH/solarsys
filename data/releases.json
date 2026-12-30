@@ -1,5 +1,23 @@
 [
  {
+  "version": "3.38",
+  "date": "2026-12-30",
+  "fr": {
+   "title": "SolarSys sur les réseaux",
+   "items": [
+    "Retrouvez SolarSys sur YouTube, Instagram et LinkedIn : les liens sont sur le blog et la page À propos.",
+    "Nouvelle adresse de contact dédiée, sur la page À propos."
+   ]
+  },
+  "en": {
+   "title": "SolarSys on social media",
+   "items": [
+    "Find SolarSys on YouTube, Instagram and LinkedIn: links on the blog and the About page.",
+    "New dedicated contact address, on the About page."
+   ]
+  }
+ },
+ {
   "version": "3.37",
   "date": "2026-12-29",
   "fr": {
