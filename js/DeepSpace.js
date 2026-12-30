@@ -4,6 +4,7 @@ import { loadGen } from "./TextureLibrary.js";
 import { rayonProfond, directionCeleste, enUnites, UA, chezEtoile } from "./Echelle.js";
 import { buildDustDisc } from "./DustDisc.js";
 import { createDot } from "./Point.js";
+import { buildStarSurface, buildPulsar, buildMagnetar, buildAccretion, buildGasStream } from "./Star.js";
 import { galaxyVolume, nebulaVolume } from "./Volume.js";
 
 // Images des destinations (img/gen/)
@@ -548,7 +549,12 @@ export class DeepSpace {
       if (dest.position) group.position.set(...dest.position); // L2 : replacé près de la Terre à chaque image
       else group.position.copy(directionCeleste(dest.ra, dest.dec)).setLength(dest.au ? dest.au * UA : rayonProfond(dest.lightYears));
       // Un système planétaire est à la même échelle que le nôtre
-      if (dest.category === "system") dest.visualRadius = (Math.max(...dest.planets.map((p) => p.au)) * UA) / 1.5;
+      if (dest.category === "system") {
+        const orbits = (dest.planets || []).map((p) => p.au * (1 + (p.e || 0)));
+        // Une étoile seule : de quoi la voir en entier ; un astre minuscule garde une zone où s'arrêter
+        dest.visualRadius = Math.max(
+          (Math.max(0, dest.extentAu || 0, ...orbits) * UA) / 1.5, enUnites(dest.starRadius * SOLEIL_KM) * 2.2, 200);
+      }
 
       const primaryColor = new THREE.Color(dest.color || "#00d2ff");
       const secondaryColor = new THREE.Color(dest.secondaryColor || "#ffffff");
@@ -597,6 +603,7 @@ export class DeepSpace {
         bodies = system.planets;
         group.add(system.group);
         advance = system.advance;
+        animate = system.animate;
         facing = system.face;
         loadImage = system.load;
       } else if (dest.category === "comet") {
@@ -976,76 +983,142 @@ export class DeepSpace {
     const group = new THREE.Group();
     // Étoile, planètes et orbites : tailles et distances réelles
     const starRadius = enUnites(dest.starRadius * SOLEIL_KM);
-    const star = new THREE.Mesh(new THREE.SphereGeometry(starRadius, 64, 64), new THREE.MeshBasicMaterial({ color: dest.starTint || 0xff5a2e }));
-    const starDot = createDot(dest.color || 0xff6b3d, 0.045, starRadius);
-    group.add(star, this._glow(dest.color || 0xff6b3d, starRadius * 4.7, 0.55), starDot);
-    const planets = dest.planets.map((data, i) => {
+    const close = []; // ce qui ne se voit que de près : inutile de le dessiner d'ailleurs
+    const animated = [];
+    const facing = [];
+
+    /** Un astre qui brille : sa surface, sa lueur, et ce qui l'entoure s'il est extrême. */
+    const shine = (data, radius) => {
+      const holder = new THREE.Group();
+      const tint = data.starTint || "#ff5a2e";
+      if (data.surface === "blackhole") {
+        const hole = buildAccretion(radius);
+        holder.add(hole.group);
+        close.push(hole.group);
+        animated.push(hole.animate);
+        facing.push(hole.face);
+        return holder;
+      }
+      const star = buildStarSurface({ radius, kind: data.surface, tint, flat: data.flat, seed: radius % 7 });
+      const compact = data.surface === "compact";
+      const glow = this._glow(tint, radius * (compact ? 22 : data.surface === "wolfrayet" ? 7 : 4.7), compact ? 0.8 : 0.55);
+      glow.renderOrder = -2;
+      holder.add(star.mesh, glow);
+      close.push(star.mesh, glow);
+      animated.push(star.animate);
+      const extra = data.extreme === "pulsar" ? buildPulsar(tint) : data.extreme === "magnetar" ? buildMagnetar(tint) : null;
+      if (extra) {
+        holder.add(extra.group);
+        close.push(extra.group);
+        animated.push(extra.animate);
+      }
+      return holder;
+    };
+
+    const starDot = createDot(dest.color || 0xff6b3d, starRadius < 10 ? 0.03 : 0.045, starRadius);
+    const center = shine(dest, starRadius);
+    center.add(starDot);
+    group.add(center);
+
+    const planets = (dest.planets || []).map((data, i) => {
       const orbit = data.au * UA;
-      const circle = [...Array(1025)].map((_, k) => {
-        const a = (k / 1024) * Math.PI * 2;
-        return new THREE.Vector3(Math.cos(a) * orbit, 0, -Math.sin(a) * orbit);
-      });
+      const e = data.e || 0;
+      // L'étoile est à un foyer de l'ellipse
+      const place = (a, target) => target.set((Math.cos(a) - e) * orbit, 0, -Math.sin(a) * Math.sqrt(1 - e * e) * orbit);
       const line = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(circle),
+        new THREE.BufferGeometry().setFromPoints([...Array(1025)].map((_, k) => place((k / 1024) * Math.PI * 2, new THREE.Vector3()))),
         new THREE.LineBasicMaterial({ color: 0xffb59a, transparent: true, opacity: 0.35, depthWrite: false })
       );
       const color = new THREE.Color(data.color);
-      const radius = enUnites(data.earthRadius * TERRE_KM);
-      const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(radius, 48, 48),
-        new THREE.MeshStandardMaterial({ color, roughness: 0.8, emissive: color, emissiveIntensity: 0.25 })
-      );
-      const dot = createDot(0xffe4d2, 0.013, radius);
+      const radius = enUnites(data.radiusKm || (data.starRadius ? data.starRadius * SOLEIL_KM : data.earthRadius * TERRE_KM));
+      let mesh;
+      if (data.surface) mesh = shine(data, radius);
+      else {
+        mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(radius, 48, 48),
+          new THREE.MeshStandardMaterial({ color, roughness: 0.8, emissive: color, emissiveIntensity: 0.25 })
+        );
+        // Une planète encore brûlante rayonne d'elle-même
+        if (data.glow) mesh.add(this._glow(data.color, radius * 4.2, data.glow * 0.5));
+      }
+      const dot = createDot(data.surface ? data.color : 0xffe4d2, data.surface ? 0.028 : 0.013, radius);
       mesh.add(dot);
-      // Une planète encore brûlante rayonne d'elle-même
-      if (data.glow) mesh.add(this._glow(data.color, radius * 4.2, data.glow * 0.5));
+      if (data.stream) {
+        const stream = buildGasStream(orbit - starRadius * 0.96, starRadius * 0.16, dest.color);
+        mesh.add(stream.mesh);
+        close.push(stream.mesh);
+        animated.push(stream.animate);
+        facing.push(() => { stream.mesh.rotation.y = Math.PI + Math.atan2(-mesh.position.z, mesh.position.x); });
+      }
       group.add(line, mesh);
-      return { data, mesh, line, dot, radius, orbit, angle: i * 2.4 };
+      return { data, key: data.key || data.letter, mesh, line, dot, radius, orbit, e, place, mean: data.phase ?? i * 2.4 };
     });
-    const disc = dest.disc ? buildDustDisc(dest.disc) : null;
-    if (disc) group.add(disc);
-    // Une année par « days » jours simulés
+    const discs = (dest.discs || (dest.disc ? [dest.disc] : [])).map((d) => buildDustDisc(d));
+    if (discs.length) group.add(...discs);
+    if (dest.shell) {
+      // Les nuages de gaz et de poussière rejetés par une étoile en fin de vie
+      for (let k = 0; k < 9; k++) {
+        const puff = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: this._createNebulaTexture(dest.shell, dest.secondaryColor, k + 3),
+          transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, rotation: k * 1.7,
+        }));
+        const size = starRadius * (3 + (k % 4) * 0.9);
+        puff.scale.set(size, size, 1);
+        puff.position.set(Math.cos(k * 2.4), Math.sin(k * 1.9) * 0.7, Math.sin(k * 2.4)).multiplyScalar(starRadius * (1.5 + (k % 3) * 0.5));
+        group.add(puff);
+        close.push(puff);
+      }
+    }
+    // Une année par « days » jours simulés ; sur une ellipse, plus vite près de l'étoile (équation de Kepler)
     const advance = (hours) => planets.forEach((p) => {
-      p.angle += (2 * Math.PI * hours) / (p.data.days * 24);
-      p.mesh.position.set(Math.cos(p.angle) * p.orbit, 0, -Math.sin(p.angle) * p.orbit);
+      p.mean += (2 * Math.PI * hours) / (p.data.days * 24);
+      let a = p.mean;
+      for (let k = 0; p.e && k < 6; k++) a -= (a - p.e * Math.sin(a) - p.mean) / (1 - p.e * Math.cos(a));
+      p.place(a, p.mesh.position);
     });
     advance(0);
     const at = new THREE.Vector3();
+    const reach = Math.max(r * 40, starRadius * 60);
     const face = (camera) => {
-      const near = camera.position.distanceTo(group.getWorldPosition(at)) < r * 40
-        && (!disc || chezEtoile(this.poiObjects.find((p) => p.data === dest), camera.position, this.poiObjects));
-      if (disc) disc.visible = near;
+      const distance = camera.position.distanceTo(group.getWorldPosition(at));
+      // Les étoiles sont rapprochées sur l'échelle logarithmique : hors de chez elle, une géante doit rester un point
+      const home = chezEtoile(this.poiObjects.find((p) => p.data === dest), camera.position, this.poiObjects);
+      const near = home && distance < r * 40;
+      discs.forEach((disc) => { disc.visible = near; });
+      close.forEach((object) => { object.visible = home && distance < reach; });
+      if (home) facing.forEach((turn) => turn(camera));
       planets.forEach((p) => {
         p.line.visible = near;
-        const distance = p.mesh.getWorldPosition(at).distanceTo(camera.position);
-        p.line.material.opacity = 0.75 * THREE.MathUtils.smoothstep(distance / p.radius, 20, 80);
+        const gap = p.mesh.getWorldPosition(at).distanceTo(camera.position);
+        p.line.material.opacity = 0.75 * THREE.MathUtils.smoothstep(gap / Math.max(p.radius, 12), 20, 80);
         p.dot.userData.update(camera, r * 40);
       });
       starDot.userData.update(camera);
+      if (!home) {
+        starDot.visible = true;
+        starDot.material.opacity = 1;
+      }
       // De loin, la sphère ne fait que quelques pixels et se dispute la profondeur avec
       // son point lumineux : l'étoile clignote. Le point et le halo suffisent alors.
-      star.visible = starDot.material.opacity < 0.99;
+      center.children[0].visible &&= starDot.material.opacity < 0.99;
     };
-    const load = () => {
-      // La surface du Soleil, teintée, pour l'étoile
-      loadGen("sun").then((tex) => {
+    const animate = (dt) => { if (close.some((object) => object.visible)) animated.forEach((play) => play(dt)); };
+    const load = () => planets.filter((p) => p.data.texture).forEach((p) =>
+      loadGen(p.data.texture).then((tex) => {
         if (!tex) return;
-        star.material.map = tex;
-        star.material.color.set(dest.starTint || "#ffffff");
-        star.material.needsUpdate = true;
-      });
-      planets.forEach((p) =>
-        loadGen(p.data.texture).then((tex) => {
-          if (!tex) return;
-          const m = p.mesh.material;
-          m.map = m.emissiveMap = tex;
-          m.color.set(0xffffff);
-          m.emissive.set(0xffffff);
-          m.emissiveIntensity = p.data.glow ?? 0.35;
-          m.needsUpdate = true;
-        }));
+        const m = p.mesh.material;
+        m.map = m.emissiveMap = tex;
+        m.color.set(0xffffff);
+        m.emissive.set(0xffffff);
+        m.emissiveIntensity = p.data.glow ?? 0.35;
+        m.needsUpdate = true;
+      }));
+    // L'étoile centrale se visite comme ses planètes
+    const heart = {
+      key: "star", center: true, mesh: center, radius: starRadius,
+      data: { letter: "★", name: dest.starName, color: dest.starTint || dest.color, temp: dest.starTemp, kind: dest.starKind, spin: dest.starSpin, surface: dest.surface || "dwarf" },
     };
-    return { group, advance, face, load, planets };
+    return { group, advance, face, load, animate, planets: [heart, ...planets] };
   }
 
   /** Comète : noyau irrégulier et queue poussée à l'opposé du Soleil. */

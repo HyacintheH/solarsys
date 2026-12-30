@@ -15,6 +15,7 @@ const STEPS = [
       ? t("Touche une destination pour y sauter en hyperespace. Appuie longuement dessus pour fixer le cap : le vaisseau s'oriente et il suffit d'aller tout droit.", "Tap a destination to jump there through hyperspace. Press and hold to set a course: the ship turns by itself and you just fly straight.")
       : t("Clic gauche : saut en hyperespace. Clic droit : le cap est fixé, le vaisseau s'oriente et il suffit d'aller tout droit.", "Left click: hyperspace jump. Right click: a course is set, the ship turns by itself and you just fly straight.")],
   ['.menu-fold[data-section="solar"]', t("Systèmes", "Systems"), t("Le système solaire, et d'autres étoiles avec leurs planètes.", "The Solar System, and other stars with their planets.")],
+  ['.menu-fold[data-section="stars"]', t("Étoiles", "Stars"), t("Un exemple de chaque type d'étoile, de la naine rouge au trou noir.", "One example of every type of star, from red dwarf to black hole.")],
   ['.menu-fold[data-section="universe"]', t("Univers", "Universe"), t("Sondes, nébuleuses, galaxies, trou noir… et un trou de ver.", "Probes, nebulae, galaxies, a black hole… and a wormhole.")],
   [".menu-brand", "SolarSys", t("Pour revenir voir le système solaire d'en haut.", "Takes you back above the Solar System.")],
   ["#btn-camera-mode", t("La vue", "The view"), t("Derrière le vaisseau, dans le cockpit, ou caméra libre.", "Behind the ship, inside the cockpit, or free camera.")],

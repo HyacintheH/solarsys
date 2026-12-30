@@ -1,17 +1,18 @@
 /**
  * Le disque de gaz et de poussière d'une étoile naissante, vu en lumière diffusée :
  * une cavité près de l'étoile, un anneau brillant, puis un voile qui s'éteint.
- * Rayons en unités astronomiques (destinations.json).
+ * Rayons en unités astronomiques (destinations.json), ou en « unit » UA pour les petits disques.
  */
 import * as THREE from "three";
 import { UA } from "./Echelle.js";
 
-export function buildDustDisc({ inner, bright, edge, outer, color, hot }) {
+export function buildDustDisc({ inner, bright, edge, outer, color, hot, unit = 1, strength = 1 }) {
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uRadii: { value: new THREE.Vector4(inner, bright, edge, outer) },
       uColor: { value: new THREE.Color(color) },
       uHot: { value: new THREE.Color(hot) },
+      uStrength: { value: strength },
     },
     vertexShader: `
       attribute vec2 polar;
@@ -24,6 +25,7 @@ export function buildDustDisc({ inner, bright, edge, outer, color, hot }) {
       uniform vec4 uRadii;
       uniform vec3 uColor;
       uniform vec3 uHot;
+      uniform float uStrength;
       varying vec2 vPos; // position dans le disque, en UA
       float hash(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
       float noise(vec3 p) {
@@ -45,18 +47,18 @@ export function buildDustDisc({ inner, bright, edge, outer, color, hot }) {
         float veil = smoothstep(uRadii.x, uRadii.z, r) * pow(1.0 - smoothstep(uRadii.z * 0.7, uRadii.w, r), 1.6);
         float dust = ring * (0.35 + 0.85 * n) * (0.75 + 0.35 * arms) + veil * 0.3 * (0.25 + n) * (0.6 + 0.6 * arms);
         vec3 c = mix(uColor, uHot, (1.0 - smoothstep(uRadii.x, uRadii.z, r)) * 0.8);
-        gl_FragColor = vec4(c, clamp(dust * 0.62, 0.0, 0.85));
+        gl_FragColor = vec4(c, clamp(dust * 0.62 * uStrength, 0.0, 0.85));
         #include <colorspace_fragment>
       }`,
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const geometry = new THREE.RingGeometry(inner * 0.9 * UA, outer * UA, 256, 12);
-  // Le même plan, en UA : des nombres assez petits pour la précision des téléphones
+  const geometry = new THREE.RingGeometry(inner * 0.9 * unit * UA, outer * unit * UA, 256, 12);
+  // Le même plan, en UA (ou en « unit ») : des nombres assez petits pour la précision des téléphones
   const at = geometry.attributes.position;
   const polar = new Float32Array(at.count * 2);
-  for (let i = 0; i < at.count; i++) polar.set([at.getX(i) / UA, at.getY(i) / UA], i * 2);
+  for (let i = 0; i < at.count; i++) polar.set([at.getX(i) / (UA * unit), at.getY(i) / (UA * unit)], i * 2);
   geometry.setAttribute("polar", new THREE.BufferAttribute(polar, 2));
   geometry.rotateX(-Math.PI / 2);
   return new THREE.Mesh(geometry, material);

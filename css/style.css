@@ -104,6 +104,17 @@ html {
     text-shadow: 0 0 4px #000, 0 0 8px #000;
 }
 
+/* Volet « Étoiles » : une pastille de la couleur de l'étoile, le type, puis l'exemple */
+.star-btn i {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 38%, #fff, var(--poi-color) 50%);
+    box-shadow: 0 0 9px var(--poi-color);
+}
+.star-btn small { font: 500 9px/1.2 'Inter', sans-serif; color: #9fb3c6; overflow-wrap: anywhere; }
+body.compact .star-btn small { font-size: 8px; }
+
 /* Bouton mode Pilotage / Orbite */
 .mode-toggle-btn {
     width: 92px;
