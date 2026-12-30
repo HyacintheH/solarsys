@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.40",
+  "date": "2026-12-30",
+  "fr": {
+   "title": "Des images sur la page Découvrir",
+   "items": [
+    "Chaque fiche a sa vignette sur le sommaire « Découvrir »."
+   ]
+  },
+  "en": {
+   "title": "Pictures on the Explore page",
+   "items": [
+    "Every entry now has a thumbnail on the Explore index."
+   ]
+  }
+ },
+ {
   "version": "3.39",
   "date": "2026-12-30",
   "fr": {

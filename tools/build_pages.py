@@ -89,6 +89,19 @@ def page(lang, title, description, path, alternate, image, content):
 """
 
 
+def card(path, key, f):
+    """Une entrée du sommaire : vignette (photo NASA, sinon image du site) puis texte."""
+    link = f"{path}{f['slug']}/"
+    if IMAGES[key]:
+        src = NASA.format(IMAGES[key][0], "thumb")
+    else:
+        src = "/img/blog/hd-100546-b.webp" if key == "hd-100546" else f"/img/gen/carnet/{key}.webp"
+    return (f'<article class="card"><a class="thumb" href="{link}" tabindex="-1" aria-hidden="true">'
+            f'<img src="{src}" alt="" loading="lazy"></a>'
+            f'<div><h3><a href="{link}">{html.escape(f["name"])}</a></h3>'
+            f'<p>{html.escape(f["description"])}</p></div></article>')
+
+
 def build():
     """Écrit les pages et renvoie leurs adresses pour le sitemap."""
     planets, far = ids()
@@ -121,9 +134,7 @@ def build():
             urls.append(path)
         path = f"/{ROOT[lang]}/"
         sections = "".join(
-            f"<section><h2>{t[title]}</h2>" + "".join(
-                f'<article><h3><a href="{path}{pages[k]["slug"]}/">{html.escape(pages[k]["name"])}</a></h3>'
-                f'<p>{html.escape(pages[k]["description"])}</p></article>' for k in group) + "</section>"
+            f"<section><h2>{t[title]}</h2>" + "".join(card(path, k, pages[k]) for k in group) + "</section>"
             for title, group in (("planets", planets), ("far", far)))
         write(f".{path}index.html", page(lang, t["title"], t["intro"], path, f"/{ROOT[other]}/",
                                          f"{SITE}/img/share.jpg", f"<h1>{t['title']}</h1><p>{t['intro']}</p>{sections}"))
