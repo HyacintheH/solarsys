@@ -4,6 +4,7 @@
  */
 import { t } from "./i18n.js";
 import { settings, save } from "./Settings.js";
+import { touche } from "./Clavier.js";
 
 const compact = () => document.body.classList.contains("compact");
 
@@ -21,7 +22,7 @@ const STEPS = [
   ["#btn-camera-mode", t("La vue", "The view"), t("Derrière le vaisseau, dans le cockpit, ou caméra libre.", "Behind the ship, inside the cockpit, or free camera.")],
   ["#ship-hud", t("Tableau de bord", "Flight display"), t("Où tu es, ta vitesse, et la vraie distance jusqu'à ta cible.", "Where you are, your speed, and the true distance to your target.")],
   ["#proximity-prompt", t("Tu es arrivé", "You have arrived"), ARRIVAL],
-  ["#flight-controls-bar", t("Piloter", "Flying"), t("Avance, tourne, monte avec E et descends avec F. Maintiens Maj pour le turbo : il accélère tant que rien n'est proche.", "Move, turn, climb with E and descend with F. Hold Shift to boost: it keeps speeding up while nothing is near.")],
+  ["#flight-controls-bar", t("Piloter", "Flying"), () => t(`${touche("KeyW")} et ${touche("KeyS")} avancent et reculent, ${touche("KeyA")} et ${touche("KeyD")} (ou ← →) tournent. ↑ monte, ↓ descend. Maintiens Maj pour le turbo : il accélère tant que rien n'est proche.`, `${touche("KeyW")} and ${touche("KeyS")} move forward and back, ${touche("KeyA")} and ${touche("KeyD")} (or ← →) turn. ↑ climbs, ↓ descends. Hold Shift to boost: it keeps speeding up while nothing is near.`)],
   ["#pad-left", t("Avancer", "Moving"), t("▲ avance, ▼ recule, ■ freine. Glisse le doigt sur l'espace pour orienter le vaisseau.", "▲ forward, ▼ reverse, ■ brake. Drag your finger across space to steer.")],
   ["#pad-right", t("Monter, descendre, foncer", "Up, down, boost"), t("⤒ monte, ⤓ descend. ⚡ est le turbo : garde-le appuyé avec ▲.", "⤒ climbs, ⤓ descends. ⚡ is the boost: hold it together with ▲.")],
   ["#speed-controls", t("Le temps", "Time"), t("À x1, une seconde vaut une heure. Accélère pour voir tourner les planètes.", "At x1, one second is one hour. Speed it up to watch the planets move.")],
@@ -35,7 +36,7 @@ const STEPS = [
   ["#btn-rush", t("Pluie d'astéroïdes", "Asteroid shower"), t("Un jeu d'adresse d'une minute.", "A one-minute game of skill.")],
   ["#btn-real-scale", t("Plan à l'échelle", "Scale map"), t("Le système solaire vu d'en haut, pour sentir le vide.", "The Solar System from above, to feel how empty it is.")],
   ["#btn-sound-toggle", t("Le son", "Sound"), t("Trois modes, en cliquant : actif, sans musique (les sons du vaisseau restent) ou coupé.", "Click to cycle: on, no music (ship sounds stay) or off.")],
-  ["#btn-settings", t("Réglages", "Settings"), t("Vue verticale inversée, manette ou joystick.", "Inverted look, controller or joystick.")],
+  ["#btn-settings", t("Réglages", "Settings"), t("Les touches de ton clavier, la vue verticale inversée, la manette ou le joystick.", "Your keyboard keys, inverted look, controller or joystick.")],
   ["#btn-tour", t("Bon voyage !", "Have a good trip!"), t("Tu peux relancer cette visite ici quand tu veux.", "You can replay this tour here at any time.")],
 ];
 
@@ -44,7 +45,7 @@ const COCKPIT_STEPS = [
   [".ck-glass", t("Bienvenue à bord !", "Welcome aboard!"),
     () => compact()
       ? t("Voici ton pare-brise. Glisse le doigt sur l'espace pour orienter le vaisseau.", "This is your windshield. Drag your finger across space to steer the ship.")
-      : t("Voici ton pare-brise. Fais glisser la souris pour orienter le vaisseau ; les touches de pilotage restent les mêmes, avec Maj pour le turbo.", "This is your windshield. Drag the mouse to steer the ship; the flight keys stay the same, with Shift to boost.")],
+      : t("Voici ton pare-brise. Fais glisser la souris pour orienter le vaisseau ; les touches de pilotage restent les mêmes : ↑ et ↓ pour monter et descendre, Maj pour le turbo.", "This is your windshield. Drag the mouse to steer the ship; the flight keys stay the same: ↑ and ↓ to climb and descend, Shift to boost.")],
   [".ck-tabs", t("Trois écrans", "Three screens"), t("Navigation, vol, systèmes : touche un onglet pour changer d'écran.", "Navigation, flight, systems: tap a tab to switch screens.")],
   ["#ck-nav", "Navigation",
     () => compact()
