@@ -1022,6 +1022,9 @@ export class DeepSpace {
         p.dot.userData.update(camera, r * 40);
       });
       starDot.userData.update(camera);
+      // De loin, la sphère ne fait que quelques pixels et se dispute la profondeur avec
+      // son point lumineux : l'étoile clignote. Le point et le halo suffisent alors.
+      star.visible = starDot.material.opacity < 0.99;
     };
     const load = () => {
       // La surface du Soleil, teintée, pour l'étoile
