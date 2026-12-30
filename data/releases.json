@@ -5,16 +5,18 @@
   "fr": {
    "title": "Des souvenirs dans le cockpit",
    "items": [
-    "Chaque tampon du carnet de vol colle un autocollant dans le cockpit.",
-    "Cinq pendentifs à gagner, dont Marguerite : ils se balancent dans les virages et au turbo. Un clic dessus pour en changer.",
+    "Chaque tampon du carnet de vol devient un médaillon à suspendre dans le cockpit.",
+    "Cinq pendentifs récompensent des exploits, comme retrouver Marguerite. Tous se balancent dans les virages et au turbo ; un clic permet de choisir ceux qu'on accroche.",
+    "La bannière d'arrivée sur un lieu se ferme avec × ou Échap.",
     "L'annonce d'un nouveau tampon s'affiche en bas à droite, et non plus au milieu de l'écran."
    ]
   },
   "en": {
    "title": "Souvenirs in the cockpit",
    "items": [
-    "Every logbook stamp adds a sticker to the cockpit.",
-    "Five charms to earn, Marguerite among them: they swing in turns and when you boost. Click to swap them.",
+    "Every logbook stamp becomes a medallion to hang in the cockpit.",
+    "Five charms reward special feats, such as finding Marguerite. They all swing in turns and when you boost; click to choose which ones to hang.",
+    "The banner shown when you reach a place can be closed with × or Esc.",
     "New stamps are now announced at the bottom right instead of the middle of the screen."
    ]
   }

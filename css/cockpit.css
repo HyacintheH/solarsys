@@ -141,46 +141,46 @@ body.alarm #turbulence-warning { color: #fff; background: rgba(190, 20, 20, 0.92
 @keyframes cockpit-alarm { 50% { opacity: 0.2; } }
 @media (prefers-reduced-motion: reduce) { body.alarm #cockpit::after { animation: none; opacity: 0.6; } }
 
-/* === Souvenirs : le calque épouse l'image du cockpit, pour que tout reste collé au décor === */
-.ck-decor { position: absolute; inset: 0; container-type: inline-size; }
-.ck-sticker {
-    position: absolute; width: var(--w); aspect-ratio: 1; transform: translate(-50%, -50%) rotate(var(--r));
-    border-radius: 50%; object-fit: cover; filter: brightness(0.72) saturate(0.85) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
-}
-.ck-sticker.new { animation: ck-stick 0.7s ease-out 0.3s backwards; }
-@keyframes ck-stick { from { opacity: 0; transform: translate(-50%, -50%) rotate(var(--r)) scale(2.4); } }
+/* === Souvenirs : médaillons et pendentifs suspendus en haut du pare-brise === */
 .ck-pendant {
-    position: absolute; left: 24%; top: 6%; width: clamp(48px, 5vw, 84px); margin-left: calc(clamp(48px, 5vw, 84px) / -2); padding: 0;
+    --w: clamp(36px, 3.6vw, 64px);
+    position: absolute; left: var(--x); top: var(--y); width: var(--w); margin-left: calc(var(--w) / -2); padding: 0;
     background: none; border: 0; cursor: pointer; pointer-events: auto; transform-origin: 50% 0; z-index: 1;
 }
-.ck-pendant::before { content: ""; display: block; width: 2px; height: clamp(34px, 7vh, 70px); margin: 0 auto -4px; background: linear-gradient(90deg, #8d7a55, #e0cda0, #6b5a3b); }
-.ck-pendant img { display: block; width: 100%; filter: brightness(0.88) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6)); }
-.ck-pendant i { display: block; width: 14px; height: 14px; margin: 0 auto; border: 3px solid #b98a3c; border-radius: 50%; }
-.ck-pendant:is(:hover, :focus-visible) img { filter: brightness(1.05) drop-shadow(0 0 8px rgba(245, 176, 65, 0.8)); }
+.ck-pendant::before { content: ""; display: block; width: 2px; height: calc(clamp(20px, 4.4vh, 46px) * var(--fil)); margin: 0 auto -3px; background: linear-gradient(90deg, #8d7a55, #e0cda0, #6b5a3b); }
+.ck-pendant > img { display: block; width: 100%; }
+.ck-pendant > * { filter: brightness(0.88) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.6)); }
+.ck-pendant:is(:hover, :focus-visible) > * { filter: brightness(1.05) drop-shadow(0 0 8px rgba(245, 176, 65, 0.8)); }
 .ck-pendant:focus-visible { outline: 2px solid #f5b041; outline-offset: 4px; border-radius: 8px; }
+.ck-pendant i { display: block; width: 14px; height: 14px; margin: 0 auto; border: 3px solid #b98a3c; border-radius: 50%; }
+/* Médaillon : le tampon serti dans un anneau doré, avec sa bélière */
+.ck-medal { position: relative; display: block; box-sizing: border-box; aspect-ratio: 1; margin-top: 7px; padding: 7%; border-radius: 50%; background: linear-gradient(135deg, #ffe9a8, #c98d2f 50%, #6f4310); }
+.ck-medal::before { content: ""; position: absolute; left: 50%; top: -7px; width: 5px; height: 5px; transform: translateX(-50%); border: 2px solid #d79a35; border-radius: 50%; }
+.ck-medal img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.charm-box { width: min(780px, 100%); max-width: none; box-sizing: border-box; }
 .charm-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; width: 100%; }
+.charm-list.medals { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
 .charm-list button {
-    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; cursor: pointer; color: #fff; font: 600 13px system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; cursor: pointer; color: #fff; font: 600 13px system-ui, sans-serif;
     background: rgba(0, 210, 255, 0.08); border: 1px solid rgba(0, 210, 255, 0.35); border-radius: 12px;
 }
 .charm-list button[aria-pressed="true"] { border-color: #f5b041; background: rgba(245, 176, 65, 0.18); }
 .charm-list button:disabled { cursor: default; color: #b8c4d0; }
-.charm-list button:disabled img { filter: brightness(0) opacity(0.55); }
-.charm-list img { height: 84px; }
+.charm-list button:disabled > :is(img, b) { filter: brightness(0) opacity(0.55); }
+.charm-list button > img { height: 76px; }
+.charm-list .ck-medal { width: 52px; }
 .charm-list small { font-weight: 400; font-size: 12px; }
-body.cockpit #carnet-toast { right: 9%; bottom: 47%; }
-.charm-box { width: min(760px, 100%); max-width: none; box-sizing: border-box; }
-/* Téléphone : l'image du cockpit est recadrée (cover, calée en bas), les autocollants suivent */
-body.compact .ck-decor { inset: auto; bottom: 0; left: 50%; transform: translateX(-50%); width: max(100vw, 177.78vh); width: max(100cqw, 177.78cqh); height: auto; aspect-ratio: 16 / 9; }
-body.compact #cockpit { container-type: size; }
-body.compact .ck-pendant { top: 0; }
+body.cockpit #carnet-toast { right: 9%; bottom: 58%; } /* au-dessus de la bannière d’arrivée */
 body.compact #carnet-toast { right: 8px; bottom: auto; top: 88px; max-width: calc(76% - 40px); padding: 5px 14px 5px 5px; gap: 8px; font-size: 12px; }
 body.compact #carnet-toast img { width: 36px; height: 36px; }
+/* Téléphone couché : le haut de l'image est hors champ, les fils partent du bord de l'écran */
+body.compact .ck-pendant { top: 0; }
+body.compact .ck-pendant.last { display: none; }
 @media (max-aspect-ratio: 1/1) {
-    /* Debout, les montants sont hors champ : les six derniers s'alignent sur la traverse */
-    body.compact .ck-decor { inset: 8px auto auto 8px; transform: none; width: 240px; aspect-ratio: auto; display: flex; gap: 6px; }
-    body.compact .ck-sticker { position: static; width: 32px; transform: rotate(var(--r)); }
-    body.compact .ck-sticker.new { animation: none; }
-    body.compact .ck-sticker:nth-last-child(n + 7) { display: none; }
-    body.compact .ck-pendant { top: 50px; }
+    body.compact .ck-pendant { --w: 42px; left: calc(10% + var(--i) * 15%); top: 56px; }
+    body.compact .ck-pendant.extra { display: none; }
 }
+
+/* Bannière d'arrivée : on peut la fermer */
+#btn-close-poi { flex: none; width: 32px; height: 32px; margin-left: -8px; padding: 0; cursor: pointer; font-size: 20px; line-height: 1; color: #cfe0ee; background: none; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; }
+#btn-close-poi:hover { color: #fff; border-color: #f5b041; }

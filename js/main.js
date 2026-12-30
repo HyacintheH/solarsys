@@ -752,6 +752,8 @@ function onGlobalKeydown(e) {
     cycleView();
   }
 
+  if (e.code === "Escape" && !(nasaGallery && nasaGallery.isOpen)) closeProximityPrompt();
+
   // Touche Entrée : ouvrir la galerie du POI proche
   if (
     e.code === "Enter" &&
@@ -1281,6 +1283,8 @@ function setupUI() {
   }
 
   // --- BOUTON PROXIMITÉ POI ---
+  // La bannière revient à la prochaine arrivée ; Entrée ouvre toujours le lieu
+  document.getElementById("btn-close-poi")?.addEventListener("click", closeProximityPrompt);
   const openPoiBtn = document.getElementById("btn-open-poi");
   if (openPoiBtn) {
     openPoiBtn.addEventListener("click", () => {
@@ -1375,6 +1379,10 @@ function showSectorToast(sectorName) {
   sectorToastTimer = setTimeout(() => {
     toast.classList.add("hidden");
   }, 3500);
+}
+
+function closeProximityPrompt() {
+  document.getElementById("proximity-prompt")?.classList.add("hidden");
 }
 
 function showProximityPrompt(poi) {

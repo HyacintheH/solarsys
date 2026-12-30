@@ -9,9 +9,7 @@ const PLANETS = ["mercury", "venus", "earth", "mars", "jupiter", "saturn", "uran
 const PLACES = ["voyager-1", "orion-nebula", "pillars-of-creation", "andromeda", "m87-black-hole", "crab-nebula", "trappist-1", "halley"];
 // Deuxième double page : les ajouts depuis la création du carnet
 const EXTRAS = ["pluto", "lagrange-l2", "carina-nebula", "milky-way-core", "large-magellanic-cloud", "fornax-a", "deep-field", "wormhole", "marguerite", "proxima", "kepler-90", "hd-100546", "ton-618"];
-const ALL = [...PLANETS, ...PLACES, ...EXTRAS];
-/** Nombre de tampons à réunir. */
-export const TOTAL = ALL.length;
+export const ALL = [...PLANETS, ...PLACES, ...EXTRAS];
 export const ALL_PLANETS = PLANETS;
 const SPREADS = [[PLANETS, PLACES], [EXTRAS.slice(0, 8), EXTRAS.slice(8, 16)]];
 /** Tampons qui ne viennent pas d'une simple approche (trou de ver, Marguerite). */
@@ -47,7 +45,15 @@ export function notify(src, text) {
   if (toast && !hideTimer) next();
 }
 
+let pois = [];
+export const nameOf = (id) => {
+  if (id === "wormhole") return t("Trou de ver", "Wormhole");
+  if (id === "marguerite") return "Marguerite";
+  return pois.find((p) => p.data.id === id)?.data.name || bodyName(id);
+};
+
 export function setupCarnet(ctx) {
+  pois = ctx.pois;
   const button = document.createElement("button");
   button.type = "button";
   button.id = "btn-carnet";
@@ -65,11 +71,6 @@ export function setupCarnet(ctx) {
   const count = () => Object.keys(stamps).length;
   const refresh = () => {
     button.innerHTML = `📔 <span>${t("Carnet", "Logbook")} ${count()}/${ALL.length}</span><b>${count()}</b>`;
-  };
-  const nameOf = (id) => {
-    if (id === "wormhole") return t("Trou de ver", "Wormhole");
-    if (id === "marguerite") return "Marguerite";
-    return ctx.pois.find((p) => p.data.id === id)?.data.name || bodyName(id);
   };
   let spread = 0;
 
