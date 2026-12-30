@@ -598,3 +598,21 @@ Neutrons are made of smaller particles called quarks. Under extreme pressure the
 
 ## Nothing proven
 Other explanations exist, and the mass depends heavily on the assumed distance. No quark star has been confirmed. The green tint in the simulator is an artistic choice.
+
+=== ton-618
+slug: ton-618-black-hole
+name: The TON 618 black hole
+description: TON 618, one of the most massive black holes known: 40 to 66 billion solar masses, at the heart of a distant quasar.
+TON 618 is a quasar in the constellation Canes Venatici. The light we see left it about 10.8 billion years ago.
+
+## A giant
+The central black hole is thought to weigh between 40 and 66 billion times the mass of the Sun. The range comes from the method: it cannot be seen, so its mass is inferred from the speed of the gas circling it.
+
+## Wider than the solar system
+Its horizon, the boundary from which nothing returns, would be dozens of times wider than the orbit of Neptune.
+
+## Why it shines
+The light does not come from the black hole itself but from the superheated gas falling towards it. That disc far outshines all the stars of a galaxy like ours.
+
+## In the simulator
+The picture is an artist's view. The dive and the return near Earth are science fiction: nothing gets out of a real black hole.

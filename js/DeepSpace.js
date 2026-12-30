@@ -590,7 +590,7 @@ export class DeepSpace {
         secondaryRing = hole.lens;
         // La vue d'artiste, toujours tournée vers la caméra, remplace le modèle simple
         loadImage = () =>
-          loadGen("blackhole").then((tex) => {
+          loadGen(dest.texture || "blackhole").then((tex) => {
             if (!tex) return;
             hole.disk.visible = false;
             hole.lens.children.forEach((c) => { c.visible = false; });
@@ -1098,6 +1098,9 @@ export class DeepSpace {
         starDot.visible = true;
         starDot.material.opacity = 1;
       }
+      // De loin, la sphère ne fait que quelques pixels et se dispute la profondeur avec
+      // son point lumineux : l'étoile clignote. Le point et le halo suffisent alors.
+      center.children[0].visible &&= starDot.material.opacity < 0.99;
     };
     const animate = (dt) => { if (close.some((object) => object.visible)) animated.forEach((play) => play(dt)); };
     const load = () => planets.filter((p) => p.data.texture).forEach((p) =>

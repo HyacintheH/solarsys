@@ -275,6 +275,19 @@
         "Still expanding"
       ]
     },
+    "ton-618": {
+      "name": "TON 618 Black Hole",
+      "subtitle": "One of the most massive known",
+      "distanceLabel": "10.8 billion ly",
+      "constellation": "Canes Venatici",
+      "type": "Quasar and ultramassive black hole",
+      "description": "At the heart of a very distant quasar sits one of the most massive black holes known: 40 to 66 billion times the mass of the Sun, depending on how it is measured. Its light has travelled for nearly 11 billion years.",
+      "highlights": [
+        "40 to 66 billion solar masses (estimate)",
+        "A horizon far wider than our solar system",
+        "Its light left about 10.8 billion years ago"
+      ]
+    },
     "m87-black-hole": {
       "name": "M87* Black Hole",
       "subtitle": "The first ever imaged",

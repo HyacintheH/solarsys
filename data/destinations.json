@@ -610,6 +610,37 @@
       }
     },
     {
+      "id": "ton-618",
+      "lightYears": 10800000000,
+      "name": "Trou noir TON 618",
+      "subtitle": "L'un des plus massifs connus",
+      "category": "blackhole",
+      "distanceLabel": "10,8 milliards AL",
+      "constellation": "Chiens de chasse",
+      "type": "Quasar et trou noir ultramassif",
+      "ra": 12.474,
+      "dec": 31.477,
+      "radiusLy": 0.04,
+      "visualRadius": 2400,
+      "color": "#4f8dff",
+      "secondaryColor": "#dcefff",
+      "texture": "blackhole-ton618",
+      "description": "Au cœur d'un quasar très lointain se cache l'un des trous noirs les plus massifs connus : entre 40 et 66 milliards de fois la masse du Soleil, selon la méthode de mesure. Sa lumière a voyagé près de 11 milliards d'années.",
+      "highlights": [
+        "40 à 66 milliards de masses solaires (estimation)",
+        "Un horizon bien plus large que notre système solaire",
+        "Sa lumière est partie il y a environ 10,8 milliards d'années"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "quasar"
+        ]
+      }
+    },
+    {
       "id": "m87-black-hole",
       "lightYears": 55000000,
       "name": "Trou noir M87*",

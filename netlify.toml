@@ -7,6 +7,16 @@
 
 # Adresses courtes, à recopier à la main (les liens ne sont pas toujours cliquables sous une vidéo)
 [[redirects]]
+  from = "/trounoir"
+  to = "/?goto=ton-618"
+  status = 302
+
+[[redirects]]
+  from = "/blackhole"
+  to = "/en/?goto=ton-618"
+  status = 302
+
+[[redirects]]
   from = "/geante"
   to = "/?goto=hd-100546:b"
   status = 302

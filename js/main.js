@@ -237,6 +237,7 @@ function init() {
     setupShare(getExploreContext());
     course = setupCourse({ ship: spaceship, find: destinationOf, begin: beginCourse });
     tour = setupTour({
+      cockpit,
       prepare: () => {
         if (getView() !== "pilot") setCameraMode("pilot");
         if (VIEW_MODES[viewMode].bare) setViewMode(1);
@@ -1604,6 +1605,7 @@ function animate() {
   }
 
   cockpit?.update();
+  tour?.update(!spaceship.isWarping && !wormhole?.active && !nasaGallery?.isOpen && !document.getElementById("boot") && !document.body.classList.contains("no-ui"));
 
   // De l'autre côté du trou de ver, le système solaire attend
   if (wormhole?.active) {
@@ -1670,7 +1672,9 @@ function animate() {
       wormhole?.watch();
     }
     const flash = hyperspace.update(dt, spaceship, camera, cameraMode === "pilot");
-    if (bloomPass) bloomPass.strength = 0.42 + flash * 0.7;
+    // Vu de derrière, le vaisseau remplit le centre de l'image : on y adoucit le halo
+    const chase = cameraMode === "pilot" && !spaceship.cockpitView;
+    if (bloomPass) bloomPass.strength = (chase ? 0.22 : 0.42) + flash * 0.7;
   }
 
   if (deepSpace) {

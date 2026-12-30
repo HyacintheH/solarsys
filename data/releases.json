@@ -1,6 +1,6 @@
 [
  {
-  "version": "3.41",
+  "version": "3.43",
   "date": "2026-12-30",
   "fr": {
    "title": "Une étoile de chaque type",
@@ -18,6 +18,52 @@
     "Sixteen new systems, with their known planets, companions and discs.",
     "In every system you can now fly up to the star itself, with an animated surface.",
     "Sixteen new stamps in the logbook, and a page for each star under “Explore”."
+   ]
+  }
+ },
+ {
+  "version": "3.42",
+  "date": "2026-12-30",
+  "fr": {
+   "title": "TON 618, le trou noir géant",
+   "items": [
+    "Nouvelle destination : TON 618, l'un des trous noirs les plus massifs connus.",
+    "Approchez-vous et plongez : la distorsion vous recrache près de la Terre (science-fiction).",
+    "Un nouveau tampon dans le carnet de vol.",
+    "Sur le blog, un article raconte tout ce qu'on sait de lui."
+   ]
+  },
+  "en": {
+   "title": "TON 618, the giant black hole",
+   "items": [
+    "New destination: TON 618, one of the most massive black holes known.",
+    "Get close and dive in: the distortion spits you out near Earth (science fiction).",
+    "A new stamp in the flight log.",
+    "On the blog, an article tells everything we know about it."
+   ]
+  }
+ },
+ {
+  "version": "3.41",
+  "date": "2026-12-30",
+  "fr": {
+   "title": "Cockpit, turbo et finitions",
+   "items": [
+    "À la première montée à bord, une courte visite présente le pare-brise et les écrans. Le bouton 🎓 la relance.",
+    "Un écran agrandi se range dès qu'une destination est choisie : l'hyperespace se voit en entier.",
+    "Le turbo pousse bien plus fort et monte plus vite en régime : les trajets entre planètes sont environ trois fois plus courts, et il file aussi bien plus vite à leur voisinage.",
+    "Vu de l'extérieur, le halo lumineux autour du vaisseau est plus discret.",
+    "L'étoile des autres systèmes, comme Kepler-90, ne clignote plus vue de loin."
+   ]
+  },
+  "en": {
+   "title": "Cockpit, boost and polish",
+   "items": [
+    "The first time you climb aboard, a short tour introduces the windshield and the screens. The 🎓 button replays it.",
+    "An enlarged screen folds away as soon as you pick a destination, so hyperspace fills the view.",
+    "Boost pushes much harder and builds up faster: trips between planets take about a third of the time, and it is much faster close to them too.",
+    "Seen from outside, the glow around the ship is much softer.",
+    "The stars of other systems, such as Kepler-90, no longer flicker when seen from afar."
    ]
   }
  },

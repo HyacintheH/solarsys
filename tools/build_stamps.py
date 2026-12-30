@@ -161,6 +161,7 @@ if __name__ == "__main__":
     disc("proxima", "img/gen/proxima/b.webp", (140, 52, 40), 1.1)
     disc("kepler-90", "img/gen/kepler90/h.webp", (40, 40, 110), 1.1)
     disc("hd-100546", "img/gen/hd100546/b.webp", (150, 58, 22), 1.1)
+    disc("ton-618", "img/gen/blackhole-ton618.webp", (28, 56, 130), 1.35)
     for name, ink in {
         "epsilon-eridani": (150, 86, 26), "sirius": (52, 74, 110), "blue-dwarf": (30, 78, 140), "luhman-16": (122, 48, 30),
         "kapteyn": (150, 66, 30), "alcyone": (36, 70, 138), "aldebaran": (156, 72, 22), "rigel": (32, 62, 128),

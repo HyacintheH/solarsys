@@ -19,7 +19,7 @@ IMAGES = {
     "large-magellanic-cloud": ("PIA07137", "medium"), "andromeda": ("PIA15416", "medium"),
     "fornax-a": ("PIA10116", "small"), "deep-field": ("webb_first_deep_field", "medium"),
     "lagrange-l2": None,  # capture du simulateur : pas de photo du point lui-même
-    "proxima": None, "kepler-90": None, "hd-100546": None,  # pas de photo : l'image de partage du site
+    "proxima": None, "kepler-90": None, "hd-100546": None, "ton-618": None,  # pas de photo : l'image de partage du site
     # Étoiles : vues du simulateur, dans img/etoiles/
     **dict.fromkeys(("epsilon-eridani", "sirius", "blue-dwarf", "luhman-16", "kapteyn", "alcyone", "aldebaran", "rigel",
                      "betelgeuse", "vy-canis-majoris", "gamma-velorum", "rx-j1856", "psr-b1257", "sgr-1806-20",
@@ -27,9 +27,12 @@ IMAGES = {
 }
 
 
+LOCAL = {"ton-618": "/img/gen/blackhole-ton618.webp"}  # vue d'artiste du site
+
+
 def local(key):
     """La vue du simulateur, pour les astres sans photo."""
-    path = f"/img/etoiles/{key}.webp"
+    path = LOCAL.get(key) or f"/img/etoiles/{key}.webp"
     return path if os.path.exists("." + path) else None
 
 
