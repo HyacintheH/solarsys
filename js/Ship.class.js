@@ -1240,13 +1240,13 @@ export class Spaceship {
     this.engineHalos.forEach((halo) => {
       const base = halo.userData.baseScale || 1;
       halo.material.color.setHex(fiery ? 0xffa62b : 0x00e5ff);
-      halo.material.opacity = Math.min(1, 0.35 + level * 0.35);
-      halo.scale.setScalar(base * (2.4 + level * (fiery ? 2.2 : 1.4)) * flicker);
+      halo.material.opacity = Math.min(0.55, 0.18 + level * 0.2);
+      halo.scale.setScalar(base * (1.8 + level * (fiery ? 0.9 : 0.8)) * flicker);
     });
 
     if (this.engineGlowLight) {
       this.engineGlowLight.color.setHex(fiery ? 0xff9f1c : 0x00e5ff);
-      this.engineGlowLight.intensity = 1.6 + level * 1.9;
+      this.engineGlowLight.intensity = 1.2 + level * 1.1;
     }
 
     if (this.warpShield) {

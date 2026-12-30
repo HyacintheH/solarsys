@@ -1605,7 +1605,9 @@ function animate() {
       wormhole?.watch();
     }
     const flash = hyperspace.update(dt, spaceship, camera, cameraMode === "pilot");
-    if (bloomPass) bloomPass.strength = 0.42 + flash * 0.7;
+    // Vu de derrière, le vaisseau remplit le centre de l'image : on y adoucit le halo
+    const chase = cameraMode === "pilot" && !spaceship.cockpitView;
+    if (bloomPass) bloomPass.strength = (chase ? 0.22 : 0.42) + flash * 0.7;
   }
 
   if (deepSpace) {
