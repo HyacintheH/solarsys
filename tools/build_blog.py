@@ -83,6 +83,12 @@ def markdown(body):
     return "\n".join(out)
 
 
+RESEAUX = {
+    'fr': '<p class="reseaux">Suivez SolarSys : <a href="https://www.youtube.com/@solarsys-simulator" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="https://www.instagram.com/solarsys.simulator/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.linkedin.com/company/solarsys-simulator/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>',
+    'en': '<p class="reseaux">Follow SolarSys: <a href="https://www.youtube.com/@solarsys-simulator" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="https://www.instagram.com/solarsys.simulator/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.linkedin.com/company/solarsys-simulator/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>',
+}
+
+
 def page(lang, title, description, path, other, content, draft=False, image=None):
     t = TEXT[lang]
     extra = '<meta name="robots" content="noindex">' if draft else "".join(
@@ -110,6 +116,7 @@ def page(lang, title, description, path, other, content, draft=False, image=None
 <main>
 <nav><a href="{'/en/' if lang == 'en' else '/'}">{t['back']}</a><a href="{other}" hreflang="{'fr' if lang == 'en' else 'en'}">{t['other']}</a></nav>
 {content}
+<footer>{RESEAUX[lang]}</footer>
 </main>
 </body>
 </html>

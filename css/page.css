@@ -13,6 +13,8 @@ figure { margin: 18px 0; }
 img { width: 100%; height: auto; border-radius: 10px; }
 figcaption, .source { color: #8592ad; font-size: 0.85rem; }
 .cta { display: inline-block; border: 1px solid #4fd8ff; border-radius: 24px; padding: 10px 20px; text-decoration: none; }
+footer { border-top: 1px solid #1d2538; margin-top: 32px; }
+main p.reseaux { text-align: left; hyphens: manual; }
 .draft { border: 1px solid #f5b041; color: #f5b041; border-radius: 8px; padding: 6px 12px; }
 
 /* Les textes sont toujours justifiés */
