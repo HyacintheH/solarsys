@@ -19,8 +19,9 @@ IMAGES = {
     "large-magellanic-cloud": ("PIA07137", "medium"), "andromeda": ("PIA15416", "medium"),
     "fornax-a": ("PIA10116", "small"), "deep-field": ("webb_first_deep_field", "medium"),
     "lagrange-l2": None,  # capture du simulateur : pas de photo du point lui-même
-    "proxima": None, "kepler-90": None, "hd-100546": None,  # pas de photo : l'image de partage du site
+    "proxima": None, "kepler-90": None, "hd-100546": None, "ton-618": None,  # pas de photo : l'image de partage du site
 }
+LOCAL = {"ton-618": "gen/blackhole-ton618.webp"}  # vue d'artiste du site
 NASA_URL = "https://science.nasa.gov/"
 MORE = {
     **{p: f"{p}/" for p in ("mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune")},
@@ -118,7 +119,7 @@ def build():
         for key in planets + far:
             f = pages[key]
             path = f"/{ROOT[lang]}/{f['slug']}/"
-            image = NASA.format(*IMAGES[key]) if IMAGES[key] else f"{SITE}/img/share.jpg"
+            image = NASA.format(*IMAGES[key]) if IMAGES[key] else SITE + "/img/" + LOCAL.get(key, "share.jpg")
             group = planets if key in planets else far
             i = group.index(key)
             near = "".join(f'<li><a href="/{ROOT[lang]}/{pages[k]["slug"]}/">{html.escape(pages[k]["name"])}</a></li>'

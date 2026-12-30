@@ -1,5 +1,5 @@
 /**
- * Tomber dans M87* : trop près, l'image se tord, le vaisseau s'étire, l'horloge du bord
+ * Tomber dans un trou noir (M87*, TON 618) : trop près, l'image se tord, le vaisseau s'étire, l'horloge du bord
  * (vue de la Terre) ralentit, puis on est recraché près de la Terre. De la science-fiction.
  */
 import * as THREE from "three";
@@ -34,8 +34,13 @@ const LensShader = {
 };
 
 export function setupBlackHole(ctx) {
-  const poi = ctx.pois.find((p) => p.data.id === "m87-black-hole");
-  if (!poi) return null;
+  const holes = ctx.pois.filter((p) => p.data.category === "blackhole");
+  if (!holes.length) return null;
+  const shortName = (p) => p.data.id === "ton-618" ? "TON 618" : "M87*";
+  let poi = holes[0]; // le plus proche du vaisseau
+  const nearest = () => {
+    poi = holes.reduce((a, b) => ship.group.position.distanceTo(b.mesh.position) < ship.group.position.distanceTo(a.mesh.position) ? b : a);
+  };
   const world = document.getElementById("world");
   const ship = ctx.ship;
   const sound = sfx(ctx.audio);
@@ -48,15 +53,13 @@ export function setupBlackHole(ctx) {
   button.type = "button";
   button.id = "btn-dive";
   button.className = "context-action hidden";
-  button.textContent = t("🕳️ Plonger dans M87*", "🕳️ Dive into M87*");
   const hud = document.createElement("div");
   hud.id = "fall-hud";
   hud.className = "game-ui hidden";
   hud.setAttribute("aria-live", "polite");
   world.append(button, hud);
 
-  const center = poi.mesh.position;
-  const trigger = poi.data.visualRadius * 1.3;
+  const center = new THREE.Vector3();
   const start = new THREE.Vector3();
   const toward = new THREE.Vector3();
   const side = new THREE.Vector3();
@@ -72,6 +75,8 @@ export function setupBlackHole(ctx) {
 
   const fall = () => {
     if (active || ship.isWarping) return;
+    nearest();
+    center.copy(poi.mesh.position);
     active = true;
     ejected = false;
     clock = onboard = earthYears = 0;
@@ -130,9 +135,12 @@ export function setupBlackHole(ctx) {
 
     watch() {
       if (ship.isWarping || !ctx.piloting()) return button.classList.add("hidden");
-      const distance = ship.group.position.distanceTo(center);
+      nearest();
+      const distance = ship.group.position.distanceTo(poi.mesh.position);
+      const label = t(`🕳️ Plonger dans ${shortName(poi)}`, `🕳️ Dive into ${shortName(poi)}`);
+      if (button.textContent !== label) button.textContent = label;
       button.classList.toggle("hidden", distance > poi.data.visualRadius * 4);
-      if (distance < trigger) fall();
+      if (distance < poi.data.visualRadius * 1.3) fall();
     },
 
     update(dt) {

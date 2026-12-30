@@ -584,7 +584,7 @@ export class DeepSpace {
         secondaryRing = hole.lens;
         // La vue d'artiste, toujours tournée vers la caméra, remplace le modèle simple
         loadImage = () =>
-          loadGen("blackhole").then((tex) => {
+          loadGen(dest.texture || "blackhole").then((tex) => {
             if (!tex) return;
             hole.disk.visible = false;
             hole.lens.children.forEach((c) => { c.visible = false; });

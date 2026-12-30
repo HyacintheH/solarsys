@@ -1,5 +1,27 @@
 [
  {
+  "version": "3.42",
+  "date": "2026-12-30",
+  "fr": {
+   "title": "TON 618, le trou noir géant",
+   "items": [
+    "Nouvelle destination : TON 618, l'un des trous noirs les plus massifs connus.",
+    "Approchez-vous et plongez : la distorsion vous recrache près de la Terre (science-fiction).",
+    "Un nouveau tampon dans le carnet de vol.",
+    "Sur le blog, un article raconte tout ce qu'on sait de lui."
+   ]
+  },
+  "en": {
+   "title": "TON 618, the giant black hole",
+   "items": [
+    "New destination: TON 618, one of the most massive black holes known.",
+    "Get close and dive in: the distortion spits you out near Earth (science fiction).",
+    "A new stamp in the flight log.",
+    "On the blog, an article tells everything we know about it."
+   ]
+  }
+ },
+ {
   "version": "3.41",
   "date": "2026-12-30",
   "fr": {
