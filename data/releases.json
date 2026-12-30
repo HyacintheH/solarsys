@@ -1,5 +1,25 @@
 [
  {
+  "version": "3.43",
+  "date": "2026-12-30",
+  "fr": {
+   "title": "Les flèches pour monter et descendre",
+   "items": [
+    "↑ et ↓ font monter et descendre le vaisseau. E et F marchent toujours.",
+    "Les lettres affichées suivent votre clavier : ZQSD, WASD ou autre.",
+    "Les réglages listent les commandes du clavier, et la visite guidée est à jour."
+   ]
+  },
+  "en": {
+   "title": "Arrow keys to climb and descend",
+   "items": [
+    "↑ and ↓ make the ship climb and descend. E and F still work.",
+    "The letters shown follow your keyboard: WASD, ZQSD or other.",
+    "Settings list the keyboard controls, and the guided tour is up to date."
+   ]
+  }
+ },
+ {
   "version": "3.42",
   "date": "2026-12-30",
   "fr": {

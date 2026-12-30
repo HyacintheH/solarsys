@@ -2,6 +2,7 @@
  * Réglages du visiteur, gardés dans son navigateur : visée inversée, état de la manette, visite guidée.
  */
 import { t } from "./i18n.js";
+import { touche } from "./Clavier.js";
 
 const KEY = "solarsys-reglages";
 const load = () => {
@@ -35,6 +36,15 @@ export function setupSettings({ gamepadName, startTour }) {
       <h2>${t("Réglages", "Settings")}</h2>
       <label class="settings-toggle"><input type="checkbox" ${settings.invertY ? "checked" : ""}>
         <span><strong>${t("Inverser la vue verticale", "Invert vertical look")}</strong>${t("Souris, doigt et manette : tirer vers le bas fait lever le nez", "Mouse, finger and controller: pulling down raises the nose")}</span></label>
+      <h3>⌨️ ${t("Clavier", "Keyboard")}</h3>
+      <p>${t("AZERTY, QWERTY ou autre : les touches sont reconnues à leur place, il n'y a rien à régler.", "AZERTY, QWERTY or other: keys are recognised by their position, there is nothing to set.")}</p>
+      <table>
+        ${row(`${touche("KeyW")} / ${touche("KeyS")}`, t("Avancer, reculer", "Forward, reverse"))}
+        ${row(`${touche("KeyA")} / ${touche("KeyD")} · ← →`, t("Tourner", "Turn"))}
+        ${row("↑ / ↓", t(`Monter, descendre (ou ${touche("KeyE")} / ${touche("KeyF")})`, `Climb, descend (or ${touche("KeyE")} / ${touche("KeyF")})`))}
+        ${row(t("Maj", "Shift"), t("Turbo", "Boost"))}
+        ${row(t("Espace", "Space"), t("Freiner", "Brake"))}
+      </table>
       <h3>🎮 ${t("Manette ou joystick", "Controller or joystick")}</h3>
       <p>${pad ? `${t("Détecté", "Detected")} : <strong></strong>` : t("Branche-la, puis appuie sur un de ses boutons : elle est reconnue toute seule.", "Plug it in, then press one of its buttons: it is detected automatically.")}</p>
       <table>
