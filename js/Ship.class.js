@@ -35,7 +35,9 @@ export class Spaceship {
     this.speed = 0;
     this.velocity = new THREE.Vector3();
     this.baseMaxSpeed = 1600;
-    this.boostMaxSpeed = 9500;
+    this.boostMaxSpeed = 8000; // turbo près d'un astre (environ la moitié de la vitesse de la lumière)
+    this.boostReach = 2.2; // loin de tout : vitesse = distance à l'astre le plus proche × ce facteur
+    this.boostRamp = 3.5; // montée en régime
     this.acceleration = 2200;
     // Turbo : plus l'astre le plus proche est loin (gap, en unités), plus il peut aller vite
     this.gap = 0;
@@ -1161,13 +1163,12 @@ export class Spaceship {
 
     // Le turbo monte en régime tant qu'on le tient, et ralentit de lui-même à l'approche d'un astre
     this.boostCap = this.isBoosting
-      ? Math.min(this.boostCap * Math.exp(1.6 * dt), Math.max(this.boostMaxSpeed, this.gap * 0.7))
+      ? Math.min(this.boostCap * Math.exp(this.boostRamp * dt), Math.max(this.boostMaxSpeed, this.gap * this.boostReach))
       : this.boostMaxSpeed;
-    const fast = this.boostCap > this.boostMaxSpeed;
     let maxSpeed = this.isBoosting ? this.boostCap : this.baseMaxSpeed;
     // Cap fixé : on ralentit tout seul en arrivant
-    if (this.course) maxSpeed = Math.min(maxSpeed, Math.max(120, this.course.left * 1.5));
-    const accel = fast ? this.boostCap * 4 : this.isBoosting ? this.acceleration * 4.5 : this.acceleration;
+    if (this.course) maxSpeed = Math.min(maxSpeed, Math.max(120, this.course.left * (this.isBoosting ? this.boostReach : 1.5)));
+    const accel = this.isBoosting ? this.boostCap * 4 : this.acceleration;
 
     if (throttleInput !== 0) {
       this.velocity.addScaledVector(this._forward, throttleInput * accel * dt);

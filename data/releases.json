@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.41",
+  "date": "2026-12-30",
+  "fr": {
+   "title": "Un turbo plus nerveux",
+   "items": [
+    "Le turbo pousse bien plus fort et monte plus vite en régime : les trajets entre planètes sont environ trois fois plus courts, et il file aussi bien plus vite à leur voisinage."
+   ]
+  },
+  "en": {
+   "title": "A punchier boost",
+   "items": [
+    "Boost pushes much harder and builds up faster: trips between planets take about a third of the time, and it is much faster close to them too."
+   ]
+  }
+ },
+ {
   "version": "3.40",
   "date": "2026-12-30",
   "fr": {
