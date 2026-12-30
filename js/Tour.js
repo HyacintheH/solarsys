@@ -49,6 +49,7 @@ const COCKPIT_STEPS = [
   ["#ck-nav > header", t("Voir en grand", "Enlarge a screen"), t("Clique sur le titre d'un écran pour l'agrandir. Il se range tout seul quand tu choisis une destination.", "Click a screen's title to enlarge it. It folds away by itself when you pick a destination.")],
   ["#ck-flight", t("Vol", "Flight"), t("Où tu es, ta vitesse, et la vraie distance jusqu'à ta cible.", "Where you are, your speed, and the true distance to your target."), "flight"],
   ["#ck-systems", t("Systèmes", "Systems"), t("La date, la vitesse du temps, la pause et le son. À l'arrivée, la fiche de la planète s'affiche ici.", "The date, the speed of time, pause and sound. When you arrive, the planet's details show up here."), "systems"],
+  [".ck-pendant", t("Tes souvenirs", "Your souvenirs"), t("Chaque tampon du carnet colle un autocollant dans le cockpit. Certains exploits offrent un pendentif : clique ici pour choisir le tien.", "Each logbook stamp adds a sticker to the cockpit. Some feats earn you a charm: click here to pick yours.")],
   ["#btn-camera-mode", t("Changer de vue", "Change view"), t("Pour quitter le cockpit et passer en caméra libre.", "Leaves the cockpit for the free camera.")],
   ["#btn-tour", t("Bon vol !", "Have a good flight!"), t("Tu peux revoir cette présentation ici quand tu veux.", "You can replay this introduction here at any time.")],
 ];

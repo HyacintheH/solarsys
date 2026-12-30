@@ -10,11 +10,14 @@ const PLACES = ["voyager-1", "orion-nebula", "pillars-of-creation", "andromeda",
 // Deuxième double page : les ajouts depuis la création du carnet
 const EXTRAS = ["pluto", "lagrange-l2", "carina-nebula", "milky-way-core", "large-magellanic-cloud", "fornax-a", "deep-field", "wormhole", "marguerite", "proxima", "kepler-90", "hd-100546", "ton-618"];
 const ALL = [...PLANETS, ...PLACES, ...EXTRAS];
+/** Nombre de tampons à réunir. */
+export const TOTAL = ALL.length;
+export const ALL_PLANETS = PLANETS;
 const SPREADS = [[PLANETS, PLACES], [EXTRAS.slice(0, 8), EXTRAS.slice(8, 16)]];
 /** Tampons qui ne viennent pas d'une simple approche (trou de ver, Marguerite). */
 export const stamp = (id) => window.dispatchEvent(new CustomEvent("solarsys:stamp", { detail: id }));
 const KEY = "solarsys-carnet";
-const stampSrc = (id) => `img/gen/carnet/${id}.webp`;
+export const stampSrc = (id) => `img/gen/carnet/${id}.webp`;
 
 function load() {
   try {
@@ -23,8 +26,28 @@ function load() {
   } catch { return {}; }
 }
 
+const stamps = load();
+/** Tampons obtenus, du plus ancien au plus récent. */
+export const earned = () => Object.keys(stamps).sort((a, b) => stamps[a] - stamps[b]);
+
+// Annonces en bas à droite, l'une après l'autre
+const queue = [];
+let toast = null;
+let hideTimer = null;
+function next() {
+  const notice = queue.shift();
+  hideTimer = null;
+  toast.classList.toggle("hidden", !notice);
+  if (!notice) return;
+  toast.innerHTML = `<img src="${notice.src}" alt=""><span>${notice.text}</span>`;
+  hideTimer = setTimeout(next, 4000);
+}
+export function notify(src, text) {
+  queue.push({ src, text });
+  if (toast && !hideTimer) next();
+}
+
 export function setupCarnet(ctx) {
-  const stamps = load();
   const button = document.createElement("button");
   button.type = "button";
   button.id = "btn-carnet";
@@ -33,7 +56,7 @@ export function setupCarnet(ctx) {
   const modal = document.createElement("div");
   modal.id = "carnet-modal";
   modal.className = "card-modal hidden";
-  const toast = document.createElement("div");
+  toast = document.createElement("div");
   toast.id = "carnet-toast";
   toast.className = "hidden";
   toast.setAttribute("role", "status");
@@ -117,17 +140,14 @@ export function setupCarnet(ctx) {
   });
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
 
-  let hideTimer;
   const award = (id) => {
     stamps[id] = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(stamps)); } catch { /* stockage indisponible : le carnet vit le temps de la visite */ }
     refresh();
-    toast.innerHTML = `<img src="${stampSrc(id)}" alt=""><span>${count() === ALL.length
+    notify(stampSrc(id), count() === ALL.length
       ? t("Carnet complet ! Va chercher ton diplôme.", "Logbook complete! Go get your diploma.")
-      : `${t("Nouveau tampon", "New stamp")} : ${nameOf(id)}`}</span>`;
-    toast.classList.remove("hidden");
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => toast.classList.add("hidden"), 4000);
+      : `${t("Nouveau tampon", "New stamp")} : ${nameOf(id)}`);
+    window.dispatchEvent(new CustomEvent("solarsys:stamped"));
   };
 
   window.addEventListener("solarsys:stamp", (e) => { if (ALL.includes(e.detail) && !stamps[e.detail]) award(e.detail); });

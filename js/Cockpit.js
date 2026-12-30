@@ -4,6 +4,7 @@
  * Les éléments sont déplacés (pas recopiés) : leurs écouteurs restent en place.
  */
 import { t } from "./i18n.js";
+import { setupSouvenirs } from "./Souvenirs.js";
 
 // Image produite par tools/cockpit.py ; false pour revenir au dessin en code
 const HAS_ART = true;
@@ -61,6 +62,7 @@ export function setupCockpit({ camera, ship, container, onChange }) {
     art.appendChild(img);
   } else art.innerHTML = FALLBACK;
   root.appendChild(art);
+  const souvenirs = setupSouvenirs({ root, ship });
   // Repère invisible du pare-brise, pour la visite guidée
   const glass = document.createElement("div");
   glass.className = "ck-glass";
@@ -169,6 +171,7 @@ export function setupCockpit({ camera, ship, container, onChange }) {
       onChange();
     }
     if (!active) return;
+    souvenirs.update();
     ship.group.visible = false; // on est dedans
     // Destination choisie (saut ou cap) : l'écran agrandi se range pour dégager le pare-brise
     const departure = ship.warpTarget || ship.course;
