@@ -1,3 +1,4 @@
+import { animateAccretion } from "./AccretionFlow.js";
 import * as THREE from "three";
 import { t as tr } from "./i18n.js";
 import { loadGen } from "./TextureLibrary.js";
@@ -582,6 +583,7 @@ export class DeepSpace {
         group.add(hole.disk, hole.lens);
         spinner = hole.disk;
         secondaryRing = hole.lens;
+        let flow = null; // le gaz tourne (js/AccretionFlow.js)
         // La vue d'artiste, toujours tournée vers la caméra, remplace le modèle simple
         loadImage = () =>
           loadGen(dest.texture || "blackhole").then((tex) => {
@@ -590,8 +592,10 @@ export class DeepSpace {
             hole.lens.children.forEach((c) => { c.visible = false; });
             const view = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
             view.scale.set(r * 2.9, r * 2.9, 1);
+            flow = animateAccretion(view.material);
             hole.lens.add(view);
           });
+        animate = (dt) => flow?.(dt);
       } else if (dest.category === "system") {
         const system = this._buildStarSystem(r, dest);
         bodies = system.planets;

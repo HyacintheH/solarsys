@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.43",
+  "date": "2026-12-30",
+  "fr": {
+   "title": "Des trous noirs qui tournent",
+   "items": [
+    "Autour de TON 618 et de M87*, le gaz tourne maintenant, plus vite près de l'horizon."
+   ]
+  },
+  "en": {
+   "title": "Black holes in motion",
+   "items": [
+    "Around TON 618 and M87*, the gas now swirls, faster near the horizon."
+   ]
+  }
+ },
+ {
   "version": "3.42",
   "date": "2026-12-30",
   "fr": {
