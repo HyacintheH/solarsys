@@ -3,6 +3,7 @@
 .ck-art, .ck-art svg, .ck-art img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ck-art img { object-fit: cover; object-position: bottom; }
 .ck-tabs { display: none; }
+.ck-glass { position: absolute; left: 20%; top: 16%; width: 60%; height: 38%; }
 
 /* L'image suit la fenêtre (légèrement étirée si besoin) : les écrans restent calés dessus */
 .ck-art img { object-fit: fill; }
@@ -44,6 +45,13 @@
 }
 #cockpit #btn-camera-mode br { display: none; }
 #cockpit #btn-camera-mode::before { content: "⟲ "; }
+#cockpit #btn-tour {
+    position: absolute; top: 9%; left: calc(50% + 110px); z-index: 3; pointer-events: auto; cursor: pointer;
+    width: 34px; height: 34px; padding: 0; font-size: 16px; border-radius: 50%;
+    background: rgba(6, 12, 22, 0.9); border: 1px solid rgba(0, 210, 255, 0.45);
+}
+/* Un écran agrandi occupe leur place : ils reviennent dès qu'il se range */
+#cockpit:has(.ck-screen.big) :is(#btn-camera-mode, #btn-tour) { display: none; }
 #cockpit .menu-fold { width: calc(50% - 3px); padding: 6px 2px; font-size: 9px; }
 #cockpit .menu-group { flex-flow: row wrap; justify-content: center; gap: 6px; }
 #cockpit .menu-group[hidden] { display: none; }
@@ -101,6 +109,8 @@ body.compact #cockpit .ck-tabs button[aria-pressed="true"] { background: rgba(0,
 body.compact #cockpit #btn-sound-toggle { display: block; }
 body.compact #cockpit #planet-info-panel { left: auto; right: auto; }
 body.compact #cockpit #btn-camera-mode { top: 8px; left: auto; right: 8px; transform: none; width: auto; font-size: 9px; }
+body.compact #cockpit #btn-tour { top: 50px; left: auto; right: 8px; }
+body.compact #cockpit .ck-glass { left: 8%; top: 24%; width: 84%; height: 24%; }
 body.compact.cockpit .touch-pad { bottom: calc(36% + 40px) !important; }
 body.compact.cockpit #proximity-prompt { bottom: calc(36% + 180px); }
 body.compact.cockpit #date-display, body.compact.cockpit #speed-controls, body.compact.cockpit #btn-pause { top: auto; left: auto; }

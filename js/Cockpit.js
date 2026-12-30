@@ -61,6 +61,10 @@ export function setupCockpit({ camera, ship, container, onChange }) {
     art.appendChild(img);
   } else art.innerHTML = FALLBACK;
   root.appendChild(art);
+  // Repère invisible du pare-brise, pour la visite guidée
+  const glass = document.createElement("div");
+  glass.className = "ck-glass";
+  root.appendChild(glass);
 
   const tabs = document.createElement("div");
   tabs.className = "ck-tabs";
@@ -103,6 +107,7 @@ export function setupCockpit({ camera, ship, container, onChange }) {
 
   let enabled = false; // choix du joueur
   let mounted = false; // menus installés dans le tableau de bord
+  let trip = null; // dernier départ vu : saut ou cap
   const places = []; // pour remettre chaque élément à sa place
 
   function mount() {
@@ -118,14 +123,16 @@ export function setupCockpit({ camera, ship, container, onChange }) {
     });
   }
 
-  // Le bouton de vue sort des écrans : on doit toujours pouvoir quitter le cockpit
-  function mountExit() {
-    const el = document.getElementById("btn-camera-mode");
-    if (!el) return;
-    const marker = document.createComment("#btn-camera-mode");
-    el.before(marker);
-    places.push([marker, el]);
-    root.appendChild(el);
+  // Hors des écrans : on doit toujours pouvoir quitter le cockpit, ou revoir sa présentation
+  function mountButtons() {
+    ["btn-camera-mode", "btn-tour"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const marker = document.createComment(`#${id}`);
+      el.before(marker);
+      places.push([marker, el]);
+      root.appendChild(el);
+    });
   }
 
   function unmount() {
@@ -143,7 +150,7 @@ export function setupCockpit({ camera, ship, container, onChange }) {
       mounted = active;
       if (active) {
         mount();
-        mountExit();
+        mountButtons();
       }
       else {
         enlarge(null);
@@ -163,6 +170,10 @@ export function setupCockpit({ camera, ship, container, onChange }) {
     }
     if (!active) return;
     ship.group.visible = false; // on est dedans
+    // Destination choisie (saut ou cap) : l'écran agrandi se range pour dégager le pare-brise
+    const departure = ship.warpTarget || ship.course;
+    if (departure && departure !== trip) enlarge(null);
+    trip = departure;
     const w = container.clientWidth;
     const h = container.clientHeight;
     const y = Math.round(h * LIFT);
@@ -175,6 +186,9 @@ export function setupCockpit({ camera, ship, container, onChange }) {
   return {
     set(on) { enabled = on; update(); },
     get enabled() { return enabled; },
+    get aboard() { return mounted; },
+    show, // l'onglet affiché sur téléphone
+    shrink: () => enlarge(null),
     update,
   };
 }

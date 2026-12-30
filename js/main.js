@@ -237,6 +237,7 @@ function init() {
     setupShare(getExploreContext());
     course = setupCourse({ ship: spaceship, find: destinationOf, begin: beginCourse });
     tour = setupTour({
+      cockpit,
       prepare: () => {
         if (getView() !== "pilot") setCameraMode("pilot");
         if (VIEW_MODES[viewMode].bare) setViewMode(1);
@@ -1539,6 +1540,7 @@ function animate() {
   }
 
   cockpit?.update();
+  tour?.update(!spaceship.isWarping && !wormhole?.active && !nasaGallery?.isOpen && !document.getElementById("boot") && !document.body.classList.contains("no-ui"));
 
   // De l'autre côté du trou de ver, le système solaire attend
   if (wormhole?.active) {
