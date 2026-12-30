@@ -371,6 +371,233 @@ Le trou noir lui-même n'émet rien. L'image montre un anneau de gaz très chaud
 
 ## Un jet gigantesque
 Du voisinage du trou noir jaillit un jet de particules qui file à une vitesse proche de celle de la lumière sur des milliers d'années-lumière. Il était connu dès 1918, bien avant qu'on en comprenne l'origine.
+=== epsilon-eridani
+slug: epsilon-eridani
+name: Epsilon Eridani
+description: Epsilon Eridani, une naine orange toute proche : sa planète géante, son anneau de débris glacés et une visite en 3D.
+Epsilon Eridani est une naine orange, à 10,5 années-lumière, visible à l'œil nu. Elle est un peu plus petite et plus froide que le Soleil : environ les trois quarts de sa largeur et 4 800 °C en surface.
+
+## Un système jeune
+Elle a un milliard d'années environ, peut-être moins, contre 4,6 pour le Soleil. Un anneau de débris glacés l'entoure à 70 fois la distance de la Terre au Soleil, et de la poussière tourne aussi plus près d'elle.
+
+## Une planète géante
+Epsilon Eridani b, aussi appelée Ægir, a à peu près la masse de Jupiter. Elle met un peu plus de 7 ans à faire le tour de son étoile.
+
+## Les naines orange
+Ces étoiles vivent bien plus longtemps que le Soleil et sont en général plus calmes que les naines rouges. Cela en fait de bonnes candidates pour chercher des mondes habitables.
+=== sirius
+slug: sirius
+name: Sirius A et B
+description: Sirius, l'étoile la plus brillante de la nuit, et Sirius B, sa naine blanche plus petite que la Terre.
+Sirius est l'étoile la plus brillante de notre ciel nocturne. Elle est à 8,6 années-lumière, dans le Grand Chien. En réalité, elles sont deux.
+
+## Sirius A
+Une étoile blanche, 1,7 fois plus large que le Soleil, à environ 9 600 °C en surface.
+
+## Sirius B, la naine blanche
+C'est le cœur d'une étoile morte. Elle a la masse du Soleil, mais environ 11 300 km de diamètre, moins que la Terre. Elle ne fabrique plus d'énergie et refroidit lentement, à partir de 25 000 °C aujourd'hui.
+
+## Une orbite très allongée
+Les deux étoiles tournent l'une autour de l'autre en 50 ans. Entre le plus près et le plus loin, la distance est multipliée par presque quatre. Le simulateur reproduit cette ellipse.
+=== blue-dwarf
+slug: naine-bleue
+name: Naine bleue (futur)
+description: Naine bleue : une étoile qui n'existe pas encore. Ce que deviendrait l'étoile de Barnard dans des milliers de milliards d'années.
+Aucune naine bleue n'a jamais été observée, et pour cause : l'Univers est trop jeune pour en contenir.
+
+## La théorie
+Selon des calculs publiés à partir de 1997, une petite naine rouge qui manque d'hydrogène ne gonfle pas comme le fera le Soleil. Elle chauffe et devient bleue. Il lui faut pour cela des milliers de milliards d'années, alors que l'Univers en a 13,8 milliards.
+
+## Pourquoi l'étoile de Barnard ?
+C'est une naine rouge proche, à 6 années-lumière, avec 16 % de la masse du Soleil : le genre d'étoile concerné. Le simulateur vous la montre dans ce futur lointain. Sa taille et sa température sont des estimations.
+
+## Et ses planètes ?
+Quatre petites planètes ont été annoncées autour de l'étoile de Barnard en 2024 et 2025. On suppose ici qu'elles seraient toujours là.
+=== luhman-16
+slug: luhman-16
+name: Luhman 16
+description: Luhman 16 : deux naines brunes à 6,5 années-lumière, les plus proches du Soleil, trop légères pour être de vraies étoiles.
+Luhman 16 est un couple de naines brunes, à 6,5 années-lumière, dans les Voiles. C'est le troisième système le plus proche du Soleil, et on ne l'a découvert qu'en 2013 tant il est peu lumineux.
+
+## Ni planète, ni étoile
+Une naine brune se forme comme une étoile, mais elle n'est pas assez lourde pour fusionner durablement l'hydrogène. Elle luit de la chaleur de sa naissance et refroidit peu à peu.
+
+## Grandes comme Jupiter
+Ces deux-là ont à peu près la taille de Jupiter, pour 29 et 35 fois sa masse. Leur surface est à un peu plus de 1 000 °C.
+
+## Des nuages
+Leur éclat varie, sans doute parce que des nuages passent devant nous à mesure qu'elles tournent. L'aspect montré dans le simulateur est imaginé.
+=== kapteyn
+slug: etoile-de-kapteyn
+name: Étoile de Kapteyn
+description: L'étoile de Kapteyn, une sous-naine rouge d'environ 11 milliards d'années qui file à travers notre voisinage.
+L'étoile de Kapteyn est une petite étoile rouge à 12,8 années-lumière, dans le Peintre. Elle fait moins d'un tiers de la largeur du Soleil.
+
+## Une sous-naine
+Elle contient très peu d'éléments plus lourds que l'hélium. À couleur égale, une telle étoile est un peu plus petite et moins brillante que les autres : on parle de sous-naine.
+
+## Une ancienne venue du halo
+Elle a environ 11 milliards d'années, plus du double de l'âge du Soleil. Elle appartient au halo, l'enveloppe de vieilles étoiles qui entoure notre galaxie, et s'éloigne de nous à 245 km par seconde.
+
+## Des planètes ? Sans doute pas
+Deux planètes avaient été annoncées en 2014. Une nouvelle analyse, en 2021, a attribué les signaux à l'activité de l'étoile elle-même.
+=== alcyone
+slug: alcyone
+name: Alcyone
+description: Alcyone, la plus brillante des Pléiades : une géante bleue aplatie par sa rotation, entourée d'un disque de gaz.
+Alcyone est l'étoile la plus brillante des Pléiades, l'amas que l'on voit à l'œil nu dans le Taureau, à environ 440 années-lumière.
+
+## Une géante bleue
+Elle est une dizaine de fois plus large que le Soleil, et sa surface est à environ 12 000 °C.
+
+## Aplatie par la vitesse
+Elle tourne si vite qu'elle est nettement plus large à l'équateur qu'aux pôles : environ 10,6 rayons solaires contre 8. Du gaz s'échappe de l'équateur et forme un disque autour d'elle.
+
+## Ses voisines
+Plusieurs étoiles l'entourent, trop loin d'elle pour figurer dans son système. Une étude de 2021 a conclu qu'elle n'a pas de compagne proche.
+=== aldebaran
+slug: aldebaran
+name: Aldébaran
+description: Aldébaran, l'œil du Taureau : une géante rouge 45 fois plus large que le Soleil, et un aperçu de son avenir.
+Aldébaran est l'étoile orangée qui marque l'œil du Taureau, à environ 67 années-lumière.
+
+## Une géante rouge
+Elle a épuisé l'hydrogène de son cœur, puis gonflé. Elle est aujourd'hui 45 fois plus large que le Soleil et brille plus de 400 fois plus. Sa surface, à 3 600 °C environ, est plus froide que celle du Soleil.
+
+## L'avenir du Soleil
+Notre étoile suivra le même chemin dans environ 5 milliards d'années.
+
+## Autour d'elle
+Une petite naine rouge l'accompagne, à environ 680 fois la distance de la Terre au Soleil. Une planète avait été annoncée en 2015, mais le signal vient plus probablement des vibrations de l'étoile.
+=== rigel
+slug: rigel
+name: Rigel
+description: Rigel, le pied d'Orion : une supergéante bleue 74 fois plus large que le Soleil, à environ 860 années-lumière.
+Rigel est l'étoile bleutée qui marque un pied d'Orion. Malgré ses 860 années-lumière environ, elle compte parmi les plus brillantes de notre ciel.
+
+## Une supergéante bleue
+Elle est 74 fois plus large que le Soleil, avec une surface à environ 11 800 °C. Elle brille comme des dizaines de milliers de soleils, peut-être plus de cent mille selon les mesures.
+
+## Une vie courte
+Une étoile aussi lumineuse dépense vite ses réserves. Elle finira sans doute en supernova.
+
+## Un groupe d'étoiles
+Ce qui ressemble à un point est un système multiple. Les compagnes de Rigel sont à plus de 2 200 fois la distance de la Terre au Soleil, trop loin pour figurer dans le simulateur.
+=== betelgeuse
+slug: betelgeuse
+name: Bételgeuse
+description: Bételgeuse, supergéante rouge d'Orion : plus large que l'orbite de Mars, avec une compagne annoncée en 2025.
+Bételgeuse est l'étoile rouge à l'épaule d'Orion. Sa distance est difficile à mesurer : environ 550 années-lumière selon une étude de 2020.
+
+## Une étoile démesurée
+La même étude lui donne environ 760 fois la largeur du Soleil. À la place du nôtre, elle engloutirait Mars et une bonne partie de la ceinture d'astéroïdes.
+
+## Elle va exploser
+Bételgeuse est en fin de vie et finira en supernova, sans doute pas avant des dizaines de milliers d'années. Sa forte baisse d'éclat, fin 2019, venait surtout d'un nuage de poussière.
+
+## Siwarha, son bracelet
+En 2025, des astronomes ont annoncé avoir repéré une petite étoile tout près d'elle. Elle ferait un tour en près de 6 ans. Sa présence reste à confirmer ; sa taille, sa couleur et sa distance dans le simulateur sont des estimations.
+=== vy-canis-majoris
+slug: vy-canis-majoris
+name: VY Canis Majoris
+description: VY Canis Majoris, l'une des plus grandes étoiles connues : une hypergéante rouge 1 400 fois plus large que le Soleil.
+VY Canis Majoris est une hypergéante rouge, à environ 3 800 années-lumière, dans le Grand Chien.
+
+## L'une des plus grandes
+Une mesure de 2012 lui donne 1 420 fois la largeur du Soleil, à 120 près. À la place du nôtre, elle dépasserait l'orbite de Jupiter. La lumière mettrait plus de cinq heures à en faire le tour.
+
+## Elle s'effiloche
+Une étoile si gonflée retient mal sa matière. VY Canis Majoris la perd par bouffées et s'entoure de poussière, ce qui complique d'ailleurs les mesures.
+
+## Une fin proche
+« Proche » s'entend à l'échelle des étoiles : elle explosera ou s'effondrera en trou noir. Les nuages du simulateur sont une vue d'artiste.
+=== gamma-velorum
+slug: gamma-velorum
+name: Gamma Velorum
+description: Gamma Velorum : une étoile Wolf-Rayet à plus de 50 000 °C et sa grosse compagne bleue, dans les Voiles.
+Gamma Velorum brille à l'œil nu dans le ciel austral, à environ 1 100 années-lumière. Elle cache un couple hors du commun.
+
+## La Wolf-Rayet
+C'est le cœur d'une étoile massive qui a perdu son enveloppe d'hydrogène. Elle dépasse 50 000 °C, pour environ 3,4 fois la largeur du Soleil. Un vent puissant emporte sa matière.
+
+## La géante bleue
+Sa compagne est une étoile bleue, quatre fois plus large qu'elle et plus de vingt fois plus lourde que le Soleil.
+
+## Une danse de 78 jours
+Elles tournent l'une autour de l'autre sur une orbite allongée, à peu près à la distance de la Terre au Soleil. Leurs vents se heurtent entre elles.
+=== rx-j1856
+slug: rx-j1856
+name: RX J1856.5-3754
+description: RX J1856.5-3754, une étoile à neutrons solitaire : plus lourde que le Soleil, large comme une ville.
+RX J1856.5-3754 est l'une des étoiles à neutrons les plus proches de nous, à environ 400 années-lumière, dans la Couronne australe.
+
+## Une ville plus lourde que le Soleil
+Elle mesure environ 24 km de diamètre. Une étoile à neutrons est ce qui reste du cœur d'une étoile massive après son explosion : une cuillère de sa matière pèserait des milliards de tonnes.
+
+## Brûlante
+Sa surface est à plus de 400 000 °C, et elle brille surtout en rayons X.
+
+## Une ancienne candidate
+En 2002, des mesures la disaient si petite qu'on l'a crue faite de quarks. Des observations plus précises l'ont remise parmi les étoiles à neutrons.
+
+## Dans le simulateur
+Elle est à sa vraie taille, donc plus petite que votre vaisseau. Seule sa lueur est ajoutée pour la repérer.
+=== psr-b1257
+slug: psr-b1257
+name: PSR B1257+12
+description: PSR B1257+12 : un pulsar qui tourne 160 fois par seconde, et les premières exoplanètes confirmées, en 1992.
+PSR B1257+12 est un pulsar à environ 2 300 années-lumière, dans la Vierge.
+
+## Un phare cosmique
+Un pulsar est une étoile à neutrons dont les faisceaux balaient l'espace. À chaque passage, nos radiotélescopes captent une impulsion. Celui-ci en envoie 160 par seconde. Le simulateur le ralentit énormément.
+
+## Les premières exoplanètes
+En 1992, les minuscules décalages de ses impulsions ont trahi deux planètes : les premières confirmées hors du système solaire. Une troisième, très légère, a suivi en 1994.
+
+## Draugr, Poltergeist et Phobetor
+Elles portent des noms de revenants et de cauchemar, ce qui convient bien au cortège d'une étoile morte. Leur taille et leur surface sont imaginées.
+=== sgr-1806-20
+slug: sgr-1806-20
+name: SGR 1806-20
+description: SGR 1806-20, un magnétar à 42 000 années-lumière dont le sursaut de 2004 a été ressenti jusque sur Terre.
+SGR 1806-20 est un magnétar, dans le Sagittaire, de l'autre côté de la Voie lactée. Sa distance, encore discutée, est estimée ici à 42 000 années-lumière.
+
+## Un aimant monstrueux
+C'est une étoile à neutrons d'une vingtaine de kilomètres. Son champ magnétique est des millions de milliards de fois plus fort que celui de la Terre : l'un des plus puissants connus.
+
+## Le sursaut de 2004
+Le 27 décembre 2004, sa surface s'est rompue. En un dixième de seconde, elle a libéré plus d'énergie que le Soleil en 150 000 ans. Malgré la distance, notre haute atmosphère en a été brièvement modifiée.
+
+## Dans le simulateur
+Il tourne à sa vraie vitesse, un tour en 7,6 secondes. Les lignes représentent son champ magnétique, invisible en réalité.
+=== cygnus-x-1
+slug: cygnus-x-1
+name: Cygnus X-1
+description: Cygnus X-1 : le premier trou noir largement reconnu, qui arrache du gaz à une supergéante bleue.
+Cygnus X-1 est un trou noir stellaire à environ 7 200 années-lumière, dans le Cygne. Repéré dans les années 1960 grâce à ses rayons X, il fut le premier à être largement reconnu.
+
+## Le trou noir
+Une mesure de 2021 lui donne 21 fois la masse du Soleil ; d'autres études, un peu moins. Son horizon ferait alors environ 125 km de diamètre.
+
+## Sa victime
+Il tourne en 5,6 jours autour d'une supergéante bleue, HDE 226868, plus de vingt fois plus large que le Soleil. Le gaz qu'elle perd forme un disque porté à des millions de degrés avant de disparaître.
+
+## Une lumière courbée
+Autour du trou noir, la gravité dévie la lumière. C'est pourquoi l'arrière du disque semble passer au-dessus de l'ombre. Le simulateur calcule cet effet ; le courant de gaz est une vue d'artiste.
+=== hess-j1731
+slug: hess-j1731
+name: HESS J1731-347
+description: HESS J1731-347 : une étoile à quarks ? Un astre très compact, étrangement léger, au cœur d'un reste de supernova.
+Au centre des restes d'une supernova, dans le Scorpion, se trouve un astre minuscule et très chaud, à plus de 10 000 années-lumière selon une partie des estimations.
+
+## Étrangement léger
+En 2022, une étude lui a donné environ 0,8 fois la masse du Soleil. C'est moins que ce que l'on attend d'une étoile à neutrons ordinaire.
+
+## L'hypothèse des quarks
+Les neutrons sont faits de particules plus petites, les quarks. Sous une pression extrême, ils pourraient se défaire et former une matière encore plus dense. Une telle étoile à quarks expliquerait cette légèreté.
+
+## Rien de prouvé
+D'autres explications existent, et la masse dépend beaucoup de la distance supposée. Aucune étoile à quarks n'a été confirmée. La teinte verte du simulateur est un choix d'artiste.
 
 === ton-618
 slug: trou-noir-ton-618

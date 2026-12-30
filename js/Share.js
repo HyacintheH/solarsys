@@ -15,9 +15,9 @@ export function placeOf(ctx) {
   const poi = ctx.pois.find((p) => here.distanceTo(p.mesh.position) <= p.interactionRadius);
   if (!poi) return null;
   const at = new THREE.Vector3();
-  const body = poi.bodies?.find((b) => here.distanceTo(b.mesh.getWorldPosition(at)) <= b.radius * 12);
+  const body = poi.bodies?.find((b) => here.distanceTo(b.mesh.getWorldPosition(at)) <= Math.max(b.radius, 25) * 12);
   return body
-    ? { id: `${poi.data.id}:${body.data.letter}`, name: `${poi.data.name} ${body.data.letter}` }
+    ? { id: `${poi.data.id}:${body.key}`, name: body.center ? poi.data.name : `${poi.data.name} ${body.data.letter}` }
     : { id: poi.data.id, name: poi.data.name };
 }
 

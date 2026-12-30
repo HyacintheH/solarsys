@@ -456,6 +456,9 @@
     },
     {
       "id": "proxima",
+      "surface": "dwarf",
+      "starTemp": {"fr": "environ 2 700 °C", "en": "about 2,700 °C"},
+      "starKind": {"fr": "Naine rouge", "en": "Red dwarf"},
       "lightYears": 4.2,
       "name": "Proxima du Centaure",
       "subtitle": "L'étoile la plus proche du Soleil",
@@ -489,6 +492,9 @@
     },
     {
       "id": "trappist-1",
+      "surface": "dwarf",
+      "starTemp": {"fr": "environ 2 300 °C", "en": "about 2,300 °C"},
+      "starKind": {"fr": "Naine rouge", "en": "Red dwarf"},
       "lightYears": 40,
       "name": "TRAPPIST-1",
       "subtitle": "Sept mondes autour d'une naine rouge",
@@ -531,6 +537,9 @@
     },
     {
       "id": "kepler-90",
+      "surface": "sunlike",
+      "starTemp": {"fr": "environ 5 800 °C", "en": "about 5,800 °C"},
+      "starKind": {"fr": "Étoile semblable au Soleil", "en": "Sun-like star"},
       "lightYears": 2790,
       "name": "Kepler-90",
       "subtitle": "Huit planètes, comme autour du Soleil",
@@ -664,6 +673,9 @@
     },
     {
       "id": "hd-100546",
+      "surface": "hot",
+      "starTemp": {"fr": "environ 9 500 °C", "en": "about 9,500 °C"},
+      "starKind": {"fr": "Jeune étoile blanche-bleue", "en": "Young blue-white star"},
       "lightYears": 358,
       "name": "HD 100546",
       "subtitle": "La plus grosse planète jamais découverte ?",
@@ -695,6 +707,1014 @@
       "planets": [
         {"letter": "b", "au": 53, "earthRadius": 77, "days": 91000, "color": "#ff7a35", "glow": 0.8, "texture": "hd100546/b", "temp": {"fr": "environ 660 °C (estimation)", "en": "about 660 °C (estimate)"}, "text": {"fr": "Peut-être la plus grosse planète jamais découverte : environ 77 Terres côte à côte, près de 7 fois la largeur de Jupiter. Elle serait encore en train de se former. Sa taille reste à confirmer : une partie de cette lueur pourrait venir d'un disque de matière chaude autour d'elle.", "en": "Possibly the largest planet ever found: about 77 Earths side by side, nearly 7 times as wide as Jupiter. It may still be forming. Its size is unconfirmed: part of this glow could come from a disc of hot material around it."}, "gas": true, "locked": false}
       ]
+    },
+    {
+      "id": "epsilon-eridani",
+      "starSpin": {"fr": "un tour en 11 jours environ", "en": "one turn in about 11 days"},
+      "menu": "stars",
+      "lightYears": 10.5,
+      "name": "Epsilon Eridani",
+      "subtitle": "Une jeune naine orange et son anneau",
+      "category": "system",
+      "type": "Naine orange",
+      "distanceLabel": "10,5 AL",
+      "constellation": "Éridan",
+      "ra": 3.549,
+      "dec": -9.458,
+      "starRadius": 0.738,
+      "surface": "sunlike",
+      "starTint": "#ffb46b",
+      "color": "#ffb05e",
+      "secondaryColor": "#ffd9a8",
+      "starTemp": {
+        "fr": "environ 4 800 °C",
+        "en": "about 4,800 °C"
+      },
+      "starKind": {
+        "fr": "Naine orange (K2)",
+        "en": "Orange dwarf (K2)"
+      },
+      "description": "Un peu plus petite et plus froide que le Soleil, une naine orange brûle doucement et vit bien plus longtemps que lui. Celle-ci est notre voisine, à 10,5 années-lumière. Une planète géante l'accompagne, et un anneau de débris glacés l'entoure, à 70 fois la distance de la Terre au Soleil.",
+      "highlights": [
+        "Bien plus jeune que le Soleil",
+        "Une planète de la masse de Jupiter environ",
+        "Un anneau de débris glacés, cousin de la ceinture de Kuiper"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "id:PIA11376",
+          "debris disk star"
+        ]
+      },
+      "planets": [
+        {
+          "letter": "b",
+          "name": "Epsilon Eridani b",
+          "au": 3.53,
+          "e": 0.06,
+          "earthRadius": 12,
+          "days": 2677,
+          "color": "#d9b38c",
+          "texture": "kepler90/h",
+          "gas": true,
+          "locked": false,
+          "temp": {
+            "fr": "environ −160 °C (estimation)",
+            "en": "about −160 °C (estimate)"
+          },
+          "text": {
+            "fr": "Une géante de la masse de Jupiter environ, aussi appelée Ægir. Aucune image nette ne la montre encore : sa taille est estimée et sa surface imaginée.",
+            "en": "A giant of roughly Jupiter's mass, also called AEgir. No clear picture of it exists yet: its size is estimated and its surface imagined."
+          }
+        }
+      ],
+      "extentAu": 80,
+      "discs": [
+        {
+          "inner": 62,
+          "bright": 68,
+          "edge": 71,
+          "outer": 82,
+          "color": "#8a6a50",
+          "hot": "#d9b48c",
+          "strength": 0.6
+        },
+        {
+          "inner": 1.3,
+          "bright": 1.6,
+          "edge": 1.9,
+          "outer": 2.6,
+          "color": "#8a6a50",
+          "hot": "#d9b48c",
+          "strength": 0.45
+        }
+      ]
+    },
+    {
+      "id": "sirius",
+      "menu": "stars",
+      "lightYears": 8.6,
+      "name": "Sirius",
+      "subtitle": "L'étoile la plus brillante de la nuit, et sa naine blanche",
+      "category": "system",
+      "type": "Étoile double",
+      "distanceLabel": "8,6 AL",
+      "constellation": "Grand Chien",
+      "ra": 6.752,
+      "dec": -16.716,
+      "starRadius": 1.71,
+      "surface": "hot",
+      "starTint": "#cfe0ff",
+      "color": "#cfe0ff",
+      "secondaryColor": "#ffffff",
+      "starTemp": {
+        "fr": "environ 9 600 °C",
+        "en": "about 9,600 °C"
+      },
+      "starKind": {
+        "fr": "Étoile blanche (A)",
+        "en": "White star (A)"
+      },
+      "description": "Sirius A est l'étoile la plus brillante de notre nuit. Autour d'elle tourne Sirius B, une naine blanche : le cœur mis à nu d'une étoile morte, aussi lourd que le Soleil mais plus petit que la Terre.",
+      "highlights": [
+        "Sirius B : la masse du Soleil dans moins que la taille de la Terre",
+        "Un tour en 50 ans, sur une orbite très allongée",
+        "À 8,6 années-lumière seulement"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "id:GSFC_20171208_Archive_e001783",
+          "white dwarf Hubble"
+        ]
+      },
+      "planets": [
+        {
+          "letter": "B",
+          "au": 19.8,
+          "e": 0.591,
+          "days": 18310,
+          "starRadius": 0.0081,
+          "surface": "hot",
+          "starTint": "#e6efff",
+          "color": "#e6efff",
+          "phase": 1.9,
+          "kind": {
+            "fr": "Naine blanche",
+            "en": "White dwarf"
+          },
+          "temp": {
+            "fr": "environ 25 000 °C",
+            "en": "about 25,000 °C"
+          },
+          "text": {
+            "fr": "Une naine blanche : ce qui reste d'une étoile comme le Soleil quand elle a soufflé ses couches de gaz. Elle ne fabrique plus d'énergie et refroidit lentement. Toute la masse du Soleil tient ici dans une boule plus petite que la Terre. Le point brillant au loin est Sirius A.",
+            "en": "A white dwarf: what is left of a Sun-like star once it has blown off its outer layers. It no longer makes energy and slowly cools. The whole mass of the Sun fits here in a ball smaller than Earth. The bright point in the distance is Sirius A."
+          }
+        }
+      ],
+      "starName": "Sirius A"
+    },
+    {
+      "id": "blue-dwarf",
+      "menu": "stars",
+      "lightYears": 5.96,
+      "name": "Naine bleue (futur)",
+      "subtitle": "L'étoile de Barnard, dans des milliers de milliards d'années",
+      "category": "system",
+      "type": "Naine bleue (théorique)",
+      "distanceLabel": "6 AL",
+      "constellation": "Ophiuchus",
+      "ra": 17.963,
+      "dec": 4.693,
+      "starRadius": 0.14,
+      "surface": "hot",
+      "starTint": "#b9d2ff",
+      "color": "#a9c8ff",
+      "secondaryColor": "#e4eeff",
+      "starTemp": {
+        "fr": "environ 8 000 °C (théorie)",
+        "en": "about 8,000 °C (theory)"
+      },
+      "starKind": {
+        "fr": "Naine bleue (théorique)",
+        "en": "Blue dwarf (theoretical)"
+      },
+      "description": "Aucune naine bleue n'existe encore : l'Univers est trop jeune. Selon les calculs, une petite naine rouge en fin de vie ne gonfle pas, elle chauffe et bleuit. Vous voyez ici l'étoile de Barnard, à 6 années-lumière, telle qu'elle pourrait être dans des milliers de milliards d'années. Aujourd'hui, elle est rouge.",
+      "highlights": [
+        "Un voyage dans le futur : cette étoile est rouge aujourd'hui",
+        "Une étape prédite par les calculs, jamais observée",
+        "Quatre petites planètes connues autour de l'étoile actuelle"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "Barnard's Star",
+          "red dwarf"
+        ]
+      },
+      "planets": [
+        {
+          "letter": "d",
+          "name": "Barnard d",
+          "au": 0.0188,
+          "earthRadius": 0.72,
+          "days": 2.34,
+          "color": "#c9a27e",
+          "texture": "trappist/1",
+          "temp": {
+            "fr": "environ 850 °C dans ce futur (estimation)",
+            "en": "about 850 °C in this future (estimate)"
+          },
+          "text": {
+            "fr": "La plus proche de l'étoile : une année y dure un peu plus de deux jours. Sa taille est estimée, sa surface imaginée.",
+            "en": "The closest to the star: a year lasts just over two days. Its size is estimated and its surface imagined."
+          }
+        },
+        {
+          "letter": "b",
+          "name": "Barnard b",
+          "au": 0.0229,
+          "earthRadius": 0.75,
+          "days": 3.15,
+          "color": "#d8c6a0",
+          "texture": "trappist/2",
+          "temp": {
+            "fr": "environ 750 °C dans ce futur (estimation)",
+            "en": "about 750 °C in this future (estimate)"
+          },
+          "text": {
+            "fr": "La première confirmée, en 2024. Dans ce futur lointain, on suppose qu'elle serait toujours là, grillée par une étoile bien plus chaude.",
+            "en": "The first to be confirmed, in 2024. In this distant future we assume it would still be here, scorched by a much hotter star."
+          }
+        },
+        {
+          "letter": "c",
+          "name": "Barnard c",
+          "au": 0.0274,
+          "earthRadius": 0.77,
+          "days": 4.12,
+          "color": "#8fb3c9",
+          "texture": "trappist/3",
+          "temp": {
+            "fr": "environ 650 °C dans ce futur (estimation)",
+            "en": "about 650 °C in this future (estimate)"
+          },
+          "text": {
+            "fr": "Un petit monde d'au moins un tiers de la masse de la Terre. Taille estimée, surface imaginée.",
+            "en": "A small world of at least a third of Earth's mass. Estimated size, imagined surface."
+          }
+        },
+        {
+          "letter": "e",
+          "name": "Barnard e",
+          "au": 0.0381,
+          "earthRadius": 0.65,
+          "days": 6.74,
+          "color": "#dfe8ee",
+          "texture": "trappist/7",
+          "temp": {
+            "fr": "environ 500 °C dans ce futur (estimation)",
+            "en": "about 500 °C in this future (estimate)"
+          },
+          "text": {
+            "fr": "La plus légère des quatre et la plus éloignée, annoncée en 2025. Taille estimée, surface imaginée.",
+            "en": "The lightest of the four and the farthest out, announced in 2025. Estimated size, imagined surface."
+          }
+        }
+      ]
+    },
+    {
+      "id": "luhman-16",
+      "menu": "stars",
+      "lightYears": 6.5,
+      "name": "Luhman 16",
+      "subtitle": "Deux naines brunes, nos voisines",
+      "category": "system",
+      "type": "Naines brunes",
+      "distanceLabel": "6,5 AL",
+      "constellation": "Voiles",
+      "ra": 10.822,
+      "dec": -53.319,
+      "starRadius": 0.102,
+      "surface": "brown",
+      "starTint": "#c4583a",
+      "color": "#d0623f",
+      "secondaryColor": "#ff9e73",
+      "starTemp": {
+        "fr": "environ 1 030 °C",
+        "en": "about 1,030 °C"
+      },
+      "starKind": {
+        "fr": "Naine brune (L)",
+        "en": "Brown dwarf (L)"
+      },
+      "description": "Trop lourde pour une planète, trop légère pour une étoile : une naine brune n'a jamais réussi à fusionner durablement l'hydrogène. Elle luit faiblement et refroidit. Celles-ci, les plus proches connues, sont grandes comme Jupiter mais environ trente fois plus lourdes, avec des nuages en bandes.",
+      "highlights": [
+        "Le troisième système le plus proche du Soleil",
+        "Deux naines brunes qui tournent l'une autour de l'autre en 27 ans",
+        "Des nuages sans doute faits de grains minéraux"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "brown dwarf"
+        ]
+      },
+      "planets": [
+        {
+          "letter": "B",
+          "au": 3.52,
+          "e": 0.344,
+          "days": 9697,
+          "starRadius": 0.102,
+          "surface": "brown",
+          "starTint": "#a8443c",
+          "color": "#a8443c",
+          "phase": 1.2,
+          "kind": {
+            "fr": "Naine brune (T)",
+            "en": "Brown dwarf (T)"
+          },
+          "temp": {
+            "fr": "environ 1 050 °C",
+            "en": "about 1,050 °C"
+          },
+          "text": {
+            "fr": "La compagne de Luhman 16 A, un peu plus légère. Son éclat change en quelques heures, au passage de ses nuages.",
+            "en": "The companion of Luhman 16 A, slightly lighter. Its brightness changes within hours as its clouds move by."
+          }
+        }
+      ],
+      "starName": "Luhman 16 A"
+    },
+    {
+      "id": "kapteyn",
+      "menu": "stars",
+      "lightYears": 12.8,
+      "name": "Étoile de Kapteyn",
+      "subtitle": "Une vieille étoile venue du halo",
+      "category": "system",
+      "type": "Sous-naine",
+      "distanceLabel": "12,8 AL",
+      "constellation": "Peintre",
+      "ra": 5.195,
+      "dec": -45.018,
+      "starRadius": 0.291,
+      "surface": "dwarf",
+      "starTint": "#ff9560",
+      "color": "#ff8a55",
+      "secondaryColor": "#ffc7a0",
+      "starTemp": {
+        "fr": "environ 3 300 °C",
+        "en": "about 3,300 °C"
+      },
+      "starKind": {
+        "fr": "Sous-naine rouge (sdM1)",
+        "en": "Red subdwarf (sdM1)"
+      },
+      "description": "Une sous-naine est un peu moins brillante qu'une étoile ordinaire de même couleur, parce qu'elle contient très peu d'éléments lourds. Celle-ci a environ 11 milliards d'années et traverse notre voisinage à toute allure, à contresens de la plupart des étoiles. Deux planètes avaient été annoncées en 2014 ; elles n'ont pas été confirmées.",
+      "highlights": [
+        "Plus du double de l'âge du Soleil",
+        "Elle s'éloigne de nous à 245 km par seconde",
+        "Moins d'un tiers de la largeur du Soleil"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "red dwarf"
+        ]
+      },
+      "planets": []
+    },
+    {
+      "id": "alcyone",
+      "starSpin": {"fr": "un tour en 2,3 jours environ", "en": "one turn in about 2.3 days"},
+      "menu": "stars",
+      "lightYears": 440,
+      "name": "Alcyone",
+      "subtitle": "La plus brillante des Pléiades",
+      "category": "system",
+      "type": "Géante bleue",
+      "distanceLabel": "440 AL",
+      "constellation": "Taureau (les Pléiades)",
+      "ra": 3.791,
+      "dec": 24.105,
+      "starRadius": 10.56,
+      "surface": "hot",
+      "starTint": "#a9c6ff",
+      "color": "#9fc0ff",
+      "secondaryColor": "#dfeaff",
+      "starTemp": {
+        "fr": "environ 12 000 °C",
+        "en": "about 12,000 °C"
+      },
+      "starKind": {
+        "fr": "Géante bleue (B7)",
+        "en": "Blue giant (B7)"
+      },
+      "description": "Une géante bleue est une étoile massive et très chaude qui commence à gonfler. Alcyone est environ dix fois plus large que le Soleil. Elle tourne si vite sur elle-même qu'elle s'aplatit, et le gaz qu'elle éjecte forme un disque autour de son équateur.",
+      "highlights": [
+        "Visible à l'œil nu, au cœur des Pléiades",
+        "Environ 20 % plus large à l'équateur qu'aux pôles",
+        "Un disque de gaz éjecté par la rotation"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "Pleiades"
+        ]
+      },
+      "planets": [],
+      "flat": 0.8,
+      "extentAu": 0.3,
+      "discs": [
+        {
+          "unit": 0.01,
+          "inner": 5.2,
+          "bright": 6.5,
+          "edge": 14,
+          "outer": 26,
+          "color": "#5f86d8",
+          "hot": "#d5e4ff",
+          "strength": 0.7
+        }
+      ]
+    },
+    {
+      "id": "aldebaran",
+      "menu": "stars",
+      "lightYears": 67,
+      "name": "Aldébaran",
+      "subtitle": "L'œil orangé du Taureau",
+      "category": "system",
+      "type": "Géante rouge",
+      "distanceLabel": "67 AL",
+      "constellation": "Taureau",
+      "ra": 4.599,
+      "dec": 16.509,
+      "starRadius": 45.1,
+      "surface": "giant",
+      "starTint": "#ff9a55",
+      "color": "#ff9450",
+      "secondaryColor": "#ffd0a0",
+      "starTemp": {
+        "fr": "environ 3 600 °C",
+        "en": "about 3,600 °C"
+      },
+      "starKind": {
+        "fr": "Géante rouge (K5)",
+        "en": "Red giant (K5)"
+      },
+      "description": "Quand une étoile comme le Soleil a épuisé l'hydrogène de son cœur, elle gonfle et refroidit : c'est une géante rouge. Aldébaran est 45 fois plus large que le Soleil. Le nôtre fera de même dans environ 5 milliards d'années. Une petite naine rouge l'accompagne, bien trop loin pour figurer ici : environ 680 fois la distance de la Terre au Soleil.",
+      "highlights": [
+        "45 fois la largeur du Soleil",
+        "L'avenir de notre propre étoile",
+        "Une planète annoncée en 2015, aujourd'hui très contestée"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "id:PIA08285",
+          "red giant star"
+        ]
+      },
+      "planets": []
+    },
+    {
+      "id": "rigel",
+      "menu": "stars",
+      "lightYears": 860,
+      "name": "Rigel",
+      "subtitle": "Le pied d'Orion",
+      "category": "system",
+      "type": "Supergéante bleue",
+      "distanceLabel": "860 AL",
+      "constellation": "Orion",
+      "ra": 5.242,
+      "dec": -8.202,
+      "starRadius": 74.1,
+      "surface": "hot",
+      "starTint": "#b4ceff",
+      "color": "#a8c6ff",
+      "secondaryColor": "#e6efff",
+      "starTemp": {
+        "fr": "environ 11 800 °C",
+        "en": "about 11,800 °C"
+      },
+      "starKind": {
+        "fr": "Supergéante bleue (B8)",
+        "en": "Blue supergiant (B8)"
+      },
+      "description": "Une supergéante bleue brûle ses réserves à une vitesse folle. Rigel est 74 fois plus large que le Soleil et brille comme des dizaines de milliers de soleils. Elle finira sans doute en supernova. Un petit groupe d'étoiles l'accompagne, à plus de 2 200 fois la distance de la Terre au Soleil : trop loin pour figurer ici.",
+      "highlights": [
+        "74 fois la largeur du Soleil",
+        "L'une des étoiles les plus brillantes du ciel",
+        "Visible à l'œil nu malgré ses 860 années-lumière"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "id:PIA08238",
+          "Orion constellation"
+        ]
+      },
+      "planets": []
+    },
+    {
+      "id": "betelgeuse",
+      "menu": "stars",
+      "lightYears": 550,
+      "name": "Bételgeuse",
+      "subtitle": "L'épaule rouge d'Orion",
+      "category": "system",
+      "type": "Supergéante rouge",
+      "distanceLabel": "environ 550 AL",
+      "constellation": "Orion",
+      "ra": 5.919,
+      "dec": 7.407,
+      "starRadius": 764,
+      "surface": "giant",
+      "starTint": "#ff6f3c",
+      "color": "#ff6a3a",
+      "secondaryColor": "#ffb48a",
+      "starTemp": {
+        "fr": "environ 3 300 °C",
+        "en": "about 3,300 °C"
+      },
+      "starKind": {
+        "fr": "Supergéante rouge (M)",
+        "en": "Red supergiant (M)"
+      },
+      "description": "Une supergéante rouge est une étoile massive en fin de vie, démesurément gonflée. À la place du Soleil, Bételgeuse engloutirait Mars et la ceinture d'astéroïdes. Elle explosera en supernova, peut-être dans 100 000 ans. Une compagne, Siwarha, a été repérée tout près d'elle en 2025.",
+      "highlights": [
+        "Environ 760 fois la largeur du Soleil",
+        "D'immenses bulles de gaz bouillonnent à sa surface",
+        "Une compagne annoncée en 2025, à confirmer"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "Betelgeuse"
+        ]
+      },
+      "planets": [
+        {
+          "letter": "B",
+          "name": "Siwarha",
+          "au": 8.8,
+          "days": 2170,
+          "starRadius": 2,
+          "surface": "hot",
+          "starTint": "#c9dbff",
+          "color": "#c9dbff",
+          "phase": 0.9,
+          "kind": {
+            "fr": "Étoile (type à confirmer)",
+            "en": "Star (type to be confirmed)"
+          },
+          "temp": {
+            "fr": "inconnue",
+            "en": "unknown"
+          },
+          "text": {
+            "fr": "Son nom veut dire « son bracelet » en arabe. Cette petite étoile, repérée en 2025, est noyée dans l'éclat de Bételgeuse et ferait un tour en près de 6 ans. Son existence reste à confirmer ; sa taille et sa distance sont des estimations.",
+            "en": "Its name means “her bracelet” in Arabic. Spotted in 2025, this small star is lost in Betelgeuse's glare and would take nearly 6 years per orbit. It still needs confirming; its size and distance are estimates."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vy-canis-majoris",
+      "menu": "stars",
+      "lightYears": 3820,
+      "name": "VY Canis Majoris",
+      "subtitle": "L'une des plus grandes étoiles connues",
+      "category": "system",
+      "type": "Hypergéante",
+      "distanceLabel": "3 800 AL",
+      "constellation": "Grand Chien",
+      "ra": 7.383,
+      "dec": -25.768,
+      "starRadius": 1420,
+      "surface": "giant",
+      "starTint": "#ff5230",
+      "color": "#ff5a36",
+      "secondaryColor": "#ffa070",
+      "starTemp": {
+        "fr": "environ 3 200 °C",
+        "en": "about 3,200 °C"
+      },
+      "starKind": {
+        "fr": "Hypergéante rouge (M)",
+        "en": "Red hypergiant (M)"
+      },
+      "description": "Les hypergéantes sont les étoiles les plus extrêmes : si gonflées et si lumineuses qu'elles perdent leur matière par bouffées. VY Canis Majoris est environ 1 400 fois plus large que le Soleil. À la place du nôtre, elle dépasserait l'orbite de Jupiter. Les nuages autour d'elle sont ceux qu'elle a rejetés.",
+      "highlights": [
+        "Environ 1 400 fois la largeur du Soleil",
+        "La lumière met plus de cinq heures à en faire le tour",
+        "Entourée de la poussière qu'elle rejette"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "supergiant star",
+          "red giant star"
+        ]
+      },
+      "planets": [],
+      "shell": "#b5522a"
+    },
+    {
+      "id": "gamma-velorum",
+      "menu": "stars",
+      "lightYears": 1096,
+      "name": "Gamma Velorum",
+      "subtitle": "La Wolf-Rayet la plus brillante du ciel",
+      "category": "system",
+      "type": "Étoile Wolf-Rayet et géante bleue",
+      "distanceLabel": "1 100 AL",
+      "constellation": "Voiles",
+      "ra": 8.159,
+      "dec": -47.337,
+      "starRadius": 13.5,
+      "surface": "hot",
+      "starTint": "#a4c0ff",
+      "color": "#9dbcff",
+      "secondaryColor": "#e0eaff",
+      "starTemp": {
+        "fr": "environ 35 000 °C",
+        "en": "about 35,000 °C"
+      },
+      "starKind": {
+        "fr": "Étoile bleue très massive (O)",
+        "en": "Very massive blue star (O)"
+      },
+      "description": "Une étoile Wolf-Rayet est le cœur brûlant d'une étoile massive qui a perdu son enveloppe d'hydrogène, arrachée par son propre vent. Celle-ci dépasse 50 000 °C. Elle danse avec une grosse étoile bleue, en un peu plus de 78 jours.",
+      "highlights": [
+        "Plus de 50 000 °C en surface",
+        "Visible à l'œil nu depuis l'hémisphère sud",
+        "Finira sans doute en supernova"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "Wolf-Rayet star"
+        ]
+      },
+      "planets": [
+        {
+          "letter": "WR",
+          "name": {
+            "fr": "Gamma Velorum, la Wolf-Rayet",
+            "en": "Gamma Velorum, the Wolf-Rayet"
+          },
+          "au": 1.17,
+          "e": 0.32,
+          "days": 78.52,
+          "starRadius": 3.4,
+          "surface": "wolfrayet",
+          "starTint": "#c3b4ff",
+          "color": "#c3b4ff",
+          "phase": 0.6,
+          "kind": {
+            "fr": "Étoile Wolf-Rayet (WC8)",
+            "en": "Wolf-Rayet star (WC8)"
+          },
+          "temp": {
+            "fr": "environ 57 000 °C",
+            "en": "about 57,000 °C"
+          },
+          "text": {
+            "fr": "Le cœur mis à nu d'une étoile massive. Elle est quatre fois plus petite que sa compagne bleue, mais bien plus chaude, et son vent emporte sa matière dans l'espace à toute vitesse.",
+            "en": "The bare core of a massive star. It is four times smaller than its blue companion but far hotter, and its wind carries its matter into space at tremendous speed."
+          }
+        }
+      ],
+      "starName": {
+        "fr": "Gamma Velorum, l'étoile bleue",
+        "en": "Gamma Velorum, the blue star"
+      }
+    },
+    {
+      "id": "rx-j1856",
+      "starSpin": {"fr": "un tour en 7 secondes environ", "en": "one turn in about 7 seconds"},
+      "menu": "stars",
+      "lightYears": 400,
+      "name": "RX J1856.5-3754",
+      "subtitle": "Une étoile à neutrons solitaire",
+      "category": "system",
+      "type": "Étoile à neutrons",
+      "distanceLabel": "400 AL",
+      "constellation": "Couronne australe",
+      "ra": 18.943,
+      "dec": -37.91,
+      "starRadius": 1.7392554261894494e-05,
+      "surface": "compact",
+      "starTint": "#bcd4ff",
+      "color": "#b4cfff",
+      "secondaryColor": "#ffffff",
+      "starTemp": {
+        "fr": "environ 434 000 °C",
+        "en": "about 434,000 °C"
+      },
+      "starKind": {
+        "fr": "Étoile à neutrons",
+        "en": "Neutron star"
+      },
+      "description": "Voici la bonne taille : 24 km de large, une ville. Une étoile à neutrons est le cœur écrasé d'une étoile massive qui a explosé. Plus lourde que le Soleil, elle est si dense qu'une cuillère de sa matière pèserait des milliards de tonnes. À l'échelle du simulateur, votre vaisseau est bien plus gros qu'elle !",
+      "highlights": [
+        "Environ 24 km de diamètre",
+        "Plus de 400 000 °C en surface",
+        "L'une des étoiles à neutrons les plus proches"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "RX J1856",
+          "neutron star"
+        ]
+      },
+      "planets": []
+    },
+    {
+      "id": "psr-b1257",
+      "starSpin": {"fr": "160 tours par seconde (ralentie ici)", "en": "160 turns per second (slowed down here)"},
+      "menu": "stars",
+      "lightYears": 2300,
+      "name": "PSR B1257+12",
+      "subtitle": "Un pulsar et les premières exoplanètes",
+      "category": "system",
+      "type": "Pulsar",
+      "distanceLabel": "2 300 AL",
+      "constellation": "Vierge",
+      "ra": 13.001,
+      "dec": 12.682,
+      "starRadius": 1.4374011786689665e-05,
+      "surface": "compact",
+      "starTint": "#9fd8ff",
+      "color": "#8fd0ff",
+      "secondaryColor": "#e6f6ff",
+      "starTemp": {
+        "fr": "jusqu'à 28 600 °C environ",
+        "en": "up to about 28,600 °C"
+      },
+      "starKind": {
+        "fr": "Pulsar",
+        "en": "Pulsar"
+      },
+      "description": "Un pulsar est une étoile à neutrons qui tourne très vite et balaie l'espace de ses faisceaux, comme un phare. Celui-ci fait 160 tours par seconde ; il est très ralenti ici, sinon vous ne verriez qu'un flou. C'est autour de lui qu'on a découvert, en 1992, les premières planètes hors du système solaire.",
+      "highlights": [
+        "160 tours par seconde",
+        "Les premières exoplanètes, découvertes en 1992",
+        "Une vingtaine de kilomètres de large"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "id:PIA08042",
+          "pulsar"
+        ]
+      },
+      "planets": [
+        {
+          "letter": "b",
+          "name": "Draugr",
+          "au": 0.19,
+          "earthRadius": 0.32,
+          "days": 25.26,
+          "color": "#8a8078",
+          "texture": "proxima/d",
+          "locked": false,
+          "temp": {
+            "fr": "inconnue",
+            "en": "unknown"
+          },
+          "text": {
+            "fr": "Moins de deux fois la masse de la Lune : l'une des planètes les plus légères connues. Taille estimée, surface imaginée.",
+            "en": "Less than twice the mass of the Moon: one of the lightest planets known. Estimated size, imagined surface."
+          }
+        },
+        {
+          "letter": "c",
+          "name": "Poltergeist",
+          "au": 0.36,
+          "earthRadius": 1.5,
+          "days": 66.54,
+          "color": "#7a5a4a",
+          "texture": "kepler90/b",
+          "locked": false,
+          "temp": {
+            "fr": "inconnue",
+            "en": "unknown"
+          },
+          "text": {
+            "fr": "Annoncée en 1992, avec sa voisine Phobetor : les toutes premières exoplanètes confirmées. Taille estimée, surface imaginée.",
+            "en": "Announced in 1992 with its neighbour Phobetor: the very first confirmed exoplanets. Estimated size, imagined surface."
+          }
+        },
+        {
+          "letter": "d",
+          "name": "Phobetor",
+          "au": 0.46,
+          "earthRadius": 1.5,
+          "days": 98.21,
+          "color": "#5f6a78",
+          "texture": "kepler90/i",
+          "locked": false,
+          "temp": {
+            "fr": "inconnue",
+            "en": "unknown"
+          },
+          "text": {
+            "fr": "Près de quatre fois la masse de la Terre, sous les rayons mortels d'une étoile morte. Taille estimée, surface imaginée.",
+            "en": "Nearly four times Earth's mass, under the deadly rays of a dead star. Estimated size, imagined surface."
+          }
+        }
+      ],
+      "extreme": "pulsar"
+    },
+    {
+      "id": "sgr-1806-20",
+      "starSpin": {"fr": "un tour en 7,6 secondes", "en": "one turn in 7.6 seconds"},
+      "menu": "stars",
+      "lightYears": 42000,
+      "name": "SGR 1806-20",
+      "subtitle": "L'un des aimants les plus puissants connus",
+      "category": "system",
+      "type": "Magnétar",
+      "distanceLabel": "42 000 AL",
+      "constellation": "Sagittaire",
+      "ra": 18.144,
+      "dec": -20.411,
+      "starRadius": 1.4374011786689665e-05,
+      "surface": "compact",
+      "starTint": "#d9a8ff",
+      "color": "#cf94ff",
+      "secondaryColor": "#ffe0ff",
+      "starTemp": {
+        "fr": "inconnue",
+        "en": "unknown"
+      },
+      "starKind": {
+        "fr": "Magnétar",
+        "en": "Magnetar"
+      },
+      "description": "Un magnétar est une étoile à neutrons au champ magnétique démesuré, des millions de milliards de fois celui de la Terre. Le 27 décembre 2004, un sursaut de celui-ci a brièvement perturbé la haute atmosphère de la Terre, à 42 000 années-lumière de distance. Les lignes dessinées ici représentent ce champ, invisible en vrai.",
+      "highlights": [
+        "Un sursaut ressenti sur Terre en 2004",
+        "Un tour en 7,6 secondes, montré à sa vraie vitesse",
+        "Une vingtaine de kilomètres de large"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "magnetar"
+        ]
+      },
+      "planets": [],
+      "extreme": "magnetar"
+    },
+    {
+      "id": "cygnus-x-1",
+      "menu": "stars",
+      "lightYears": 7200,
+      "name": "Cygnus X-1",
+      "subtitle": "Un trou noir et sa supergéante bleue",
+      "category": "system",
+      "type": "Trou noir stellaire",
+      "distanceLabel": "7 200 AL",
+      "constellation": "Cygne",
+      "ra": 19.973,
+      "dec": 35.202,
+      "starRadius": 22.3,
+      "surface": "hot",
+      "starTint": "#a6c3ff",
+      "color": "#a0bfff",
+      "secondaryColor": "#e2ebff",
+      "starTemp": {
+        "fr": "environ 28 000 °C",
+        "en": "about 28,000 °C"
+      },
+      "starKind": {
+        "fr": "Supergéante bleue (O9.7)",
+        "en": "Blue supergiant (O9.7)"
+      },
+      "description": "Quand une étoile très massive s'effondre, rien ne l'arrête : elle devient un trou noir. Celui de Cygnus X-1 tourne en 5,6 jours autour d'une supergéante bleue et lui arrache du gaz, qui chauffe en tourbillonnant avant de disparaître. Ce fut le premier trou noir largement reconnu.",
+      "highlights": [
+        "Une vingtaine de fois la masse du Soleil, selon une mesure de 2021",
+        "Un horizon d'une centaine de kilomètres de large",
+        "Un tour en 5,6 jours"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "Cygnus X-1",
+          "stellar black hole"
+        ]
+      },
+      "planets": [
+        {
+          "letter": "X1",
+          "key": "X1",
+          "name": {
+            "fr": "Cygnus X-1, le trou noir",
+            "en": "Cygnus X-1, the black hole"
+          },
+          "au": 0.244,
+          "days": 5.6,
+          "radiusKm": 62.6,
+          "surface": "blackhole",
+          "stream": true,
+          "color": "#ffb066",
+          "phase": 0.8,
+          "kind": {
+            "fr": "Trou noir stellaire",
+            "en": "Stellar black hole"
+          },
+          "temp": {
+            "fr": "des millions de degrés dans le disque",
+            "en": "millions of degrees in the disc"
+          },
+          "text": {
+            "fr": "Le cercle noir est l'ombre du trou noir : la lumière qui y entre n'en ressort pas. Le gaz arraché à la supergéante forme un disque brûlant. L'arrière du disque semble passer par-dessus, parce que la gravité courbe la lumière. Le courant de gaz est une vue d'artiste.",
+            "en": "The dark circle is the black hole's shadow: light that goes in never comes out. Gas pulled from the supergiant forms a scorching disc. The back of the disc seems to rise over the top because gravity bends light. The gas stream is an artist's impression."
+          }
+        }
+      ],
+      "starName": "HDE 226868"
+    },
+    {
+      "id": "hess-j1731",
+      "menu": "stars",
+      "lightYears": 10400,
+      "name": "HESS J1731-347",
+      "subtitle": "Une étoile à quarks ?",
+      "category": "system",
+      "type": "Étoile à quarks (hypothèse)",
+      "distanceLabel": "plus de 10 000 AL",
+      "constellation": "Scorpion",
+      "ra": 17.534,
+      "dec": -34.755,
+      "starRadius": 1.4948972258157252e-05,
+      "surface": "compact",
+      "starTint": "#a8ffe6",
+      "color": "#8ff5d8",
+      "secondaryColor": "#eafff8",
+      "starTemp": {
+        "fr": "plus d'un million de degrés",
+        "en": "over a million degrees"
+      },
+      "starKind": {
+        "fr": "Étoile à quarks (hypothèse)",
+        "en": "Quark star (hypothesis)"
+      },
+      "description": "Une étoile à quarks serait encore plus tassée qu'une étoile à neutrons : même les neutrons y auraient fondu. Personne n'en a jamais identifié avec certitude. Cet astre très compact, au centre d'un reste de supernova, est l'un des candidats, parce qu'il semble étrangement léger. Il pourrait aussi être une simple étoile à neutrons. La teinte verte est un choix d'artiste.",
+      "highlights": [
+        "Une hypothèse, pas une certitude",
+        "Moins lourde que le Soleil, selon une étude de 2022",
+        "Une vingtaine de kilomètres de large"
+      ],
+      "telescopes": [
+        "hubble"
+      ],
+      "nasaQueries": {
+        "hubble": [
+          "neutron star"
+        ]
+      },
+      "planets": []
     }
+  ],
+  "starTypes": [
+    {"id": "red-dwarf", "fr": "Naine rouge", "en": "Red dwarf", "goto": "proxima:star", "color": "#ff7052"},
+    {"id": "orange-dwarf", "fr": "Naine orange", "en": "Orange dwarf", "goto": "epsilon-eridani:star", "color": "#ffb05e"},
+    {"id": "yellow-dwarf", "fr": "Naine jaune", "en": "Yellow dwarf", "goto": "sun", "color": "#ffe08a"},
+    {"id": "white-dwarf", "fr": "Naine blanche", "en": "White dwarf", "goto": "sirius:B", "color": "#e6efff"},
+    {"id": "blue-dwarf", "fr": "Naine bleue", "en": "Blue dwarf", "goto": "blue-dwarf:star", "color": "#a9c8ff"},
+    {"id": "brown-dwarf", "fr": "Naine brune", "en": "Brown dwarf", "goto": "luhman-16:star", "color": "#d0623f"},
+    {"id": "subdwarf", "fr": "Sous-naine", "en": "Subdwarf", "goto": "kapteyn:star", "color": "#ff8a55"},
+    {"id": "blue-giant", "fr": "Géante bleue", "en": "Blue giant", "goto": "alcyone:star", "color": "#9fc0ff"},
+    {"id": "red-giant", "fr": "Géante rouge", "en": "Red giant", "goto": "aldebaran:star", "color": "#ff9450"},
+    {"id": "blue-supergiant", "fr": "Supergéante bleue", "en": "Blue supergiant", "goto": "rigel:star", "color": "#a8c6ff"},
+    {"id": "red-supergiant", "fr": "Supergéante rouge", "en": "Red supergiant", "goto": "betelgeuse:star", "color": "#ff6a3a"},
+    {"id": "hypergiant", "fr": "Hypergéante", "en": "Hypergiant", "goto": "vy-canis-majoris:star", "color": "#ff5a36"},
+    {"id": "wolf-rayet", "fr": "Wolf-Rayet", "en": "Wolf-Rayet", "goto": "gamma-velorum:WR", "color": "#c3b4ff"},
+    {"id": "neutron", "fr": "Étoile à neutrons", "en": "Neutron star", "goto": "rx-j1856:star", "color": "#b4cfff"},
+    {"id": "pulsar", "fr": "Pulsar", "en": "Pulsar", "goto": "psr-b1257:star", "color": "#8fd0ff"},
+    {"id": "magnetar", "fr": "Magnétar", "en": "Magnetar", "goto": "sgr-1806-20:star", "color": "#cf94ff"},
+    {"id": "black-hole", "fr": "Trou noir", "en": "Black hole", "goto": "cygnus-x-1:X1", "color": "#ffb066"},
+    {"id": "quark", "fr": "Étoile à quarks", "en": "Quark star", "goto": "hess-j1731:star", "color": "#8ff5d8"}
   ]
 }

@@ -16,7 +16,9 @@
 - Tout nouveau bouton a son étape dans la visite guidée (STEPS dans js/Tour.js). Les commandes de pilotage passent aussi par `ship.axes` (manette, js/Gamepad.js).
 - Échelle unique, tailles comme distances : 1 unité = 20 km (js/Echelle.js). Pas de taille ni de distance exagérée dans un système planétaire ; au-delà d'un jour-lumière, placement logarithmique mais distances affichées vraies.
 - Les coordonnées sont énormes : dans un shader, passer par `modelViewMatrix` (jamais `viewMatrix * modelMatrix`), et ne pas mettre de positions absolues dans un tampon de sommets.
-- Carnet de vol (js/Carnet.js) : à chaque nouveauté visitable ou jouable, ajouter dans la même PR son tampon (id dans PLACES ou EXTRAS, image img/gen/carnet/<id>.webp, voir tools/build_stamps.py) et créer les autres icônes nécessaires. 7 places libres sur la deuxième double page.
+- Carnet de vol (js/Carnet.js) : à chaque nouveauté visitable ou jouable, ajouter dans la même PR son tampon (id dans PLACES ou EXTRAS, image img/gen/carnet/<id>.webp, voir tools/build_stamps.py) et créer les autres icônes nécessaires. 3 places libres sur la deuxième double page ; la troisième (STARS) est pleine.
+- Étoiles : volet « Étoiles » du menu piloté par `starTypes` (data/destinations.json) ; un système marqué `"menu": "stars"` n'apparaît que là. `?goto=sirius:star` mène à l'étoile centrale, `?goto=sirius:B` à une compagne. Rendu dans js/Star.js (`surface`, `extreme`), images dans `img/etoiles/<id>.webp` (captures du simulateur, 960 × 640).
+- Dans un article de blog, `@ sirius:B | Visiter Sirius B` sur une ligne seule ajoute l'image du lieu et un lien vers le simulateur ; `###` fait un sous-titre.
 
 ## Fiches « Découvrir »
 Textes dans `content/fiches/{fr,en}.md`, générés par `tools/build_pages.py` (appelé par `build_blog.py`). Toute nouvelle destination doit y avoir sa fiche FR et EN et son entrée dans `IMAGES`, sinon la construction échoue.
