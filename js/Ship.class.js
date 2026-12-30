@@ -1114,12 +1114,12 @@ export class Spaceship {
     let padPitch = 0;
 
     if (controlsEnabled) {
-      if (this.keys.has("KeyW") || this.keys.has("ArrowUp")) throttleInput += 1;
-      if (this.keys.has("KeyS") || this.keys.has("ArrowDown")) throttleInput -= 1;
+      if (this.keys.has("KeyW")) throttleInput += 1;
+      if (this.keys.has("KeyS")) throttleInput -= 1;
       if (this.keys.has("KeyA") || this.keys.has("ArrowLeft")) turnInput += 1;
       if (this.keys.has("KeyD") || this.keys.has("ArrowRight")) turnInput -= 1;
-      if (this.keys.has("KeyE") || this.keys.has("KeyR")) verticalInput += 1;
-      if (this.keys.has("KeyF") || this.keys.has("KeyC")) verticalInput -= 1;
+      if (this.keys.has("ArrowUp") || this.keys.has("KeyE") || this.keys.has("KeyR")) verticalInput += 1;
+      if (this.keys.has("ArrowDown") || this.keys.has("KeyF") || this.keys.has("KeyC")) verticalInput -= 1;
       if (this.keys.has("Space")) brake = true;
       const pad = this.axes;
       if (pad.boost && !pad.throttle) throttleInput += 1; // à la manette, le turbo seul suffit

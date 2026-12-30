@@ -1,5 +1,37 @@
 [
  {
+  "version": "3.44",
+  "date": "2026-12-30",
+  "fr": {
+   "title": "Souvenirs, clavier et trous noirs qui tournent",
+   "items": [
+    "Chaque tampon du carnet de vol devient un médaillon à suspendre dans le cockpit.",
+    "Cinq pendentifs récompensent des exploits, comme retrouver Marguerite. Tous se balancent dans les virages et au turbo ; un clic permet de choisir ceux qu'on accroche.",
+    "La bannière d'arrivée sur un lieu se ferme avec × ou Échap.",
+    "L'annonce d'un nouveau tampon s'affiche en bas à droite, et non plus au milieu de l'écran.",
+    "Le son a trois modes : actif, sans musique ou coupé. Le choix « sans musique » est retenu.",
+    "↑ et ↓ font monter et descendre le vaisseau. E et F marchent toujours.",
+    "Les lettres affichées suivent votre clavier : ZQSD, WASD ou autre.",
+    "Les réglages listent les commandes du clavier, et la visite guidée est à jour.",
+    "Autour de TON 618 et de M87*, le gaz tourne maintenant, plus vite près de l'horizon."
+   ]
+  },
+  "en": {
+   "title": "Souvenirs, keyboard and spinning black holes",
+   "items": [
+    "Every logbook stamp becomes a medallion to hang in the cockpit.",
+    "Five charms reward special feats, such as finding Marguerite. They all swing in turns and when you boost; click to choose which ones to hang.",
+    "The banner shown when you reach a place can be closed with × or Esc.",
+    "New stamps are now announced at the bottom right instead of the middle of the screen.",
+    "Sound now has three modes: on, no music or off. The “no music” choice is remembered.",
+    "↑ and ↓ make the ship climb and descend. E and F still work.",
+    "The letters shown follow your keyboard: WASD, ZQSD or other.",
+    "Settings list the keyboard controls, and the guided tour is up to date.",
+    "Around TON 618 and M87*, the gas now swirls, faster near the horizon."
+   ]
+  }
+ },
+ {
   "version": "3.43",
   "date": "2026-12-30",
   "fr": {

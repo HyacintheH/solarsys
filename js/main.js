@@ -27,7 +27,7 @@ import { LaunchAudio } from "./LaunchAudio.js";
 import { upgrade, loadWithFallback, preload } from "./TextureLibrary.js";
 import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
 import { setupShare } from "./Share.js";
-import { setupSettings } from "./Settings.js";
+import { setupSettings, settings, save } from "./Settings.js";
 import { createGamepad } from "./Gamepad.js";
 import { setupTour } from "./Tour.js";
 import { setupCourse } from "./Course.js";
@@ -325,32 +325,46 @@ function applyArrival() {
   if (spaceship.isWarping) spaceship.warpDuration = 0.001;
 }
 
+// Trois modes, l'un après l'autre : son actif, sans musique, coupé
 function setupSoundButtons() {
   const btns = [
     document.getElementById("btn-launch-sound"),
     document.getElementById("btn-sound-toggle"),
   ].filter(Boolean);
+  const labels = {
+    on: t("SON : ACTIF", "SOUND: ON"),
+    nomusic: t("SON : SANS MUSIQUE", "SOUND: NO MUSIC"),
+    off: t("SON : COUPÉ", "SOUND: OFF"),
+  };
+  const mode = () => (!launchAudio.unlocked || launchAudio.muted ? "off" : launchAudio.noMusic ? "nomusic" : "on");
 
-  const refresh = (on) => {
+  const refresh = (current) => {
     btns.forEach((btn) => {
-      btn.textContent = on ? t("SON : ACTIF", "SOUND: ON") : t("SON : ACTIVER", "SOUND: OFF");
-      btn.classList.toggle("sound-on", on);
+      btn.textContent = labels[current];
+      btn.classList.toggle("sound-on", current !== "off");
     });
   };
 
   btns.forEach((btn) => {
     // Le tout premier appui déverrouille l'audio : on retient l'état affiché avant lui
-    let wasOn = false;
-    btn.addEventListener("pointerdown", () => { wasOn = launchAudio.unlocked && !launchAudio.muted; });
+    let before = null;
+    btn.addEventListener("pointerdown", () => { before = mode(); });
     btn.addEventListener("click", () => {
-      launchAudio.setMuted(wasOn);
-      wasOn = !wasOn;
-      refresh(wasOn);
+      const next = { off: "on", on: "nomusic", nomusic: "off" }[before ?? mode()];
+      before = null;
+      if (next !== "off") {
+        settings.noMusic = next === "nomusic";
+        save();
+        launchAudio.setNoMusic(settings.noMusic);
+      }
+      launchAudio.setMuted(next === "off");
+      refresh(next);
     });
   });
 
-  launchAudio.onUnlock = () => refresh(!launchAudio.muted);
-  refresh(false);
+  launchAudio.setNoMusic(Boolean(settings.noMusic));
+  launchAudio.onUnlock = () => refresh(mode());
+  refresh("off");
 }
 
 function onLaunchComplete() {
@@ -766,6 +780,8 @@ function onGlobalKeydown(e) {
   if (e.code === "KeyV" && !(nasaGallery && nasaGallery.isOpen)) {
     cycleView();
   }
+
+  if (e.code === "Escape" && !(nasaGallery && nasaGallery.isOpen)) closeProximityPrompt();
 
   // Touche Entrée : ouvrir la galerie du POI proche
   if (
@@ -1346,6 +1362,8 @@ function setupUI() {
   }
 
   // --- BOUTON PROXIMITÉ POI ---
+  // La bannière revient à la prochaine arrivée ; Entrée ouvre toujours le lieu
+  document.getElementById("btn-close-poi")?.addEventListener("click", closeProximityPrompt);
   const openPoiBtn = document.getElementById("btn-open-poi");
   if (openPoiBtn) {
     openPoiBtn.addEventListener("click", () => {
@@ -1440,6 +1458,10 @@ function showSectorToast(sectorName) {
   sectorToastTimer = setTimeout(() => {
     toast.classList.add("hidden");
   }, 3500);
+}
+
+function closeProximityPrompt() {
+  document.getElementById("proximity-prompt")?.classList.add("hidden");
 }
 
 function showProximityPrompt(poi) {

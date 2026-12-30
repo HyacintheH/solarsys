@@ -2,6 +2,7 @@
  * Cartes 3D atteintes par le trou de ver : la galaxie de Star Wars (grille galactique)
  * et l'univers de Dune (vraies étoiles de la Voie lactée). Décors originaux, dessinés ici.
  */
+import { touche } from "./Clavier.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { t, LANG, LOCALE } from "./i18n.js";
@@ -336,7 +337,7 @@ export function createGalaxyView(ctx, data, onBack) {
     const phone = window.innerWidth <= 820;
 
     $("header strong").textContent = starwars ? t("La galaxie de Star Wars", "The Star Wars galaxy") : t("L'univers de Dune", "The Dune universe");
-    $("header small").textContent = t("Z Q S D : piloter · Maj : boost · E / F : altitude · Espace : stop · clique un monde pour y sauter", "W A S D: fly · Shift: boost · E / F: altitude · Space: stop · click a world to jump there");
+    $("header small").textContent = t(`${["KeyW", "KeyA", "KeyS", "KeyD"].map(touche).join(" ")} : piloter · Maj : boost · ↑ / ↓ : altitude · Espace : stop · clique un monde pour y sauter`, `${["KeyW", "KeyA", "KeyS", "KeyD"].map(touche).join(" ")}: fly · Shift: boost · ↑ / ↓: altitude · Space: stop · click a world to jump there`);
     $("header p").textContent = starwars
       ? t("Les mondes sont placés dans leur case de la grille galactique officielle ; les régions et les routes sont schématiques. Carte de fan, non affiliée à Lucasfilm ni à Disney.", "Worlds sit in their square of the official galactic grid; regions and lanes are schematic. Fan-made map, not affiliated with Lucasfilm or Disney.")
       : t("Dune se déroule dans notre Voie lactée : voici ses mondes autour de vraies étoiles, dans leur vraie direction (distances resserrées). Carte de fan, non affiliée aux ayants droit.", "Dune takes place in our own Milky Way: its worlds orbit real stars, shown in their true direction (distances compressed). Fan-made map, not affiliated with the rights holders.");

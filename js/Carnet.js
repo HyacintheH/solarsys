@@ -12,12 +12,13 @@ const EXTRAS = ["pluto", "lagrange-l2", "carina-nebula", "milky-way-core", "larg
 // Troisième double page : une étoile de chaque type
 const STARS = ["epsilon-eridani", "sirius", "blue-dwarf", "luhman-16", "kapteyn", "alcyone", "aldebaran", "rigel",
   "betelgeuse", "vy-canis-majoris", "gamma-velorum", "rx-j1856", "psr-b1257", "sgr-1806-20", "cygnus-x-1", "hess-j1731"];
-const ALL = [...PLANETS, ...PLACES, ...EXTRAS, ...STARS];
+export const ALL = [...PLANETS, ...PLACES, ...EXTRAS, ...STARS];
+export const ALL_PLANETS = PLANETS;
 const SPREADS = [[PLANETS, PLACES], [EXTRAS.slice(0, 8), EXTRAS.slice(8, 16)], [STARS.slice(0, 8), STARS.slice(8, 16)]];
 /** Tampons qui ne viennent pas d'une simple approche (trou de ver, Marguerite). */
 export const stamp = (id) => window.dispatchEvent(new CustomEvent("solarsys:stamp", { detail: id }));
 const KEY = "solarsys-carnet";
-const stampSrc = (id) => `img/gen/carnet/${id}.webp`;
+export const stampSrc = (id) => `img/gen/carnet/${id}.webp`;
 
 function load() {
   try {
@@ -26,8 +27,36 @@ function load() {
   } catch { return {}; }
 }
 
+const stamps = load();
+/** Tampons obtenus, du plus ancien au plus récent. */
+export const earned = () => Object.keys(stamps).sort((a, b) => stamps[a] - stamps[b]);
+
+// Annonces en bas à droite, l'une après l'autre
+const queue = [];
+let toast = null;
+let hideTimer = null;
+function next() {
+  const notice = queue.shift();
+  hideTimer = null;
+  toast.classList.toggle("hidden", !notice);
+  if (!notice) return;
+  toast.innerHTML = `<img src="${notice.src}" alt=""><span>${notice.text}</span>`;
+  hideTimer = setTimeout(next, 4000);
+}
+export function notify(src, text) {
+  queue.push({ src, text });
+  if (toast && !hideTimer) next();
+}
+
+let pois = [];
+export const nameOf = (id) => {
+  if (id === "wormhole") return t("Trou de ver", "Wormhole");
+  if (id === "marguerite") return "Marguerite";
+  return pois.find((p) => p.data.id === id)?.data.name || bodyName(id);
+};
+
 export function setupCarnet(ctx) {
-  const stamps = load();
+  pois = ctx.pois;
   const button = document.createElement("button");
   button.type = "button";
   button.id = "btn-carnet";
@@ -36,7 +65,7 @@ export function setupCarnet(ctx) {
   const modal = document.createElement("div");
   modal.id = "carnet-modal";
   modal.className = "card-modal hidden";
-  const toast = document.createElement("div");
+  toast = document.createElement("div");
   toast.id = "carnet-toast";
   toast.className = "hidden";
   toast.setAttribute("role", "status");
@@ -45,11 +74,6 @@ export function setupCarnet(ctx) {
   const count = () => Object.keys(stamps).length;
   const refresh = () => {
     button.innerHTML = `📔 <span>${t("Carnet", "Logbook")} ${count()}/${ALL.length}</span><b>${count()}</b>`;
-  };
-  const nameOf = (id) => {
-    if (id === "wormhole") return t("Trou de ver", "Wormhole");
-    if (id === "marguerite") return "Marguerite";
-    return ctx.pois.find((p) => p.data.id === id)?.data.name || bodyName(id);
   };
   let spread = 0;
 
@@ -120,17 +144,14 @@ export function setupCarnet(ctx) {
   });
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
 
-  let hideTimer;
   const award = (id) => {
     stamps[id] = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(stamps)); } catch { /* stockage indisponible : le carnet vit le temps de la visite */ }
     refresh();
-    toast.innerHTML = `<img src="${stampSrc(id)}" alt=""><span>${count() === ALL.length
+    notify(stampSrc(id), count() === ALL.length
       ? t("Carnet complet ! Va chercher ton diplôme.", "Logbook complete! Go get your diploma.")
-      : `${t("Nouveau tampon", "New stamp")} : ${nameOf(id)}`}</span>`;
-    toast.classList.remove("hidden");
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => toast.classList.add("hidden"), 4000);
+      : `${t("Nouveau tampon", "New stamp")} : ${nameOf(id)}`);
+    window.dispatchEvent(new CustomEvent("solarsys:stamped"));
   };
 
   window.addEventListener("solarsys:stamp", (e) => { if (ALL.includes(e.detail) && !stamps[e.detail]) award(e.detail); });

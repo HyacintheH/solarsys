@@ -24,7 +24,7 @@ PAIRS = [
     ('aria-label="Chargement"', 'aria-label="Loading"'),
     ('Navigation spatiale', 'Space navigation'),
     ('NORMANDIE → ESPACE', 'NORMANDY → SPACE'),
-    ('SON : ACTIVER', 'SOUND: OFF'),
+    ('SON : COUPÉ', 'SOUND: OFF'),
     ("PASSER L'INTRO ››", 'SKIP INTRO ››'),
     ('PHASE DE VOL', 'FLIGHT PHASE'),
     ('ALLUMAGE MOTEURS · NORMANDIE', 'ENGINE IGNITION · NORMANDY'),

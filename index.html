@@ -115,7 +115,7 @@
 							<strong>NORMANDIE → ESPACE</strong>
 						</div>
 						<div class="launch-top-actions">
-							<button id="btn-launch-sound" class="sound-toggle-btn" type="button">SON : ACTIVER</button>
+							<button id="btn-launch-sound" class="sound-toggle-btn" type="button">SON : COUPÉ</button>
 							<button id="btn-skip-launch" type="button">PASSER L'INTRO ››</button>
 						</div>
 					</div>
@@ -174,16 +174,17 @@
 					<div class="prox-badges" id="prox-badges"></div>
 				</div>
 				<button id="btn-open-poi" type="button">OBSERVER [ENTRÉE]</button>
+				<button id="btn-close-poi" type="button" aria-label="Fermer">×</button>
 			</div>
 
 			<!-- Aide commandes pilotage (bas gauche) -->
 			<div id="flight-controls-bar">
 				<button id="btn-toggle-help" type="button" title="Afficher/Masquer les commandes">? COMMANDES</button>
 				<div id="flight-controls-list">
-					<span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑↓←→</kbd> Piloter</span>
+					<span><kbd data-code="KeyW">Z</kbd><kbd data-code="KeyA">Q</kbd><kbd data-code="KeyS">S</kbd><kbd data-code="KeyD">D</kbd> / <kbd>←→</kbd> Piloter</span>
 					<span><kbd>Shift</kbd> Boost</span>
-					<span><kbd>E</kbd> Monter</span>
-					<span><kbd>F</kbd> Descendre</span>
+					<span><kbd>↑</kbd> Monter</span>
+					<span><kbd>↓</kbd> Descendre</span>
 					<span><kbd>Espace</kbd> Stop</span>
 					<span><kbd>Souris</kbd> Orienter</span>
 					<span><kbd>V</kbd> Vue</span>
@@ -217,7 +218,7 @@
 				<input type="range" id="speed-slider" min="0" max="10" step="0.1" value="1">
 			</div>
 			<div id="btn-pause">PAUSE ⏸</div>
-			<button id="btn-sound-toggle" class="sound-toggle-btn" type="button">SON : ACTIVER</button>
+			<button id="btn-sound-toggle" class="sound-toggle-btn" type="button">SON : COUPÉ</button>
 			<a id="btn-about" href="about.html">À propos</a>
 			<a id="btn-releases" href="releases.html">Nouveautés</a>
 			<a id="btn-lang" href="en/" hreflang="en">EN</a>
