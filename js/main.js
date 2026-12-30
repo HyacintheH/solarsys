@@ -31,7 +31,7 @@ import { setupSettings } from "./Settings.js";
 import { createGamepad } from "./Gamepad.js";
 import { setupTour } from "./Tour.js";
 import { setupCourse } from "./Course.js";
-import { UA, directionCeleste, enUnites, kmParUnite, chezEtoile, distanceKm, formatKm, formatVitesse } from "./Echelle.js";
+import { UA, directionCeleste, enUnites, kmParUnite, chezEtoile, etoileDe, distanceKm, formatKm, formatVitesse } from "./Echelle.js";
 
 // --- CONFIGURATION ---
 const planetsList = [
@@ -308,7 +308,7 @@ function applyArrival() {
   // &goto=trappist-1:e vise une planète d'un autre système
   const [systemId, letter] = goto.split(":");
   const system = deepSpace?.poiObjects.find((p) => p.data.id === systemId);
-  const body = system?.bodies?.find((b) => b.data.letter === letter);
+  const body = system?.bodies?.find((b) => b.key === letter);
   if (body) {
     travelToExoplanet(system, body);
     spaceship.warpDuration = 0.001;
@@ -520,9 +520,11 @@ function createLabels() {
         poi.data.name,
         poi.mesh,
         poi.data.visualRadius * 1.1 + 180,
-        "poi-label"
+        "poi-label",
+        // Les étoiles du volet « Étoiles » ne se nomment que chez elles : sinon le ciel serait couvert de noms
+        poi.data.menu === "stars" ? poi.data.visualRadius * 40 : Infinity
       );
-      poi.bodies?.forEach((body) => addLabel(
+      poi.bodies?.filter((body) => !body.center).forEach((body) => addLabel(
         body.data.letter, body.mesh, body.radius * 1.2, "satellite-label", poi.data.visualRadius * 12
       ));
     });
@@ -585,6 +587,8 @@ function followSky() {
   starfield.position.copy(camera.position);
 }
 
+const glareView = new THREE.Vector3();
+const glareAim = new THREE.Vector3();
 /** Chez une autre étoile, c'est elle qui éclaire ; très loin de toute étoile, la lumière baisse. */
 function placeSunlight() {
   const light = planetObjects[0]?.sunLight;
@@ -592,7 +596,10 @@ function placeSunlight() {
   const home = deepSpace.poiObjects.find((poi) => poi.bodies && chezEtoile(poi, camera.position, deepSpace.poiObjects));
   if (home) light.position.copy(home.mesh.position);
   else light.position.set(0, 0, 0);
-  light.intensity = home ? 2.2 : 3.6 - 2.6 * THREE.MathUtils.smoothstep(camera.position.length(), 45 * UA, 170 * UA);
+  // Face à une étoile éblouissante, l'œil s'adapte : sans cela, son reflet brûle les ailes du vaisseau
+  const facing = home ? glareView.copy(light.position).sub(camera.position).normalize().dot(camera.getWorldDirection(glareAim)) : 0;
+  const glare = home?.data.surface === "hot" ? 1 - THREE.MathUtils.smoothstep(facing, 0.5, 0.8) : 1;
+  light.intensity = home ? 2.2 * glare : 3.6 - 2.6 * THREE.MathUtils.smoothstep(camera.position.length(), 45 * UA, 170 * UA);
 }
 
 // La Terre file à 107 000 km/h : tout ce qui est près d'une planète partage sa course.
@@ -605,7 +612,8 @@ function carryShip() {
   let bestRatio = Infinity;
   let gap = Infinity;
   const consider = (mesh, radius, reach) => {
-    const distance = mesh.getWorldPosition(neighbour.delta).distanceTo(at);
+    // Mesuré là où l'astre était à l'image précédente : un trou noir en orbite parcourt en un instant bien plus que sa taille
+    const distance = (neighbour.last.get(mesh) || mesh.getWorldPosition(neighbour.delta)).distanceTo(at);
     gap = Math.min(gap, distance - radius);
     if (!reach) return; // le Soleil ne bouge pas
     const ratio = distance / (radius * reach);
@@ -617,7 +625,7 @@ function carryShip() {
     const distance = poi.mesh.position.distanceTo(at);
     if (poi.bodies && chezEtoile(poi, at, deepSpace.poiObjects)) {
       gap = Math.min(gap, distance);
-      poi.bodies.forEach((body) => consider(body.mesh, body.radius, 60));
+      poi.bodies.forEach((body) => consider(body.mesh, Math.max(body.radius, 12), body.center ? 0 : 60));
     } else gap = Math.min(gap, Math.max(0, distance - poi.data.visualRadius));
   });
   spaceship.gap = Math.max(0, gap);
@@ -648,6 +656,13 @@ function stayOutside() {
     surface.subVectors(spaceship.group.position, p.mesh.position);
     const floor = p.visualRadius * 1.03 + 12;
     if (surface.lengthSq() < floor * floor) spaceship.group.position.copy(p.mesh.position).add(surface.setLength(floor));
+  });
+  const home = etoileDe(spaceship.group.position, deepSpace.poiObjects);
+  home?.bodies.forEach((body) => {
+    const center = body.mesh.getWorldPosition(new THREE.Vector3());
+    surface.subVectors(spaceship.group.position, center);
+    const floor = body.radius * 1.03 + 12;
+    if (surface.lengthSq() < floor * floor) spaceship.group.position.copy(center).add(surface.setLength(floor));
   });
 }
 
@@ -891,9 +906,9 @@ function destinationOf(button) {
   if (exo) {
     const [systemId, letter] = exo.split(":");
     const system = deepSpace.poiObjects.find((p) => p.data.id === systemId);
-    const body = system.bodies.find((b) => b.data.letter === letter);
+    const body = system.bodies.find((b) => b.key === letter);
     return {
-      target: exoTarget(system, body), stop: body.radius * 5, menu: ["exo", exo],
+      target: exoTarget(system, body), stop: viewDistance(body), menu: ["exo", exo],
       load: system.load, arrive: () => updateInfoPanel(exoInfo(system, body)),
     };
   }
@@ -945,19 +960,29 @@ function padActions() {
   };
 }
 
+/** Où s'arrêter devant un astre. Une étoile à neutrons est plus petite que le vaisseau : on garde un peu de recul. */
+const viewDistance = (body) => (body.data.surface === "blackhole" ? 150 : Math.max(body.radius * 5, 45));
+
+/** « TRAPPIST-1 e », mais « Sirius B » ou « Siwarha » si l'astre a son propre nom. */
+function bodyTitle(system, body) {
+  if (body.data.name) return typeof body.data.name === "string" ? body.data.name : t(body.data.name.fr, body.data.name.en);
+  return body.center ? system.data.name : `${system.data.name} ${body.data.letter}`;
+}
+
 function exoTarget(system, body) {
-  return { name: `${system.data.name} ${body.data.letter}`, object3D: body.mesh, color: system.data.color, data: { id: system.data.id }, isPoi: false, follow: true };
+  return { name: bodyTitle(system, body), object3D: body.mesh, color: system.data.color, data: { id: system.data.id }, isPoi: false, follow: true };
 }
 
 function exoInfo(system, body) {
+  const { text, temp, kind, gas, spin } = body.data;
   return {
-    name: `${system.data.name} ${body.data.letter}`,
+    name: bodyTitle(system, body),
     info: {
-      description: t(body.data.text.fr, body.data.text.en),
-      temp_avg: t(body.data.temp.fr, body.data.temp.en),
-      composition: body.data.gas ? t("Gaz", "Gas") : t("Roche", "Rock"),
+      description: text ? t(text.fr, text.en) : system.data.description,
+      temp_avg: temp ? t(temp.fr, temp.en) : t("inconnue", "unknown"),
+      composition: kind ? t(kind.fr, kind.en) : gas ? t("Gaz", "Gas") : t("Roche", "Rock"),
     },
-    rotationText: body.data.locked === false
+    rotationText: spin ? t(spin.fr, spin.en) : body.data.surface || body.data.locked === false
       ? t("inconnue", "unknown")
       : t("sans doute une face toujours tournée vers l'étoile", "probably one side always facing its star"),
   };
@@ -968,15 +993,21 @@ function travelToExoplanet(system, body) {
   focusedPlanet = null;
   system.load();
   activeTarget = exoTarget(system, body);
-  highlightMenuButton("exo", `${system.data.id}:${body.data.letter}`);
+  highlightMenuButton("exo", `${system.data.id}:${body.key}`);
 
   const where = () => body.mesh.getWorldPosition(new THREE.Vector3());
   const view = () => {
     const planet = where();
+    if (body.center) return getSunlitApproachPoint(planet, viewDistance(body));
     const toStar = system.mesh.position.clone().sub(planet).normalize();
+    // Un astre lumineux se regarde avec son étoile voisine en arrière-plan
+    if (body.data.surface) {
+      toStar.negate().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.3).y = body.data.surface === "blackhole" ? 0.36 : 0.2;
+      return planet.addScaledVector(toStar.normalize(), viewDistance(body));
+    }
     toStar.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.68).y = 0.22;
     // Plus près d'une petite planète, plus loin d'une géante
-    const distance = body.radius * 5;
+    const distance = viewDistance(body);
     return planet.addScaledVector(toStar.normalize(), distance);
   };
   const show = () => updateInfoPanel(exoInfo(system, body));
@@ -1121,16 +1152,15 @@ function highlightMenuButton(type, id) {
     .forEach((btn) => btn.classList.remove("active"));
 
   if (!type || !id) return;
-  const selector = {
-    planet: `.planet-btn[data-planet="${id}"]`,
-    exo: `.exo-btn[data-exo="${id}"]`,
-    poi: `.poi-btn[data-poi="${id}"]`,
-  }[type];
-  const el = document.querySelector(selector);
+  // Un même astre peut figurer dans deux volets : celui qui est ouvert d'abord
+  const all = [...document.querySelectorAll(`#planet-menu [data-${type}="${id}"]`)];
+  const el = all.find((button) => !button.closest(".menu-group")?.hidden) || all.find((button) => button.matches(".star-btn")) || all[0];
   if (!el) return;
-  el.classList.add("active");
+  const section = el.closest(".menu-group");
+  all.filter((button) => button.closest(".menu-group") === section).forEach((button) => button.classList.add("active"));
   setTimeout(() => el.scrollIntoView({ block: "nearest" }));
-  const systemGroup = el.closest(".system-group");
+  const next = el.nextElementSibling;
+  const systemGroup = el.closest(".system-group") || (el.matches(".star-btn") && next?.matches(".system-group") ? next : null);
   if (systemGroup) openSystem(systemGroup);
   const group = el.closest(".menu-group");
   if (group) openMenuSection(group.id.replace("menu-", ""));
@@ -1191,9 +1221,8 @@ function setupUI() {
     solarGroup.appendChild(img);
   });
 
-  // Les autres systèmes : une vue d'ensemble, puis leurs planètes
-  (deepSpace?.poiObjects || []).filter((poi) => poi.bodies).forEach((poi) => {
-    const group = addSystem(systemsGroup, poi.data.name, false);
+  // Une vue d'ensemble, puis l'étoile et ce qui tourne autour
+  const addBodies = (group, poi) => {
     const overview = document.createElement("button");
     overview.type = "button";
     overview.className = "poi-btn";
@@ -1206,14 +1235,50 @@ function setupUI() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "planet-btn exo-btn";
-      btn.dataset.exo = `${poi.data.id}:${body.data.letter}`;
-      btn.style.backgroundImage = `url(img/gen/${body.data.texture}.webp)`;
+      btn.dataset.exo = `${poi.data.id}:${body.key}`;
+      btn.style.backgroundImage = body.data.surface
+        ? `radial-gradient(circle at 40% 38%, #fff, ${body.data.color} 45%, #0008)` : `url(img/gen/${body.data.texture}.webp)`;
       btn.style.backgroundColor = body.data.color;
       btn.textContent = body.data.letter;
-      btn.title = `${poi.data.name} ${body.data.letter}`;
+      btn.title = bodyTitle(poi, body);
       btn.addEventListener("click", () => travelToExoplanet(poi, body));
       group.appendChild(btn);
     });
+  };
+  (deepSpace?.poiObjects || []).filter((poi) => poi.bodies && poi.data.menu !== "stars")
+    .forEach((poi) => addBodies(addSystem(systemsGroup, poi.data.name, false), poi));
+
+  // --- VOLET ÉTOILES : un exemple réel de chaque type ---
+  const starsGroup = addMenuSection(menuContainer, "stars", t("Étoiles", "Stars"), false);
+  (destinationsData.starTypes || []).forEach((type) => {
+    const [id, key] = type.goto.split(":");
+    const poi = deepSpace.poiObjects.find((p) => p.data.id === id);
+    const body = poi?.bodies?.find((b) => b.key === key);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "poi-btn star-btn";
+    btn.style.setProperty("--poi-color", type.color);
+    const example = body ? bodyTitle(poi, body) : bodyName(id);
+    btn.title = `${t(type.fr, type.en)} (${example})`;
+    btn.innerHTML = `<i></i><span class="poi-btn-name">${t(type.fr, type.en)}</span><small>${example}</small>`;
+    if (body) {
+      btn.dataset.exo = type.goto;
+      btn.addEventListener("click", () => travelToExoplanet(poi, body));
+    } else {
+      btn.dataset.planet = id; // le Soleil : on arrive dans le système solaire
+      btn.addEventListener("click", () => {
+        highlightMenuButton("planet", id);
+        focusOnPlanet(planetObjects.find((p) => p.data.name === id));
+      });
+    }
+    starsGroup.appendChild(btn);
+    if (poi?.data.menu !== "stars" || poi.bodies.length < 2) return;
+    // Ses voisins, dépliés quand on y est
+    const group = document.createElement("div");
+    group.className = "system-group";
+    group.hidden = true;
+    starsGroup.appendChild(group);
+    addBodies(group, poi);
   });
 
   // --- VOLET UNIVERS, rangé par catégories ---

@@ -371,3 +371,230 @@ The black hole itself emits nothing. The image shows a ring of very hot gas, its
 
 ## A gigantic jet
 From around the black hole shoots a jet of particles moving close to the speed of light across thousands of light-years. It was noticed as early as 1918, long before anyone understood it.
+=== epsilon-eridani
+slug: epsilon-eridani
+name: Epsilon Eridani
+description: Epsilon Eridani, a nearby orange dwarf: its giant planet, its ring of icy debris and a 3D visit.
+Epsilon Eridani is an orange dwarf 10.5 light-years away, visible to the naked eye. It is slightly smaller and cooler than the Sun: about three quarters of its width and 4,800 °C at the surface.
+
+## A young system
+It is about a billion years old, perhaps less, against 4.6 billion for the Sun. A ring of icy debris surrounds it, 70 times farther out than Earth is from the Sun, and dust also circles closer in.
+
+## A giant planet
+Epsilon Eridani b, also called AEgir, has roughly the mass of Jupiter. It takes a little over 7 years to orbit its star.
+
+## Orange dwarfs
+These stars live much longer than the Sun and are generally calmer than red dwarfs. That makes them good candidates in the search for habitable worlds.
+=== sirius
+slug: sirius
+name: Sirius A and B
+description: Sirius, the brightest star at night, and Sirius B, its white dwarf smaller than Earth.
+Sirius is the brightest star in our night sky. It lies 8.6 light-years away, in Canis Major. In fact, there are two of them.
+
+## Sirius A
+A white star, 1.7 times as wide as the Sun, at about 9,600 °C on the surface.
+
+## Sirius B, the white dwarf
+This is the core of a dead star. It has the mass of the Sun but is only about 11,300 km across, less than Earth. It no longer makes energy and is slowly cooling, from 25,000 °C today.
+
+## A very stretched orbit
+The two stars circle each other every 50 years. Between the closest and the farthest point, the distance grows almost fourfold. The simulator reproduces this ellipse.
+=== blue-dwarf
+slug: blue-dwarf
+name: Blue dwarf (future)
+description: Blue dwarf: a star that does not exist yet. What Barnard's Star might become trillions of years from now.
+No blue dwarf has ever been observed, for good reason: the universe is too young to contain any.
+
+## The theory
+Calculations published from 1997 onwards suggest that a small red dwarf running out of hydrogen does not swell as the Sun will. It heats up and turns blue. That takes trillions of years, while the universe is 13.8 billion years old.
+
+## Why Barnard's Star?
+It is a nearby red dwarf, 6 light-years away, with 16% of the Sun's mass: just the kind of star concerned. The simulator shows it in that distant future. Its size and temperature are estimates.
+
+## What about its planets?
+Four small planets were announced around Barnard's Star in 2024 and 2025. Here we assume they would still be there.
+=== luhman-16
+slug: luhman-16
+name: Luhman 16
+description: Luhman 16: two brown dwarfs 6.5 light-years away, the closest to the Sun, too light to be true stars.
+Luhman 16 is a pair of brown dwarfs 6.5 light-years away, in Vela. It is the third closest system to the Sun, yet it was only discovered in 2013 because it is so faint.
+
+## Neither planet nor star
+A brown dwarf forms like a star but is not heavy enough for lasting hydrogen fusion. It glows with the heat of its birth and gradually cools.
+
+## As big as Jupiter
+These two are about the size of Jupiter, with 29 and 35 times its mass. Their surface is a little over 1,000 °C.
+
+## Clouds
+Their brightness varies, probably because clouds pass in front of us as they spin. The look shown in the simulator is imagined.
+=== kapteyn
+slug: kapteyns-star
+name: Kapteyn's Star
+description: Kapteyn's Star, a red subdwarf about 11 billion years old, racing through our neighbourhood.
+Kapteyn's Star is a small red star 12.8 light-years away, in Pictor. It is less than a third of the Sun's width.
+
+## A subdwarf
+It contains very few elements heavier than helium. For a given colour, such a star is slightly smaller and fainter than others: it is called a subdwarf.
+
+## An old visitor from the halo
+It is about 11 billion years old, more than twice the Sun's age. It belongs to the halo, the envelope of old stars around our galaxy, and is moving away from us at 245 km per second.
+
+## Planets? Probably not
+Two planets were announced in 2014. A new analysis in 2021 put the signals down to the star's own activity.
+=== alcyone
+slug: alcyone
+name: Alcyone
+description: Alcyone, the brightest of the Pleiades: a blue giant flattened by its spin and surrounded by a disc of gas.
+Alcyone is the brightest star of the Pleiades, the cluster visible to the naked eye in Taurus, about 440 light-years away.
+
+## A blue giant
+It is about ten times as wide as the Sun, and its surface is at about 12,000 °C.
+
+## Flattened by speed
+It spins so fast that it is clearly wider at the equator than at the poles: about 10.6 solar radii against 8. Gas escapes from the equator and forms a disc around it.
+
+## Its neighbours
+Several stars surround it, too far away to be shown in its system. A 2021 study concluded that it has no close companion.
+=== aldebaran
+slug: aldebaran
+name: Aldebaran
+description: Aldebaran, the eye of the Bull: a red giant 45 times as wide as the Sun, and a glimpse of its future.
+Aldebaran is the orange star marking the eye of Taurus, about 67 light-years away.
+
+## A red giant
+It used up the hydrogen in its core, then swelled. Today it is 45 times as wide as the Sun and more than 400 times as bright. Its surface, at about 3,600 °C, is cooler than the Sun's.
+
+## The Sun's future
+Our star will follow the same path in about 5 billion years.
+
+## Around it
+A small red dwarf keeps it company, about 680 times the Earth-Sun distance away. A planet was announced in 2015, but the signal more likely comes from the star's own vibrations.
+=== rigel
+slug: rigel
+name: Rigel
+description: Rigel, Orion's foot: a blue supergiant 74 times as wide as the Sun, about 860 light-years away.
+Rigel is the bluish star marking one of Orion's feet. Although about 860 light-years away, it is among the brightest in our sky.
+
+## A blue supergiant
+It is 74 times as wide as the Sun, with a surface at about 11,800 °C. It shines like tens of thousands of Suns, perhaps more than a hundred thousand depending on the measurement.
+
+## A short life
+A star this bright burns through its fuel quickly. It will probably end as a supernova.
+
+## A group of stars
+What looks like one point is a multiple system. Rigel's companions are more than 2,200 times the Earth-Sun distance away, too far to be shown in the simulator.
+=== betelgeuse
+slug: betelgeuse
+name: Betelgeuse
+description: Betelgeuse, Orion's red supergiant: wider than the orbit of Mars, with a companion announced in 2025.
+Betelgeuse is the red star at Orion's shoulder. Its distance is hard to measure: about 550 light-years according to a 2020 study.
+
+## An outsized star
+The same study makes it about 760 times as wide as the Sun. In our Sun's place, it would swallow Mars and much of the asteroid belt.
+
+## It will explode
+Betelgeuse is near the end of its life and will finish as a supernova, probably not for tens of thousands of years. Its sharp dimming in late 2019 was mostly due to a cloud of dust.
+
+## Siwarha, its bracelet
+In 2025 astronomers announced that they had spotted a small star very close to it. It would take nearly 6 years per orbit. Its presence still needs confirming; its size, colour and distance in the simulator are estimates.
+=== vy-canis-majoris
+slug: vy-canis-majoris
+name: VY Canis Majoris
+description: VY Canis Majoris, one of the largest stars known: a red hypergiant 1,400 times as wide as the Sun.
+VY Canis Majoris is a red hypergiant about 3,800 light-years away, in Canis Major.
+
+## One of the largest
+A 2012 measurement makes it 1,420 times as wide as the Sun, give or take 120. In our Sun's place it would reach past the orbit of Jupiter. Light would take more than five hours to go around it.
+
+## Fraying at the edges
+Such a swollen star struggles to hold on to its matter. VY Canis Majoris loses it in puffs and wraps itself in dust, which also makes it harder to measure.
+
+## Nearing the end
+"Nearing" on a stellar scale: it will explode or collapse into a black hole. The clouds in the simulator are an artist's impression.
+=== gamma-velorum
+slug: gamma-velorum
+name: Gamma Velorum
+description: Gamma Velorum: a Wolf-Rayet star hotter than 50,000 °C and its big blue companion, in Vela.
+Gamma Velorum can be seen with the naked eye in the southern sky, about 1,100 light-years away. It hides an extraordinary couple.
+
+## The Wolf-Rayet star
+This is the core of a massive star that has lost its hydrogen envelope. It is hotter than 50,000 °C and about 3.4 times as wide as the Sun. A powerful wind carries its matter away.
+
+## The blue giant
+Its companion is a blue star four times as wide and more than twenty times as heavy as the Sun.
+
+## A 78-day dance
+They circle each other on a stretched orbit, roughly as far apart as Earth is from the Sun. Their winds collide between them.
+=== rx-j1856
+slug: rx-j1856
+name: RX J1856.5-3754
+description: RX J1856.5-3754, a lonely neutron star: heavier than the Sun, as wide as a city.
+RX J1856.5-3754 is one of the closest neutron stars to us, about 400 light-years away, in Corona Australis.
+
+## A city heavier than the Sun
+It is about 24 km across. A neutron star is what remains of a massive star's core after it explodes: a spoonful of its matter would weigh billions of tonnes.
+
+## Scorching
+Its surface is hotter than 400,000 °C, and it shines mostly in X-rays.
+
+## A former candidate
+In 2002, measurements suggested it was so small that it might be made of quarks. More precise observations put it back among the neutron stars.
+
+## In the simulator
+It is shown at its true size, so it is smaller than your ship. Only its glow is added to help you find it.
+=== psr-b1257
+slug: psr-b1257
+name: PSR B1257+12
+description: PSR B1257+12: a pulsar spinning 160 times a second, and the first confirmed exoplanets, in 1992.
+PSR B1257+12 is a pulsar about 2,300 light-years away, in Virgo.
+
+## A cosmic lighthouse
+A pulsar is a neutron star whose beams sweep through space. Each time one passes, our radio telescopes pick up a pulse. This one sends 160 per second. The simulator slows it down enormously.
+
+## The first exoplanets
+In 1992, tiny shifts in its pulses gave away two planets: the first confirmed outside the Solar System. A third, very light one followed in 1994.
+
+## Draugr, Poltergeist and Phobetor
+They are named after the undead and a nightmare, which suits the retinue of a dead star. Their size and surface are imagined.
+=== sgr-1806-20
+slug: sgr-1806-20
+name: SGR 1806-20
+description: SGR 1806-20, a magnetar 42,000 light-years away whose 2004 burst was felt all the way to Earth.
+SGR 1806-20 is a magnetar in Sagittarius, on the far side of the Milky Way. Its distance is still debated; here it is taken as 42,000 light-years.
+
+## A monstrous magnet
+It is a neutron star some twenty kilometres across. Its magnetic field is millions of billions of times stronger than Earth's: one of the most powerful known.
+
+## The 2004 burst
+On 27 December 2004, its surface cracked. In a tenth of a second it released more energy than the Sun does in 150,000 years. Despite the distance, our upper atmosphere was briefly altered.
+
+## In the simulator
+It spins at its true speed, one turn every 7.6 seconds. The lines stand for its magnetic field, which is invisible in reality.
+=== cygnus-x-1
+slug: cygnus-x-1
+name: Cygnus X-1
+description: Cygnus X-1: the first widely accepted black hole, pulling gas from a blue supergiant.
+Cygnus X-1 is a stellar black hole about 7,200 light-years away, in Cygnus. Spotted in the 1960s by its X-rays, it was the first to be widely accepted.
+
+## The black hole
+A 2021 measurement gives it 21 times the Sun's mass; other studies, somewhat less. Its event horizon would then be about 125 km across.
+
+## Its victim
+Every 5.6 days it circles a blue supergiant, HDE 226868, more than twenty times as wide as the Sun. The gas the star loses forms a disc heated to millions of degrees before it vanishes.
+
+## Bent light
+Around the black hole, gravity deflects light. That is why the far side of the disc seems to rise above the shadow. The simulator computes this effect; the gas stream is an artist's impression.
+=== hess-j1731
+slug: hess-j1731
+name: HESS J1731-347
+description: HESS J1731-347: a quark star? A very compact, oddly light object at the heart of a supernova remnant.
+At the centre of a supernova remnant in Scorpius sits a tiny, very hot object, more than 10,000 light-years away by some estimates.
+
+## Oddly light
+In 2022, a study gave it about 0.8 times the mass of the Sun. That is less than expected for an ordinary neutron star.
+
+## The quark hypothesis
+Neutrons are made of smaller particles called quarks. Under extreme pressure they might come apart and form even denser matter. Such a quark star would explain the low mass.
+
+## Nothing proven
+Other explanations exist, and the mass depends heavily on the assumed distance. No quark star has been confirmed. The green tint in the simulator is an artistic choice.

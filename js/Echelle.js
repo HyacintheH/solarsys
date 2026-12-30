@@ -48,9 +48,10 @@ export function directionCeleste(ra, dec) {
  */
 const PORTEE_MAX = 270 * UA;
 export function chezEtoile(poi, position, pois, portee = 20) {
-  if (position.distanceTo(poi.mesh.position) > Math.min(poi.data.visualRadius * portee, PORTEE_MAX)) return false;
+  const ici = position.distanceTo(poi.mesh.position);
+  if (ici > Math.min(poi.data.visualRadius * portee, PORTEE_MAX)) return false;
   return !pois.some((p) => p !== poi && p.data.visualRadius < poi.data.visualRadius
-    && position.distanceTo(p.mesh.position) < p.data.visualRadius * 20 + 5000);
+    && position.distanceTo(p.mesh.position) < Math.min(ici, p.data.visualRadius * 20 + 5000));
 }
 
 /** L'étoile chez qui on se trouve, s'il y en a une. */

@@ -133,6 +133,21 @@ def deep_field():
     tmp.unlink()
 
 
+def star(name, ink):
+    """L'astre recadré dans sa vue du simulateur, au-dessus du vaisseau."""
+    view = Image.open(ROOT / f"img/etoiles/{name}.webp").convert("RGB")
+    x, y, side = STAR_CROPS.get(name, (480, 198, 400))
+    tmp = OUT / "_star.png"
+    view.crop((x - side // 2, y - side // 2, x + side // 2, y + side // 2)).save(tmp)
+    disc(name, tmp.relative_to(ROOT), ink)
+    tmp.unlink()
+
+
+# Centre et côté du carré à garder, quand l'astre est tout petit
+STAR_CROPS = {"rx-j1856": (480, 295, 150), "hess-j1731": (480, 295, 150), "psr-b1257": (480, 290, 220),
+              "sgr-1806-20": (480, 275, 250), "cygnus-x-1": (480, 225, 330)}
+
+
 if __name__ == "__main__":
     pluto()
     lagrange()
@@ -146,3 +161,10 @@ if __name__ == "__main__":
     disc("proxima", "img/gen/proxima/b.webp", (140, 52, 40), 1.1)
     disc("kepler-90", "img/gen/kepler90/h.webp", (40, 40, 110), 1.1)
     disc("hd-100546", "img/gen/hd100546/b.webp", (150, 58, 22), 1.1)
+    for name, ink in {
+        "epsilon-eridani": (150, 86, 26), "sirius": (52, 74, 110), "blue-dwarf": (30, 78, 140), "luhman-16": (122, 48, 30),
+        "kapteyn": (150, 66, 30), "alcyone": (36, 70, 138), "aldebaran": (156, 72, 22), "rigel": (32, 62, 128),
+        "betelgeuse": (152, 42, 26), "vy-canis-majoris": (134, 28, 28), "gamma-velorum": (84, 58, 148), "rx-j1856": (44, 66, 104),
+        "psr-b1257": (24, 88, 122), "sgr-1806-20": (104, 44, 132), "cygnus-x-1": (120, 62, 24), "hess-j1731": (24, 104, 84),
+    }.items():
+        star(name, ink)

@@ -1,5 +1,27 @@
 [
  {
+  "version": "3.41",
+  "date": "2026-12-30",
+  "fr": {
+   "title": "Une étoile de chaque type",
+   "items": [
+    "Nouveau volet « Étoiles » : 18 types à visiter, de la naine rouge au trou noir, chacun avec un exemple à sa vraie taille.",
+    "Seize nouveaux systèmes, avec leurs planètes, compagnes et disques connus.",
+    "Dans tous les systèmes, l'étoile se visite aussi de près, avec une surface animée.",
+    "Seize nouveaux tampons dans le carnet de vol, et une fiche par étoile sur « Découvrir »."
+   ]
+  },
+  "en": {
+   "title": "One star of every type",
+   "items": [
+    "New “Stars” section: 18 types to visit, from red dwarf to black hole, each with an example at its true size.",
+    "Sixteen new systems, with their known planets, companions and discs.",
+    "In every system you can now fly up to the star itself, with an animated surface.",
+    "Sixteen new stamps in the logbook, and a page for each star under “Explore”."
+   ]
+  }
+ },
+ {
   "version": "3.40",
   "date": "2026-12-30",
   "fr": {

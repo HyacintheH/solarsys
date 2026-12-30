@@ -23,7 +23,11 @@ def fail(msg):
 def targets():
     planets = json.load(open("data/planets.json", encoding="utf-8"))["planets"]
     dests = json.load(open("data/destinations.json", encoding="utf-8"))["destinations"]
-    return {p["name"] for p in planets} | {d["id"] for d in dests}
+    known = {p["name"] for p in planets} | {d["id"] for d in dests}
+    for d in dests:  # « trappist-1:e », « sirius:B », et « sirius:star » pour l'étoile elle-même
+        if "planets" in d:
+            known |= {f"{d['id']}:star"} | {f"{d['id']}:{p['letter']}" for p in d["planets"]}
+    return known
 
 
 def parse(path, known):
@@ -45,8 +49,9 @@ def parse(path, known):
     for key in ("title", "description", "goto", "source_name", "source_url"):
         if not meta.get(key):
             fail(f"{name} : champ « {key} » manquant")
-    if meta["goto"].split(":")[0] not in known:  # « hd-100546:b » : une planète d'un autre système
-        fail(f"{name} : goto « {meta['goto']} » inconnu. Valeurs : {', '.join(sorted(known))}")
+    for goto in [meta["goto"], *re.findall(r"^@ (\S+) \|", parts[2], re.M)]:
+        if goto not in known:
+            fail(f"{name} : goto « {goto} » inconnu. Valeurs : {', '.join(sorted(known))}")
     for key in ("source_url", "image"):
         if meta.get(key) and not meta[key].startswith("https://"):
             fail(f"{name} : « {key} » doit commencer par https://")
@@ -69,11 +74,27 @@ def inline(text):
     return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(text))
 
 
-def markdown(body):
+def visit(line, lang):
+    """« @ sirius:B | Visiter Sirius B » : l'image du lieu et un lien qui y dépose le vaisseau."""
+    goto, label = (part.strip() for part in line[2:].split("|", 1))
+    link = f"{'/en/' if lang == 'en' else '/'}?goto={goto}"
+    picture = f"img/etoiles/{goto.split(':')[0]}.webp"
+    image = (f'<a href="{link}" tabindex="-1" aria-hidden="true"><img src="/{picture}" alt="" width="960" height="640" loading="lazy"></a>'
+             if os.path.exists(picture) else "")
+    return f'<div class="visit">{image}<a class="cta" href="{link}">🚀 {html.escape(label)}</a></div>'
+
+
+def markdown(body, lang="fr"):
     out = []
     for block in re.split(r"\n\s*\n", body):
         lines = block.strip().split("\n")
-        if lines[0].startswith("## "):
+        if lines[0].startswith("@ ") and "|" in lines[0]:
+            out.append(visit(lines[0], lang))
+            continue
+        if lines[0].startswith("### "):
+            out.append(f"<h3>{inline(lines[0][4:])}</h3>")
+            lines = lines[1:]
+        elif lines[0].startswith("## "):
             out.append(f"<h2>{inline(lines[0][3:])}</h2>")
             lines = lines[1:]
         if not lines:
@@ -168,7 +189,7 @@ def main():
                           f'<figcaption>{t["credit"]} : {html.escape(post["credit"])}</figcaption></figure>')
             note = f'<p class="draft">{t["draft"]}</p>' if post["draft"] else ""
             content = (f'<p><a href="/{t["root"]}/">{t["all"]}</a></p>{note}<h1>{html.escape(post["title"])}</h1>'
-                       f'<time datetime="{post["date"]}">{post["date"]}</time>{figure}\n{markdown(post["body"])}\n'
+                       f'<time datetime="{post["date"]}">{post["date"]}</time>{figure}\n{markdown(post["body"], lang)}\n'
                        f'<p><a class="cta" href="{sim}">{t["go"]}</a></p>'
                        f'<p class="source">{t["source"]} : <a href="{html.escape(post["source_url"])}" rel="noopener">{html.escape(post["source_name"])}</a></p>')
             write(f".{path}index.html", page(lang, post["title"], post["description"], path,

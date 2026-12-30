@@ -1,6 +1,6 @@
 """Pages statiques « Découvrir » (decouvrir/ et en/explore/) depuis content/fiches/ et data/.
 Appelé par build_blog.py. Une fiche manquante arrête la construction."""
-import html, json, re, shutil
+import html, json, os, re, shutil
 
 import menu
 from build_blog import SITE, fail, markdown, write
@@ -20,7 +20,19 @@ IMAGES = {
     "fornax-a": ("PIA10116", "small"), "deep-field": ("webb_first_deep_field", "medium"),
     "lagrange-l2": None,  # capture du simulateur : pas de photo du point lui-même
     "proxima": None, "kepler-90": None, "hd-100546": None,  # pas de photo : l'image de partage du site
+    # Étoiles : vues du simulateur, dans img/etoiles/
+    **dict.fromkeys(("epsilon-eridani", "sirius", "blue-dwarf", "luhman-16", "kapteyn", "alcyone", "aldebaran", "rigel",
+                     "betelgeuse", "vy-canis-majoris", "gamma-velorum", "rx-j1856", "psr-b1257", "sgr-1806-20",
+                     "cygnus-x-1", "hess-j1731")),
 }
+
+
+def local(key):
+    """La vue du simulateur, pour les astres sans photo."""
+    path = f"/img/etoiles/{key}.webp"
+    return path if os.path.exists("." + path) else None
+
+
 NASA_URL = "https://science.nasa.gov/"
 MORE = {
     **{p: f"{p}/" for p in ("mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune")},
@@ -28,18 +40,19 @@ MORE = {
 }
 TEXT = {
     "fr": {"title": "Découvrir", "intro": "Planètes, nébuleuses, galaxies et curiosités : chaque fiche se visite ensuite en vaisseau.",
-           "planets": "Le système solaire", "far": "Plus loin dans l'Univers", "all": "← Toutes les fiches",
-           "go": "🚀 Y aller en vaisseau", "credit": "Image : NASA", "more": "Pour aller plus loin", "other": "English"},
+           "planets": "Le système solaire", "stars": "Les étoiles, type par type", "far": "Plus loin dans l'Univers", "all": "← Toutes les fiches",
+           "go": "🚀 Y aller en vaisseau", "credit": "Image : NASA", "view": "Vue du simulateur SolarSys", "more": "Pour aller plus loin", "other": "English"},
     "en": {"title": "Explore", "intro": "Planets, nebulae, galaxies and curiosities: every page can then be visited by spaceship.",
-           "planets": "The solar system", "far": "Farther into the universe", "all": "← All pages",
-           "go": "🚀 Fly there", "credit": "Image: NASA", "more": "Learn more", "other": "Français"},
+           "planets": "The solar system", "stars": "Stars, type by type", "far": "Farther into the universe", "all": "← All pages",
+           "go": "🚀 Fly there", "credit": "Image: NASA", "view": "View from the SolarSys simulator", "more": "Learn more", "other": "Français"},
 }
 
 
 def ids():
     planets = json.load(open("data/planets.json", encoding="utf-8"))["planets"]
     dests = json.load(open("data/destinations.json", encoding="utf-8"))["destinations"]
-    return [p["name"] for p in planets if p["name"] != "sun"], [d["id"] for d in dests]
+    return ([p["name"] for p in planets if p["name"] != "sun"], [d["id"] for d in dests if d.get("menu") != "stars"],
+            [d["id"] for d in dests if d.get("menu") == "stars"])
 
 
 def load(lang):
@@ -92,7 +105,9 @@ def page(lang, title, description, path, alternate, image, content):
 def card(path, key, f):
     """Une entrée du sommaire : vignette (photo NASA, sinon image du site) puis texte."""
     link = f"{path}{f['slug']}/"
-    if IMAGES[key]:
+    if local(key) and not IMAGES[key]:
+        src = local(key)
+    elif IMAGES[key]:
         src = NASA.format(IMAGES[key][0], "thumb")
     else:
         src = "/img/blog/hd-100546-b.webp" if key == "hd-100546" else f"/img/gen/carnet/{key}.webp"
@@ -104,27 +119,28 @@ def card(path, key, f):
 
 def build():
     """Écrit les pages et renvoie leurs adresses pour le sitemap."""
-    planets, far = ids()
+    planets, far, stars = ids()
+    every = planets + stars + far
     data = {lang: load(lang) for lang in ROOT}
     for lang, pages in data.items():
-        missing = set(planets + far) - set(pages)
-        if missing or set(planets + far) - set(IMAGES):
-            fail(f"fiches {lang} : manquantes {sorted(missing | (set(planets + far) - set(IMAGES)))}")
+        missing = (set(every) - set(pages)) | (set(every) - set(IMAGES))
+        if missing:
+            fail(f"fiches {lang} : manquantes {sorted(missing)}")
         shutil.rmtree(ROOT[lang], ignore_errors=True)
     urls = []
     for lang, pages in data.items():
         t, other = TEXT[lang], "en" if lang == "fr" else "fr"
         home = "/en/" if lang == "en" else "/"
-        for key in planets + far:
+        for key in every:
             f = pages[key]
             path = f"/{ROOT[lang]}/{f['slug']}/"
-            image = NASA.format(*IMAGES[key]) if IMAGES[key] else f"{SITE}/img/share.jpg"
-            group = planets if key in planets else far
+            image = NASA.format(*IMAGES[key]) if IMAGES[key] else SITE + (local(key) or "/img/share.jpg")
+            group = next(g for g in (planets, stars, far) if key in g)
             i = group.index(key)
             near = "".join(f'<li><a href="/{ROOT[lang]}/{pages[k]["slug"]}/">{html.escape(pages[k]["name"])}</a></li>'
                            for k in (group[i - 1], group[(i + 1) % len(group)]))
             content = (f'<p><a href="/{ROOT[lang]}/">{t["all"]}</a></p><h1>{html.escape(f["name"])}</h1>'
-                       f'<figure><img src="{image}" alt="{html.escape(f["name"])}"><figcaption>{t["credit"] if IMAGES[key] else "SolarSys"}</figcaption></figure>\n'
+                       f'<figure><img src="{image.removeprefix(SITE)}" alt="{html.escape(f["name"])}"><figcaption>{t["credit"] if IMAGES[key] else t["view"] if local(key) else "SolarSys"}</figcaption></figure>\n'
                        f'{markdown(f["body"])}\n<p><a class="cta" href="{home}?goto={key}">{t["go"]}</a></p>'
                        f'<ul>{near}</ul>')
             if key in MORE:
@@ -135,7 +151,7 @@ def build():
         path = f"/{ROOT[lang]}/"
         sections = "".join(
             f"<section><h2>{t[title]}</h2>" + "".join(card(path, k, pages[k]) for k in group) + "</section>"
-            for title, group in (("planets", planets), ("far", far)))
+            for title, group in (("planets", planets), ("stars", stars), ("far", far)))
         write(f".{path}index.html", page(lang, t["title"], t["intro"], path, f"/{ROOT[other]}/",
                                          f"{SITE}/img/share.jpg", f"<h1>{t['title']}</h1><p>{t['intro']}</p>{sections}"))
         urls.append(path)

@@ -9,8 +9,11 @@ const PLANETS = ["mercury", "venus", "earth", "mars", "jupiter", "saturn", "uran
 const PLACES = ["voyager-1", "orion-nebula", "pillars-of-creation", "andromeda", "m87-black-hole", "crab-nebula", "trappist-1", "halley"];
 // Deuxième double page : les ajouts depuis la création du carnet
 const EXTRAS = ["pluto", "lagrange-l2", "carina-nebula", "milky-way-core", "large-magellanic-cloud", "fornax-a", "deep-field", "wormhole", "marguerite", "proxima", "kepler-90", "hd-100546"];
-const ALL = [...PLANETS, ...PLACES, ...EXTRAS];
-const SPREADS = [[PLANETS, PLACES], [EXTRAS.slice(0, 8), EXTRAS.slice(8, 16)]];
+// Troisième double page : une étoile de chaque type
+const STARS = ["epsilon-eridani", "sirius", "blue-dwarf", "luhman-16", "kapteyn", "alcyone", "aldebaran", "rigel",
+  "betelgeuse", "vy-canis-majoris", "gamma-velorum", "rx-j1856", "psr-b1257", "sgr-1806-20", "cygnus-x-1", "hess-j1731"];
+const ALL = [...PLANETS, ...PLACES, ...EXTRAS, ...STARS];
+const SPREADS = [[PLANETS, PLACES], [EXTRAS.slice(0, 8), EXTRAS.slice(8, 16)], [STARS.slice(0, 8), STARS.slice(8, 16)]];
 /** Tampons qui ne viennent pas d'une simple approche (trou de ver, Marguerite). */
 export const stamp = (id) => window.dispatchEvent(new CustomEvent("solarsys:stamp", { detail: id }));
 const KEY = "solarsys-carnet";
@@ -63,7 +66,7 @@ export function setupCarnet(ctx) {
         ? t("Carnet complet : te voilà Commandant de SolarSys !", "Logbook complete: you are now a SolarSys Commander!")
         : t("Explore pour obtenir les tampons : destinations, trou de ver… et Marguerite.", "Explore to earn stamps: destinations, the wormhole… and Marguerite.")}</p>
       <div class="carnet-actions">
-        <button type="button" data-action="turn">${spread ? t("← Pages précédentes", "← Previous pages") : t("Pages suivantes →", "Next pages →")}</button>
+        <button type="button" data-action="turn">${spread === SPREADS.length - 1 ? t("← Première page", "← First page") : t("Pages suivantes →", "Next pages →")}</button>
         ${done ? `<button type="button" data-action="diploma">${t("Mon diplôme", "My diploma")}</button>` : ""}
         <button type="button" data-action="close">${t("Fermer", "Close")}</button>
       </div>
@@ -112,7 +115,7 @@ export function setupCarnet(ctx) {
   modal.addEventListener("click", (e) => {
     const action = e.target.dataset?.action;
     if (e.target === modal || action === "close") close();
-    if (action === "turn") { spread = 1 - spread; open(); }
+    if (action === "turn") { spread = (spread + 1) % SPREADS.length; open(); }
     if (action === "diploma") diploma().catch((err) => console.warn("Diplôme indisponible:", err));
   });
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
