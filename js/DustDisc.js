@@ -16,14 +16,21 @@ export function buildDustDisc({ inner, bright, edge, outer, color, hot }) {
     vertexShader: `
       attribute vec2 polar;
       varying vec2 vPos;
+      varying vec3 vView;
+      varying vec3 vUp;
       void main() {
         vPos = polar;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vView = mv.xyz * 1e-8;
+        vUp = normalMatrix * vec3(0.0, 1.0, 0.0);
+        gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
       uniform vec4 uRadii;
       uniform vec3 uColor;
       uniform vec3 uHot;
+      varying vec3 vView;
+      varying vec3 vUp;
       varying vec2 vPos; // position dans le disque, en UA
       float hash(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
       float noise(vec3 p) {
@@ -44,8 +51,10 @@ export function buildDustDisc({ inner, bright, edge, outer, color, hot }) {
         float ring = smoothstep(uRadii.x, uRadii.y, r) * (1.0 - smoothstep(uRadii.z * 0.86, uRadii.z * 1.12, r));
         float veil = smoothstep(uRadii.x, uRadii.z, r) * pow(1.0 - smoothstep(uRadii.z * 0.7, uRadii.w, r), 1.6);
         float dust = ring * (0.35 + 0.85 * n) * (0.75 + 0.35 * arms) + veil * 0.3 * (0.25 + n) * (0.6 + 0.6 * arms);
+        // Sans épaisseur, le disque vu par la tranche couperait le ciel d'un trait : il s'y efface
+        float tilt = smoothstep(0.0, 0.42, abs(dot(normalize(vView), normalize(vUp))));
         vec3 c = mix(uColor, uHot, (1.0 - smoothstep(uRadii.x, uRadii.z, r)) * 0.8);
-        gl_FragColor = vec4(c, clamp(dust * 0.62, 0.0, 0.85));
+        gl_FragColor = vec4(c, clamp(dust * 0.62, 0.0, 0.85) * tilt);
         #include <colorspace_fragment>
       }`,
     transparent: true,
