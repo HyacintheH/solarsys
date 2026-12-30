@@ -2,6 +2,7 @@
 Appelé par build_blog.py. Une fiche manquante arrête la construction."""
 import html, json, re, shutil
 
+import menu
 from build_blog import SITE, fail, markdown, write
 
 ROOT = {"fr": "decouvrir", "en": "en/explore"}
@@ -27,10 +28,10 @@ MORE = {
 }
 TEXT = {
     "fr": {"title": "Découvrir", "intro": "Planètes, nébuleuses, galaxies et curiosités : chaque fiche se visite ensuite en vaisseau.",
-           "planets": "Le système solaire", "far": "Plus loin dans l'Univers", "back": "← Simulateur", "all": "← Toutes les fiches",
+           "planets": "Le système solaire", "far": "Plus loin dans l'Univers", "all": "← Toutes les fiches",
            "go": "🚀 Y aller en vaisseau", "credit": "Image : NASA", "more": "Pour aller plus loin", "other": "English"},
     "en": {"title": "Explore", "intro": "Planets, nebulae, galaxies and curiosities: every page can then be visited by spaceship.",
-           "planets": "The solar system", "far": "Farther into the universe", "back": "← Simulator", "all": "← All pages",
+           "planets": "The solar system", "far": "Farther into the universe", "all": "← All pages",
            "go": "🚀 Fly there", "credit": "Image: NASA", "more": "Learn more", "other": "Français"},
 }
 
@@ -73,13 +74,15 @@ def page(lang, title, description, path, alternate, image, content):
 {links}
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<script src="/js/theme.js"></script>
 <link rel="stylesheet" href="/css/page.css">
 <script data-goatcounter="https://solarsys.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <main>
-<nav><a href="{'/en/' if lang == 'en' else '/'}">{t['back']}</a><a href="{alternate}" hreflang="{other}">{t['other']}</a></nav>
+{menu.header(lang, 'explore', alternate)}
 {content}
+{menu.footer(lang)}
 </main>
 </body>
 </html>

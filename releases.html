@@ -7,6 +7,7 @@
 	<meta name="description" content="Les nouveautés du simulateur spatial SolarSys, version après version.">
 	<link rel="icon" href="favicon.ico">
 	<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+	<script src="js/theme.js"></script>
 	<link rel="stylesheet" href="css/page.css">
 <script data-goatcounter="https://solarsys.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <link rel="canonical" href="https://solarsys.netlify.app/releases.html">
@@ -16,9 +17,10 @@
 </head>
 <body>
 	<main>
-		<nav><a id="back" href="/">← Retour au simulateur</a><button id="lang" type="button">English</button></nav>
+		<nav class="menu"><a data-key="sim" href="/"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#rocket"/></svg><span>Simulateur</span></a><a data-key="blog" href="/blog/"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#blog"/></svg><span>Blog</span></a><a data-key="explore" href="/decouvrir/"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#explore"/></svg><span>Découvrir</span></a><a data-key="releases" href="/releases.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#releases"/></svg><span>Notes de version</span></a><a data-key="about" href="/about.html?lang=fr"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#about"/></svg><span>À propos</span></a><span class="tools"><button type="button" class="theme" aria-label="Mode clair ou sombre" title="Mode clair ou sombre"><span class="sun"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#sun"/></svg></span><span class="moon"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#moon"/></svg></span></button><a class="lang" href="?lang=en" hreflang="en">English</a></span></nav>
 		<h1 id="heading">Notes de version</h1>
 		<div id="releases"></div>
+		<footer class="reseaux"><span>Suivez SolarSys</span><a href="https://www.youtube.com/@solarsys-simulator" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#youtube"/></svg></a><a href="https://www.instagram.com/solarsys.simulator/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#instagram"/></svg></a><a href="https://www.linkedin.com/company/solarsys-simulator/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#linkedin"/></svg></a></footer>
 	</main>
 	<script type="module" src="js/releases.js"></script>
 </body>

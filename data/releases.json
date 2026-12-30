@@ -1,5 +1,25 @@
 [
  {
+  "version": "3.39",
+  "date": "2026-12-30",
+  "fr": {
+   "title": "Un menu pour le blog et les pages",
+   "items": [
+    "Passez du blog aux fiches, aux notes de version et à la page À propos sans repasser par le simulateur.",
+    "Vignettes sur le sommaire du blog et icônes vers YouTube, Instagram et LinkedIn.",
+    "Mode clair ou sombre sur ces pages."
+   ]
+  },
+  "en": {
+   "title": "A menu for the blog and pages",
+   "items": [
+    "Move between the blog, explore pages, release notes and About without going back to the simulator.",
+    "Thumbnails on the blog index and icons linking to YouTube, Instagram and LinkedIn.",
+    "Light or dark mode on these pages."
+   ]
+  }
+ },
+ {
   "version": "3.38",
   "date": "2026-12-30",
   "fr": {
