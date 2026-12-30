@@ -371,3 +371,21 @@ Le trou noir lui-même n'émet rien. L'image montre un anneau de gaz très chaud
 
 ## Un jet gigantesque
 Du voisinage du trou noir jaillit un jet de particules qui file à une vitesse proche de celle de la lumière sur des milliers d'années-lumière. Il était connu dès 1918, bien avant qu'on en comprenne l'origine.
+
+=== ton-618
+slug: trou-noir-ton-618
+name: Le trou noir TON 618
+description: TON 618, l'un des trous noirs les plus massifs connus : 40 à 66 milliards de masses solaires, au cœur d'un quasar lointain.
+TON 618 est un quasar situé dans la constellation des Chiens de chasse. Ce que nous voyons de lui est parti il y a environ 10,8 milliards d'années.
+
+## Un géant
+Le trou noir au centre pèserait entre 40 et 66 milliards de fois la masse du Soleil. L'écart vient de la méthode de mesure : on ne peut pas le voir, on déduit sa masse de la vitesse du gaz qui tourne autour.
+
+## Plus grand que le système solaire
+Son horizon, la frontière d'où rien ne ressort, serait des dizaines de fois plus large que l'orbite de Neptune.
+
+## Pourquoi il brille
+La lumière ne vient pas du trou noir lui-même, mais du gaz surchauffé qui tombe vers lui. Ce disque brille bien plus que toutes les étoiles d'une galaxie comme la nôtre.
+
+## Dans le simulateur
+L'image est une vue d'artiste. La plongée et le retour près de la Terre sont de la science-fiction : d'un vrai trou noir, rien ne ressort.
