@@ -15,6 +15,7 @@ export class ShipAudio {
     this.ctx = ctx;
     this.musicState = "idle"; // idle | loading | ready | playing | failed
     this.wantsMusic = false;
+    this.musicOff = false; // « sans musique » : les sons du vaisseau restent
     this.prev = { warp: null, boosting: false, braking: false, throttle: 0, near: null };
     this.rpm = 0; // régime du moteur : 0 au repos, 1 en croisière, 1,7 au turbo
     this.next = {};
@@ -109,7 +110,7 @@ export class ShipAudio {
 
   // --- MUSIQUE ---
   async loadMusic() {
-    if (this.musicState !== "idle") return;
+    if (this.musicState !== "idle" || this.musicOff) return; // rien à télécharger
     this.musicState = "loading";
     try {
       const res = await fetch(MUSIC_SRC);
@@ -123,8 +124,15 @@ export class ShipAudio {
     }
   }
 
+  setMusic(on) {
+    this.musicOff = !on;
+    if (on && this.wantsMusic && this.musicState !== "playing") this.startMusic();
+    if (this.musicState === "playing") this.musicGain.gain.setTargetAtTime(on ? VOLUME.music : 0, this.ctx.currentTime, 0.2);
+  }
+
   startMusic() {
     this.wantsMusic = true;
+    if (this.musicOff) return;
     if (this.musicState === "idle") this.loadMusic();
     if (this.musicState !== "ready") return;
     this.musicState = "playing";
@@ -304,7 +312,7 @@ export class ShipAudio {
     this.turbine.forEach(({ osc, freq }) => smooth(osc.frequency, freq * (0.6 + rpm * 1.9), 0.06));
     smooth(this.tunnelGain.gain, warp === "tunnel" ? 0.3 : 0, warp === "tunnel" ? 0.12 : 0.2);
     // La musique s'efface pendant le saut
-    if (this.musicState === "playing" && !!warp !== !!this.prev.warp) {
+    if (this.musicState === "playing" && !this.musicOff && !!warp !== !!this.prev.warp) {
       smooth(this.musicGain.gain, warp ? VOLUME.music * 0.35 : VOLUME.music, warp ? 0.3 : 1.2);
     }
 

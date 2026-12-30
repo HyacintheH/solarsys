@@ -33,7 +33,7 @@ const STEPS = [
   ["#btn-carnet", t("Carnet de vol", "Logbook"), t("Un tampon par lieu visité, et un diplôme à la fin.", "One stamp per place visited, and a diploma at the end.")],
   ["#btn-rush", t("Pluie d'astéroïdes", "Asteroid shower"), t("Un jeu d'adresse d'une minute.", "A one-minute game of skill.")],
   ["#btn-real-scale", t("Plan à l'échelle", "Scale map"), t("Le système solaire vu d'en haut, pour sentir le vide.", "The Solar System from above, to feel how empty it is.")],
-  ["#btn-sound-toggle", t("Le son", "Sound"), t("Moteurs, ambiances et hyperespace.", "Engines, ambience and hyperspace.")],
+  ["#btn-sound-toggle", t("Le son", "Sound"), t("Trois modes, en cliquant : actif, sans musique (les sons du vaisseau restent) ou coupé.", "Click to cycle: on, no music (ship sounds stay) or off.")],
   ["#btn-settings", t("Réglages", "Settings"), t("Vue verticale inversée, manette ou joystick.", "Inverted look, controller or joystick.")],
   ["#btn-tour", t("Bon voyage !", "Have a good trip!"), t("Tu peux relancer cette visite ici quand tu veux.", "You can replay this tour here at any time.")],
 ];
@@ -51,7 +51,7 @@ const COCKPIT_STEPS = [
       : t("Clique sur une destination et regarde devant toi : c'est parti pour l'hyperespace. Un clic droit fixe seulement le cap.", "Click a destination and look ahead: off you go through hyperspace. Right-click to set a course instead."), "nav"],
   ["#ck-nav > header", t("Voir en grand", "Enlarge a screen"), t("Clique sur le titre d'un écran pour l'agrandir. Il se range tout seul quand tu choisis une destination.", "Click a screen's title to enlarge it. It folds away by itself when you pick a destination.")],
   ["#ck-flight", t("Vol", "Flight"), t("Où tu es, ta vitesse, et la vraie distance jusqu'à ta cible.", "Where you are, your speed, and the true distance to your target."), "flight"],
-  ["#ck-systems", t("Systèmes", "Systems"), t("La date, la vitesse du temps, la pause et le son. À l'arrivée, la fiche de la planète s'affiche ici. Pour les autres lieux, une bannière propose de les observer ; × ou Échap la ferme.", "The date, the speed of time, pause and sound. When you arrive, the planet's details show up here. For other places, a banner offers to observe them; × or Esc closes it."), "systems"],
+  ["#ck-systems", t("Systèmes", "Systems"), t("La date, la vitesse du temps, la pause et le son (actif, sans musique ou coupé). À l'arrivée, la fiche de la planète s'affiche ici. Pour les autres lieux, une bannière propose de les observer ; × ou Échap la ferme.", "The date, the speed of time, pause and sound (on, no music or off). When you arrive, the planet's details show up here. For other places, a banner offers to observe them; × or Esc closes it."), "systems"],
   ["#proximity-prompt", t("Tu es arrivé", "You have arrived"), ARRIVAL],
   [".ck-pendant", t("Tes souvenirs", "Your souvenirs"), t("Chaque tampon du carnet devient un médaillon, et certains exploits offrent un pendentif. Clique dessus pour choisir ceux que tu accroches.", "Each logbook stamp becomes a medallion, and some feats earn you a charm. Click one to choose what you hang.")],
   ["#btn-camera-mode", t("Changer de vue", "Change view"), t("Pour quitter le cockpit et passer en caméra libre.", "Leaves the cockpit for the free camera.")],

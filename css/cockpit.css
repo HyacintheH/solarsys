@@ -184,3 +184,11 @@ body.compact .ck-pendant.last { display: none; }
 /* Bannière d'arrivée : on peut la fermer */
 #btn-close-poi { flex: none; width: 32px; height: 32px; margin-left: -8px; padding: 0; cursor: pointer; font-size: 20px; line-height: 1; color: #cfe0ee; background: none; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; }
 #btn-close-poi:hover { color: #fff; border-color: #f5b041; }
+
+/* Écran VOL : un nom de secteur long passe à la ligne au lieu de déborder */
+#cockpit .hud-pill > span:last-child { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; text-align: center; }
+body:not(.compact) #cockpit #ck-flight .hud-pill { padding: 6px 4px; }
+body:not(.compact) #cockpit .ck-screen:not(.big) #hud-sector-value { font-size: 8px; letter-spacing: 0; overflow-wrap: normal; }
+body:not(.compact) #cockpit #ck-flight .ck-screen:not(.big) .hud-pill, body:not(.compact) #cockpit #ck-flight:not(.big) .hud-pill { padding-left: 1px; padding-right: 1px; }
+/* « SON : SANS MUSIQUE » tient à côté de Pause */
+body:not(.compact) #cockpit .ck-screen:not(.big) .ck-body > :is(#btn-pause, #btn-sound-toggle) { padding: 4px 6px; font-size: 8px; letter-spacing: 0.3px; white-space: nowrap; }

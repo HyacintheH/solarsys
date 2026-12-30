@@ -5,6 +5,7 @@ export class LaunchAudio {
     this.ctx = null;
     this.master = null;
     this.muted = false;
+    this.noMusic = false;
     this.unlocked = false;
     this.launchActive = false;
     this.phase = -1;
@@ -113,6 +114,7 @@ export class LaunchAudio {
       padGain,
     };
     this.ship = new ShipAudio(ctx, master);
+    this.ship.musicOff = this.noMusic;
   }
 
   unlock() {
@@ -156,6 +158,15 @@ export class LaunchAudio {
     this._applyMaster();
   }
 
+  setNoMusic(noMusic) {
+    this.noMusic = noMusic;
+    this.ship?.setMusic(!noMusic);
+    if (noMusic) {
+      this.stopBells();
+      if (this.nodes.padGain) this._set(this.nodes.padGain.gain, 0.0001, 0.2);
+    }
+  }
+
   toggleMute() {
     this.setMuted(!this.muted);
     return !this.muted;
@@ -170,6 +181,7 @@ export class LaunchAudio {
     bus.gain.value = 0.5;
     bus.connect(this.master);
     this.bells = bus;
+    if (this.noMusic) return; // le bus reste : le meuglement y passe
     const notes = [392, 440, 493.9, 293.7];
     const partials = [[0.5, 0.5, 3.2], [1, 1, 2.2], [1.19, 0.6, 1.6], [1.5, 0.35, 1.2], [2, 0.5, 1], [2.66, 0.2, 0.6]];
     for (let i = 0; i * 0.55 < seconds; i++) {
@@ -295,7 +307,7 @@ export class LaunchAudio {
 
       const spacePad = Math.min(1, Math.max(0, (t - 0.62) / 0.3));
       const musicOn = this.ship.musicState === "playing";
-      this._set(n.padGain.gain, musicOn ? 0.0001 : 0.16 * spacePad, musicOn ? 2 : 0.3);
+      this._set(n.padGain.gain, musicOn || this.noMusic ? 0.0001 : 0.16 * spacePad, musicOn ? 2 : 0.3);
       if (!this.muted) {
         if (t > 0.1) this.ship.loadMusic(); // téléchargée pendant la montée
         if (t > 0.7) this.ship.startMusic();
@@ -305,7 +317,7 @@ export class LaunchAudio {
       this._set(n.airGain.gain, 0.0001, 0.4);
       this._set(n.whooshGain.gain, 0.0001, 0.3);
       this._set(n.subGain.gain, 0.0001, 0.4);
-      this._set(n.padGain.gain, 0.11, 0.6);
+      this._set(n.padGain.gain, this.noMusic ? 0.0001 : 0.11, 0.6);
     }
 
     const phase = t < 0.11 ? 0 : t < 0.34 ? 1 : t < 0.56 ? 2 : t < 0.8 ? 3 : 4;
