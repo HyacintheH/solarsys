@@ -5,6 +5,7 @@
  */
 import * as THREE from "three";
 import { loadGen } from "./TextureLibrary.js";
+import { makeRingField } from "./Champs.js";
 
 const NOISE = /* glsl */ `
   float dHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -201,37 +202,6 @@ function stripeVents(count) {
 // Volcans d'Io : latitude, longitude est, vigueur du panache
 const VOLCANS = [[-19, 105, 1], [62, 237, 1.15], [-2, 206, 0.35], [13, 51, 0.5], [-12, 117, 0.6], [-49, 218, 0.4], [28, 249, 0.35], [-28, 164, 0.3]];
 
-// Blocs de glace des anneaux, autour d'un point du plan des anneaux (vue d'artiste)
-function makeIceField(radius) {
-  const count = 7000;
-  const geometry = new THREE.SphereGeometry(1, 26, 18);
-  const position = geometry.attributes.position;
-  const v = new THREE.Vector3();
-  for (let i = 0; i < position.count; i++) {
-    v.fromBufferAttribute(position, i);
-    const k = 0.78 + 0.22 * Math.sin(v.x * 4.1 + v.y * 2.3) * Math.cos(v.z * 3.7 - v.y) + 0.12 * Math.sin(v.z * 9 + v.x * 7);
-    v.multiplyScalar(k);
-    position.setXYZ(i, v.x, v.y * 0.8, v.z);
-  }
-  geometry.computeVertexNormals();
-  const material = new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.8, metalness: 0 });
-  refine(material, { grain: 0.35, relief: 1.2, scale: 7, night: 0.5, key: "glace" });
-  const field = new THREE.InstancedMesh(geometry, material, count);
-  const matrix = new THREE.Matrix4();
-  const quaternion = new THREE.Quaternion();
-  const scale = new THREE.Vector3();
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const r = Math.sqrt(Math.random()) * radius;
-    const s = 0.1 + Math.pow(Math.random(), 9) * 2.6;
-    v.set(Math.cos(a) * r, (Math.random() + Math.random() - 1) * 4.5, Math.sin(a) * r);
-    quaternion.setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6));
-    field.setMatrixAt(i, matrix.compose(v, quaternion, scale.set(s, s, s)));
-  }
-  field.frustumCulled = false;
-  return field;
-}
-
 // Jupiter : chaque bande défile à sa vitesse, la Grande Tache rouge tourne sur elle-même
 const JUPITER_FLOW = /* glsl */ `
   #ifdef USE_MAP
@@ -267,10 +237,10 @@ const JUPITER_FLOW = /* glsl */ `
 const AIR = {
   mercury: null,
   venus: { height: 0.012, color: [0.96, 0.86, 0.62], density: 0.55 },
-  earth: { height: 0.011, color: [0.3, 0.58, 1], density: 0.55, disc: 0.7, forward: 0.9 },
+  earth: { height: 0.014, color: [0.3, 0.58, 1], density: 0.75, disc: 0.75, forward: 1.3 },
   mars: { height: 0.008, color: [0.8, 0.55, 0.42], density: 0.16, disc: 0.8 },
-  jupiter: { height: 0.004, color: [0.95, 0.8, 0.66], density: 0.3, disc: 0.3 },
-  saturn: { height: 0.006, color: [0.96, 0.88, 0.68], density: 0.3, disc: 0 },
+  jupiter: { height: 0.006, color: [0.95, 0.8, 0.66], density: 0.5, disc: 0.35, forward: 1.1 },
+  saturn: { height: 0.009, color: [0.96, 0.88, 0.68], density: 0.5, disc: 0, forward: 1.1 },
   uranus: { height: 0.008, color: [0.62, 0.92, 0.96], density: 0.4, disc: 0 },
   neptune: { height: 0.009, color: [0.36, 0.56, 1], density: 0.45 },
 };
@@ -326,7 +296,7 @@ export function createDecor(corps) {
   }
 
   if (name === "enceladus") {
-    add(makeJets(radius, stripeVents(10400), { reach: [0.4, 2.1], spread: 0.24, size: [0.02, 0.2], color: [0.82, 0.9, 1], opacity: 0.1 }));
+    add(makeJets(radius, stripeVents(20000), { reach: [0.7, 2.8], spread: 0.28, size: [0.012, 0.13], color: [0.84, 0.92, 1], opacity: 0.17, base: 0.3 }));
   }
   if (name === "io") {
     VOLCANS.forEach(([lat, lon, force]) => {
@@ -352,17 +322,17 @@ export function createDecor(corps) {
   if (name === "mars" || name === "mercury") {
     waits.push(corps.planet.loadAll().then(() => refine(surface.material, { grain: 0.12, relief: 0.35, scale: 140, key: name })));
   }
-  let ice = null;
-  if (corps.stop === "anneaux") {
-    // Posé à l'extérieur de l'anneau B, dans le repère équatorial de Saturne
-    ice = makeIceField(110);
-    corps.mesh.add(ice);
-    ice.visible = false;
-    extras.push(ice);
+  if (name === "saturn") {
+    const rings = corps.planet.data.features.rings;
+    const fieldR = (km) => corps.planet.scales.radius(km);
+    const field = makeRingField(corps.mesh, fieldR(rings.inner_radius_km), fieldR(rings.outer_radius_km));
+    waits.push(field.userData.ready);
+    add(field, corps.mesh);
   }
+  // Près de la caméra, le disque peint s'efface et laisse voir les blocs
+  const nearFade = name === "saturn" ? corps.planet.ringsMesh.material.userData.nearFade : null;
 
   return {
-    ice,
     ready: Promise.all(waits),
     update(dt, camera, height) {
       if (clock) clock.value += dt;
@@ -370,7 +340,8 @@ export function createDecor(corps) {
     },
     /** Le décor n'est dessiné que pendant l'arrêt et ses trajets. */
     show(yes) {
-      extras.forEach((object) => { if (object !== ice) object.visible = yes; });
+      extras.forEach((object) => { object.visible = yes; });
+      if (nearFade) nearFade.value = yes ? 1 : 0;
       if (halo) halo.visible = !yes;
     },
   };

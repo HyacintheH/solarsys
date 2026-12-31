@@ -12,6 +12,9 @@ import { LANG, t, bodyName } from "./i18n.js";
 import { settings, save } from "./Settings.js";
 import { UA } from "./Echelle.js";
 import { createDecor } from "./Decors.js";
+import { planRoute, spline } from "./Trajet.js";
+import { makeRockField } from "./Champs.js";
+import { setupCroisiere } from "./Croisiere.js";
 import { createKuiperBody } from "./Kuiper.js";
 
 const SLOW = { route: 1 / 60, arret: 1 / 400 }; // le temps ralentit : Encelade boucle son orbite en 33 s à x1
@@ -153,8 +156,8 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
 
   /** L'astre d'un arrêt : "jupiter", "saturn:mimas" ou "kuiper:eris". */
   function bodyOf(stop) {
-    const key = `${stop.corps}/${stop.id === "anneaux" ? stop.id : ""}`;
-    if (corps.has(key)) return corps.get(key);
+    const key = stop.corps;
+    if (corps.has(key)) return Object.assign(corps.get(key), { stop: stop.id });
     const [parent, child] = stop.corps.split(":");
     let body;
     if (parent === "kuiper") {
@@ -187,6 +190,12 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
    * de l'astre si l'arrêt dit "axe") ; ou u et lat, à la verticale d'un point de la carte.
    */
   function directionOf(view, body, stop, out) {
+    if (view.derriere !== undefined && body.satellite) {
+      // Depuis l'autre côté de la lune : la planète apparaît derrière elle, un peu de biais
+      out.copy(center).sub(home).normalize();
+      out.applyAxisAngle(axis, degToRad(view.derriere));
+      return out.addScaledVector(axis, Math.tan(degToRad(view.hauteur || 0))).normalize();
+    }
     if (view.u !== undefined) return localDir(view.u, view.lat || 0, out).applyQuaternion(body.surface.getWorldQuaternion(quat));
     north.copy(stop.axe ? axis : UP);
     sunward.copy(center).negate().normalize();
@@ -202,20 +211,18 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
 
   /** Place de la caméra (offset, depuis le centre de l'astre) et point regardé (aim) à un moment de l'arrêt. */
   function viewAt(stop, body, at) {
-    const views = stop.vues;
-    const next = views.findIndex((v) => v.at >= at);
-    const b = views[next < 0 ? views.length - 1 : next];
-    const a = views[Math.max(0, (next < 0 ? views.length : next) - 1)];
-    const k = b.at > a.at ? ease(clamp((at - a.at) / (b.at - a.at), 0, 1)) : 1;
     // Écran vertical : on recule pour garder l'astre entier, sauf en rase-mottes
     const narrow = clamp(1.1 / camera.aspect, 1, 2.1);
-    const far = (v) => v.distance * (v.pres ? 1 : narrow) * body.radius;
-    directionOf(a, body, stop, v1);
-    directionOf(b, body, stop, v2);
-    turn.setFromUnitVectors(v1, v2);
-    offset.copy(v1).applyQuaternion(quat.identity().slerp(turn, k)).multiplyScalar(far(a) * Math.pow(far(b) / far(a), k));
-    const target = (v, out) => (v.cible ? directionOf(v.cible, body, stop, out).multiplyScalar(v.cible.distance * body.radius) : out.set(0, 0, 0));
-    aim.copy(target(a, v1)).lerp(target(b, v2), k);
+    const keys = stop.vues.map((v) => {
+      directionOf(v, body, stop, v1);
+      v2.set(0, 0, 0);
+      if (v.cible) directionOf(v.cible, body, stop, v2).multiplyScalar(v.cible.distance);
+      return [Math.log(v.distance * (v.pres ? 1 : narrow)), v1.x, v1.y, v1.z, v2.x, v2.y, v2.z];
+    });
+    // Une seule courbe d'un bout à l'autre : la caméra ne s'arrête plus à chaque point de vue
+    const [far, x, y, z, cx, cy, cz] = spline(stop.vues.map((v) => v.at), keys, at, sample);
+    offset.set(x, y, z).normalize().multiplyScalar(Math.exp(far) * body.radius);
+    aim.set(cx, cy, cz).multiplyScalar(body.radius);
   }
 
   function locate(body) {
@@ -273,6 +280,7 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
   }
 
   // Une même voix d'un bout à l'autre : un voyage n'est annoncé dans "voix" que lorsqu'il est complet
+  const sample = [];
   const recorded = () => Boolean(catalogue.voix[LANG]?.includes(trip.id));
 
   function narrate(segment) {
@@ -329,7 +337,6 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
     trip.first = first;
     trip.duration = first ? trip.data.croisiere : 13;
     trip.ready = false;
-    if (from?.decor?.ice) from.decor.ice.visible = false;
     if (trip.old && trip.old.mesh !== trip.body.mesh) trip.old.decor?.show(false);
     trip.old = from;
     trip.shownDecor = false;
@@ -354,9 +361,36 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
     trip.start = camera.position.clone().sub(center);
     trip.look = camera.quaternion.clone();
     trip.lift = camera.up.clone();
+    plan();
     narrate(first ? { id: `${trip.id}-depart`, texte: trip.data.depart } : null);
     showTitle(first ? trip.data.titre[LANG] : `${t("Cap sur", "Next stop:")} ${nameOf(stop)}`, first ? trip.data.sous[LANG] : "");
     markSteps();
+  }
+
+  /** Le trajet, calculé au départ : il contourne l'astre quitté, la planète voisine et le Soleil. */
+  function plan() {
+    const { body, stop, start } = trip;
+    viewAt(stop, body, 0);
+    const near = offset.length();
+    const far = start.length();
+    const to = offset.clone().divideScalar(near);
+    const dir = start.clone().divideScalar(far);
+    const swing = new THREE.Quaternion().setFromUnitVectors(dir, to);
+    // La distance diminue en proportion : l'astre grossit d'un bout à l'autre du trajet
+    const base = (m, out) => out.copy(dir)
+      .applyQuaternion(quat.identity().slerp(swing, ease(smoothstep(m, 0.3, 1))))
+      .multiplyScalar(far * Math.pow(near / far, ease(m)));
+    const obstacles = [];
+    const shun = (mesh, r) => obstacles.push({ c: mesh.getWorldPosition(new THREE.Vector3()).sub(center), r });
+    const around = (planet) => planet.visualRadius * (planet.data.features?.rings ? 2.5 : 1.7);
+    obstacles.push({ c: new THREE.Vector3(), r: body.radius * 1.6 });
+    if (trip.from) {
+      shun(trip.from.mesh, trip.from.radius * 1.8);
+      if (trip.from.planet) shun(trip.from.planet.mesh, around(trip.from.planet));
+    }
+    if (body.planet) shun(body.planet.mesh, around(body.planet));
+    if (stop.corps !== "sun") shun(planets()[0].mesh, planets()[0].visualRadius * 2.2);
+    trip.path = planRoute(base, obstacles);
   }
 
   function arrive() {
@@ -406,6 +440,7 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
     showText();
     setPaused(false);
     sound.duck(true);
+    cruise.start(sound.audible());
     travel(Math.max(0, data.arrets.findIndex((s) => s.id === stopId)), true);
   }
 
@@ -415,10 +450,10 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
     if (!trip) return;
     trip.narration?.stop();
     trip.stage.end();
-    if (trip.body.decor?.ice) trip.body.decor.ice.visible = false;
+    cruise.stop();
+    scene.remove(rocks);
     trip.body.decor?.show(false);
     trip.old?.decor?.show(false);
-    if (trip.rings) trip.rings.opacity = 1;
     camera.clearViewOffset();
     showPhoto(null);
     showTitle(null);
@@ -458,6 +493,8 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
     root.classList.remove("hidden");
     $(".voyage-start [data-go]").focus();
   }
+  const cruise = setupCroisiere(root, scene);
+  const rocks = makeRockField();
   button.addEventListener("click", () => choose());
 
   root.addEventListener("click", (e) => {
@@ -487,33 +524,14 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
   }, true);
   document.addEventListener("visibilitychange", () => { if (trip && document.hidden) setPaused(true); });
 
-  /** Le trajet ne traverse ni l'astre quitté, ni la planète voisine, ni le Soleil. */
-  function avoid(position, mesh, radius) {
-    mesh.getWorldPosition(v1);
-    const d = position.distanceTo(v1);
-    if (d < radius && d > 0) position.sub(v1).multiplyScalar(radius / d).add(v1);
-  }
-
   function updateRoute(dt) {
     const { body, stop, first, map } = trip;
     const k = Math.min(1, trip.time / trip.duration);
     viewAt(stop, body, 0);
-    const near = offset.length();
-    const end = v2.copy(offset).divideScalar(near).clone();
     // Vue d'ensemble : on regarde d'abord la carte du système, puis on plonge
     const hold = map ? 0.34 : first ? 0 : 0.1;
     const m = clamp((k - hold) / (1 - hold), 0, 1);
-    const far = trip.start.length();
-    // La distance diminue en proportion : l'astre grossit d'un bout à l'autre du trajet
-    const distance = far * Math.pow(near / far, ease(m));
-    const dir = v1.copy(trip.start).divideScalar(far).clone();
-    turn.setFromUnitVectors(dir, end);
-    camera.position.copy(dir).applyQuaternion(quat.identity().slerp(turn, ease(smoothstep(m, 0.45, 1)))).multiplyScalar(distance).add(center);
-    if (m < 1) {
-      if (trip.from) avoid(camera.position, trip.from.mesh, trip.from.radius * 1.5);
-      if (body.satellite) avoid(camera.position, body.planet.mesh, body.planet.visualRadius * 1.25);
-      if (stop.corps !== "sun") avoid(camera.position, planets()[0].mesh, planets()[0].visualRadius * 2.2);
-    }
+    trip.path(m, camera.position).add(center);
     camera.up.copy(trip.lift).lerp(stop.axe ? axis : UP, smoothstep(m, 0.3, 0.95)).normalize();
     v1.copy(center).addScaledVector(aim, smoothstep(m, 0.8, 1));
     camera.lookAt(v1);
@@ -542,7 +560,6 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
     camera.lookAt(v1.copy(center).add(aim));
     if (trip.time > 6) showTitle(null);
     showPhoto(stop.photos?.findLast((p) => p.at <= progress && progress < (p.fin ?? 1.1)) || null);
-    if (body.decor?.ice) iceField(body, stop, progress);
     if (narration.done && !trip.over) {
       if (trip.index < data.arrets.length - 1) {
         if (trip.time > (trip.leave ||= trip.time + 1.6)) { trip.leave = 0; travel(trip.index + 1); }
@@ -551,20 +568,6 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
         trip.finished = true;
       }
     }
-  }
-
-  // Les blocs des anneaux n'existent qu'autour de la caméra, le temps d'un rase-mottes
-  function iceField(body, stop, progress) {
-    const { ice } = body.decor;
-    const { de, a, azimut, distance } = stop.blocs;
-    const on = progress > de && progress < a;
-    if (on && !ice.visible) {
-      directionOf({ azimut, hauteur: 0 }, body, stop, v1).multiplyScalar(distance * body.radius);
-      ice.position.copy(v1).applyQuaternion(body.mesh.getWorldQuaternion(quat).invert());
-    }
-    ice.visible = on;
-    trip.rings = body.planet.ringsMesh.material;
-    trip.rings.opacity = lerp(1, 0.28, smoothstep(progress, de, de + 0.06) * (1 - smoothstep(progress, a - 0.06, a)));
   }
 
   return {
@@ -590,6 +593,16 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
       const now = steps.children[trip.index];
       const done = trip.phase === "arret" ? trip.narration?.progress ?? 0 : 0;
       if (Math.abs(done - (trip.filled ?? -1)) > 0.004) { trip.filled = done; now?.style.setProperty("--fait", done.toFixed(3)); }
+      const route = trip.phase === "route";
+      const k = route ? trip.time / trip.duration : 0;
+      cruise.update(step, camera, {
+        moving: route ? smoothstep(k, 0.02, 0.22) * (1 - smoothstep(k, 0.62, 1)) : 0,
+        name: nameOf(trip.stop), distance: camera.position.distanceTo(center), audible: sound.audible(), paused,
+      });
+      // Autour des mondes de la ceinture, les petits corps passent au premier plan
+      const belt = /^(kuiper|pluto)/.test(trip.stop.corps) && (!route || k > 0.82);
+      if (belt !== Boolean(rocks.parent)) belt ? scene.add(rocks) : scene.remove(rocks);
+      if (belt) rocks.userData.update(step, camera, center, trip.body.radius);
       if (Math.abs(camera.fov - 48) > 0.1) { camera.fov = 48; camera.updateProjectionMatrix(); }
       // Le lieu visité est cadré à côté de la photo et des sous-titres
       const wide = camera.aspect > 1;
