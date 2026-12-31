@@ -1,6 +1,6 @@
 [
  {
-  "version": "3.45",
+  "version": "3.46",
   "date": "2026-12-31",
   "fr": {
    "title": "Un démarrage plus léger",
@@ -18,6 +18,26 @@
     "A planet's moons, rings and detailed maps arrive when you target it or fly close to it.",
     "During lift-off, Earth and the Moon get ready in high definition.",
     "On your next visit, the browser reuses the images and code it already has."
+   ]
+  }
+ },
+ {
+  "version": "3.45",
+  "date": "2026-12-31",
+  "fr": {
+   "title": "Plus facile à trouver",
+   "items": [
+    "L'accueil s'annonce comme ce qu'il est : un simulateur 3D du système solaire et de l'univers.",
+    "Les fiches « Découvrir » ont des titres plus parlants.",
+    "Une fiche renvoie maintenant vers les articles du blog qui en parlent."
+   ]
+  },
+  "en": {
+   "title": "Easier to find",
+   "items": [
+    "The home page now says what it is: a 3D simulator of the solar system and the universe.",
+    "Explore pages have more descriptive titles.",
+    "An Explore page now links to the blog articles about it."
    ]
   }
  },

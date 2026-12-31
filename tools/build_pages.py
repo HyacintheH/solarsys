@@ -3,7 +3,7 @@ Appelé par build_blog.py. Une fiche manquante arrête la construction."""
 import html, json, os, re, shutil
 
 import menu
-from build_blog import SITE, fail, markdown, write
+from build_blog import SITE, breadcrumb, fail, ld, markdown, write
 
 ROOT = {"fr": "decouvrir", "en": "en/explore"}
 NASA = "https://images-assets.nasa.gov/image/{0}/{0}~{1}.jpg"
@@ -36,6 +36,60 @@ def local(key):
     return path if os.path.exists("." + path) else None
 
 
+# Sous-titre des pages, pour l'onglet et les moteurs de recherche : (français, anglais)
+SUBTITLES = {
+    "mercury": ("la plus petite planète", "the smallest planet"),
+    "venus": ("la jumelle infernale de la Terre", "Earth's infernal twin"),
+    "earth": ("vue de l'espace", "seen from space"),
+    "mars": ("la planète rouge", "the Red Planet"),
+    "jupiter": ("la planète géante", "the giant planet"),
+    "saturn": ("la planète aux anneaux", "the ringed planet"),
+    "uranus": ("la géante couchée", "the tilted giant"),
+    "neptune": ("la planète la plus lointaine", "the farthest planet"),
+    "pluto": ("la planète naine", "the dwarf planet"),
+    "lagrange-l2": ("le poste d'observation de Webb", "Webb's lookout"),
+    "voyager-1": ("la sonde la plus lointaine", "the farthest probe"),
+    "orion-nebula": ("pouponnière d'étoiles", "a stellar nursery"),
+    "pillars-of-creation": ("dans la nébuleuse de l'Aigle", "in the Eagle Nebula"),
+    "carina-nebula": ("les Falaises cosmiques", "the Cosmic Cliffs"),
+    "milky-way-core": ("Sagittarius A*", "Sagittarius A*"),
+    "large-magellanic-cloud": ("la galaxie voisine", "a neighbouring galaxy"),
+    "andromeda": ("notre grande voisine", "our big neighbour"),
+    "fornax-a": ("galaxie des collisions", "a galaxy shaped by collisions"),
+    "deep-field": ("l'univers lointain", "the distant universe"),
+    "halley": ("retour en 2061", "returning in 2061"),
+    "proxima": ("l'étoile la plus proche", "the nearest star"),
+    "trappist-1": ("sept planètes rocheuses", "seven rocky planets"),
+    "kepler-90": ("système à huit planètes", "an eight-planet system"),
+    "hd-100546": ("une planète géante", "a giant planet"),
+    "crab-nebula": ("reste de supernova", "a supernova remnant"),
+    "m87-black-hole": ("le premier photographié", "the first ever imaged"),
+    "epsilon-eridani": ("une naine orange", "an orange dwarf"),
+    "sirius": ("l'étoile la plus brillante", "the brightest star"),
+    "blue-dwarf": ("l'étoile de demain", "a star of the far future"),
+    "luhman-16": ("deux naines brunes", "two brown dwarfs"),
+    "kapteyn": ("une sous-naine rouge", "a red subdwarf"),
+    "alcyone": ("géante bleue des Pléiades", "blue giant of the Pleiades"),
+    "aldebaran": ("géante rouge du Taureau", "red giant in Taurus"),
+    "rigel": ("supergéante bleue d'Orion", "Orion's blue supergiant"),
+    "betelgeuse": ("supergéante rouge d'Orion", "Orion's red supergiant"),
+    "vy-canis-majoris": ("une hypergéante rouge", "a red hypergiant"),
+    "gamma-velorum": ("étoile Wolf-Rayet", "a Wolf-Rayet star"),
+    "rx-j1856": ("étoile à neutrons", "a neutron star"),
+    "psr-b1257": ("un pulsar et ses planètes", "a pulsar and its planets"),
+    "sgr-1806-20": ("un magnétar", "a magnetar"),
+    "cygnus-x-1": ("trou noir stellaire", "a stellar black hole"),
+    "hess-j1731": ("une étoile à quarks ?", "a quark star?"),
+    "ton-618": ("un géant au cœur d'un quasar", "a giant inside a quasar"),
+}
+
+
+def heading(lang, key, name):
+    if lang == "fr":
+        return f"{name} en 3D : {SUBTITLES[key][0]}"
+    return f"{name} in 3D: {SUBTITLES[key][1]}"
+
+
 NASA_URL = "https://science.nasa.gov/"
 MORE = {
     **{p: f"{p}/" for p in ("mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune")},
@@ -44,10 +98,10 @@ MORE = {
 TEXT = {
     "fr": {"title": "Découvrir", "intro": "Planètes, nébuleuses, galaxies et curiosités : chaque fiche se visite ensuite en vaisseau.",
            "planets": "Le système solaire", "stars": "Les étoiles, type par type", "far": "Plus loin dans l'Univers", "all": "← Toutes les fiches",
-           "go": "🚀 Y aller en vaisseau", "credit": "Image : NASA", "view": "Vue du simulateur SolarSys", "more": "Pour aller plus loin", "other": "English"},
+           "go": "🚀 Y aller en vaisseau", "news": "Sur le blog", "credit": "Image : NASA", "view": "Vue du simulateur SolarSys", "more": "Pour aller plus loin", "other": "English"},
     "en": {"title": "Explore", "intro": "Planets, nebulae, galaxies and curiosities: every page can then be visited by spaceship.",
            "planets": "The solar system", "stars": "Stars, type by type", "far": "Farther into the universe", "all": "← All pages",
-           "go": "🚀 Fly there", "credit": "Image: NASA", "view": "View from the SolarSys simulator", "more": "Learn more", "other": "Français"},
+           "go": "🚀 Fly there", "news": "On the blog", "credit": "Image: NASA", "view": "View from the SolarSys simulator", "more": "Learn more", "other": "Français"},
 }
 
 
@@ -68,7 +122,7 @@ def load(lang):
     return pages
 
 
-def page(lang, title, description, path, alternate, image, content):
+def page(lang, title, description, path, alternate, image, content, data=""):
     t = TEXT[lang]
     other = "en" if lang == "fr" else "fr"
     links = "".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{p}">'
@@ -86,6 +140,7 @@ def page(lang, title, description, path, alternate, image, content):
 <meta property="og:url" content="{SITE}{path}">
 <meta property="og:image" content="{image}">
 <meta name="twitter:card" content="summary_large_image">
+{data}
 <link rel="canonical" href="{SITE}{path}">
 {links}
 <link rel="icon" href="/favicon.ico">
@@ -120,13 +175,13 @@ def card(path, key, f):
             f'<p>{html.escape(f["description"])}</p></div></article>')
 
 
-def build():
+def build(posts=()):
     """Écrit les pages et renvoie leurs adresses pour le sitemap."""
     planets, far, stars = ids()
     every = planets + stars + far
     data = {lang: load(lang) for lang in ROOT}
     for lang, pages in data.items():
-        missing = (set(every) - set(pages)) | (set(every) - set(IMAGES))
+        missing = (set(every) - set(pages)) | (set(every) - set(IMAGES)) | (set(every) - set(SUBTITLES))
         if missing:
             fail(f"fiches {lang} : manquantes {sorted(missing)}")
         shutil.rmtree(ROOT[lang], ignore_errors=True)
@@ -146,10 +201,15 @@ def build():
                        f'<figure><img src="{image.removeprefix(SITE)}" alt="{html.escape(f["name"])}"><figcaption>{t["credit"] if IMAGES[key] else t["view"] if local(key) else "SolarSys"}</figcaption></figure>\n'
                        f'{markdown(f["body"])}\n<p><a class="cta" href="{home}?goto={key}">{t["go"]}</a></p>'
                        f'<ul>{near}</ul>')
+            news = "".join(f'<li><a href="/{"en/blog" if lang == "en" else "blog"}/{a["slug"]}/">{html.escape(a["title"])}</a></li>'
+                           for a in reversed(posts) if a["lang"] == lang and a["goto"].split(":")[0] == key)
+            if news:
+                content += f'<h2>{t["news"]}</h2><ul>{news}</ul>'
             if key in MORE:
                 content += f'<p class="source">{t["more"]} : <a href="{NASA_URL}{MORE[key]}" rel="noopener">NASA Science</a></p>'
-            write(f".{path}index.html", page(lang, f["name"], f["description"], path,
-                                             f"/{ROOT[other]}/{data[other][key]['slug']}/", image, content))
+            trail = ld(breadcrumb(("SolarSys", home), (t["title"], f"/{ROOT[lang]}/"), (f["name"], path)))
+            write(f".{path}index.html", page(lang, heading(lang, key, f["name"]), f["description"], path,
+                                             f"/{ROOT[other]}/{data[other][key]['slug']}/", image, content, trail))
             urls.append(path)
         path = f"/{ROOT[lang]}/"
         sections = "".join(

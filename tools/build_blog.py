@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Construit le blog (blog/ et en/blog/) depuis content/blog/AAAA-MM-JJ-slug.{fr,en}.md.
 Toute erreur arrête la construction : rien n'est publié. Aucune dépendance."""
-import datetime, glob, html, json, os, re, shutil, sys, urllib.request
+import datetime, glob, html, json, os, re, shutil, sys, time, urllib.error, urllib.request
 
 import menu
 
@@ -28,6 +28,24 @@ def targets():
         if "planets" in d:
             known |= {f"{d['id']}:star"} | {f"{d['id']}:{p['letter']}" for p in d["planets"]}
     return known
+
+
+def check_image(name, url):
+    """Arrête la construction si l'image n'existe pas. Un serveur saturé ou en panne passagère
+    (429, 5xx, réseau) ne prouve rien : on réessaie, puis on continue avec un avertissement."""
+    for attempt in range(3):
+        try:
+            urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=20)
+            return
+        except urllib.error.HTTPError as error:
+            if error.code != 429 and error.code < 500:
+                fail(f"{name} : image introuvable ({error})")
+            last = error
+        except OSError as error:
+            last = error
+        if attempt < 2:
+            time.sleep(2 * (attempt + 1))
+    print(f"ATTENTION blog : {name} : image non vérifiée ({last})")
 
 
 def parse(path, known):
@@ -62,10 +80,7 @@ def parse(path, known):
             if not os.path.exists(meta["image"][len(SITE) + 1:]):
                 fail(f"{name} : image absente du dépôt")
         elif os.environ.get("NETLIFY"):
-            try:
-                urllib.request.urlopen(urllib.request.Request(meta["image"], method="HEAD"), timeout=20)
-            except Exception as error:
-                fail(f"{name} : image introuvable ({error})")
+            check_image(name, meta["image"])
     meta.update(date=date, slug=slug, lang=lang, body=parts[2].strip(), draft=meta.get("draft") == "true")
     return meta
 
@@ -107,7 +122,19 @@ def markdown(body, lang="fr"):
     return "\n".join(out)
 
 
-def page(lang, title, description, path, other, content, draft=False, image=None):
+def ld(*items):
+    """Bloc de données structurées (schema.org)."""
+    data = json.dumps({"@context": "https://schema.org", "@graph": items}, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{data}</script>'
+
+
+def breadcrumb(*steps):
+    """Fil d'Ariane : couples (nom, chemin)."""
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": name, "item": SITE + path} for i, (name, path) in enumerate(steps, 1)]}
+
+
+def page(lang, title, description, path, other, content, draft=False, image=None, data=""):
     t = TEXT[lang]
     extra = '<meta name="robots" content="noindex">' if draft else "".join(
         [f'<link rel="canonical" href="{SITE}{path}">', f'<meta property="og:url" content="{SITE}{path}">']
@@ -125,6 +152,7 @@ def page(lang, title, description, path, other, content, draft=False, image=None
 {extra}
 <meta property="og:image" content="{html.escape(image or SITE + '/img/share.jpg')}">
 <meta name="twitter:card" content="summary_large_image">
+{data}
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <script src="/js/theme.js"></script>
@@ -193,8 +221,14 @@ def main():
                        f'<time datetime="{post["date"]}">{post["date"]}</time>{figure}\n{markdown(post["body"], lang)}\n'
                        f'<p><a class="cta" href="{sim}">{t["go"]}</a></p>'
                        f'<p class="source">{t["source"]} : <a href="{html.escape(post["source_url"])}" rel="noopener">{html.escape(post["source_name"])}</a></p>')
+            data = "" if post["draft"] else ld(
+                {"@type": "BlogPosting", "headline": post["title"], "description": post["description"],
+                 "datePublished": post["date"], "inLanguage": lang, "url": SITE + path, "mainEntityOfPage": SITE + path,
+                 "image": post.get("image") or SITE + "/img/share.jpg",
+                 "author": {"@type": "Organization", "name": "SolarSys", "url": SITE + "/"}},
+                breadcrumb(("SolarSys", "/en/" if lang == "en" else "/"), (t["title"], f"/{t['root']}/"), (post["title"], path)))
             write(f".{path}index.html", page(lang, post["title"], post["description"], path,
-                                             f"/{TEXT[other_lang]['root']}/{post['slug']}/", content, post["draft"], post.get("image")))
+                                             f"/{TEXT[other_lang]['root']}/{post['slug']}/", content, post["draft"], post.get("image"), data))
         for draft, folder in ((False, ""), (True, "brouillons/")):
             items = "".join(card(t["root"], p) for p in ordered if p["draft"] == draft) or f'<p>{t["empty"]}</p>'
             path = f"/{t['root']}/{folder}"
@@ -206,7 +240,7 @@ def main():
         urls += ["/blog/", "/en/blog/"]
         urls += [f"/{t['root']}/{slug}/" for _, slug in published for t in TEXT.values()]
     import build_pages
-    urls += build_pages.build()
+    urls += build_pages.build([p for p in posts if not p["draft"] and (p["date"], p["slug"]) in published])
     # lastmod seulement là où la date est certaine : les articles
     dates = {f"/{t['root']}/{slug}/": date for date, slug in published for t in TEXT.values()}
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
