@@ -15,7 +15,7 @@ Quand **tous** les fichiers d'un voyage sont là dans une langue, ajouter le voy
 
 | Voyage | Français | Anglais |
 |---|---|---|
-| Planètes | complet | à faire (départ et Mercure générés, non conservés) |
+| Planètes | complet | départ et Mercure faits |
 | Saturne | complet | à faire |
 | Jupiter | départ seulement | à faire |
 | Kuiper | à faire | à faire |
