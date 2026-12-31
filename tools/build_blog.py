@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Construit le blog (blog/ et en/blog/) depuis content/blog/AAAA-MM-JJ-slug.{fr,en}.md.
 Toute erreur arrête la construction : rien n'est publié. Aucune dépendance."""
-import datetime, glob, html, json, os, re, shutil, sys, urllib.request
+import datetime, glob, html, json, os, re, shutil, sys, time, urllib.error, urllib.request
 
 import menu
 
@@ -28,6 +28,24 @@ def targets():
         if "planets" in d:
             known |= {f"{d['id']}:star"} | {f"{d['id']}:{p['letter']}" for p in d["planets"]}
     return known
+
+
+def check_image(name, url):
+    """Arrête la construction si l'image n'existe pas. Un serveur saturé ou en panne passagère
+    (429, 5xx, réseau) ne prouve rien : on réessaie, puis on continue avec un avertissement."""
+    for attempt in range(3):
+        try:
+            urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=20)
+            return
+        except urllib.error.HTTPError as error:
+            if error.code != 429 and error.code < 500:
+                fail(f"{name} : image introuvable ({error})")
+            last = error
+        except OSError as error:
+            last = error
+        if attempt < 2:
+            time.sleep(2 * (attempt + 1))
+    print(f"ATTENTION blog : {name} : image non vérifiée ({last})")
 
 
 def parse(path, known):
@@ -62,10 +80,7 @@ def parse(path, known):
             if not os.path.exists(meta["image"][len(SITE) + 1:]):
                 fail(f"{name} : image absente du dépôt")
         elif os.environ.get("NETLIFY"):
-            try:
-                urllib.request.urlopen(urllib.request.Request(meta["image"], method="HEAD"), timeout=20)
-            except Exception as error:
-                fail(f"{name} : image introuvable ({error})")
+            check_image(name, meta["image"])
     meta.update(date=date, slug=slug, lang=lang, body=parts[2].strip(), draft=meta.get("draft") == "true")
     return meta
 
