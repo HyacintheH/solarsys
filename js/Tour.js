@@ -28,6 +28,7 @@ const STEPS = [
   ["#speed-controls", t("Le temps", "Time"), t("À x1, une seconde vaut une heure. Accélère pour voir tourner les planètes.", "At x1, one second is one hour. Speed it up to watch the planets move.")],
   ["#btn-pause", "Pause", t("Fige les astres ; le vaisseau, lui, vole toujours.", "Freezes planets and moons; your ship keeps flying.")],
   ["#btn-view", t("L'affichage", "Display"), t("Noms, orbites, ou plus rien du tout pour une belle photo.", "Names, orbits, or nothing at all for a clean picture.")],
+  ["#btn-voyage", t("Voyages commentés", "Guided journeys"), t("Le pilote automatique t'emmène, une voix raconte : les planètes, les lunes de Saturne et de Jupiter, la ceinture de Kuiper.", "The autopilot takes you along while a voice tells the story: the planets, the moons of Saturn and Jupiter, the Kuiper Belt.")],
   ["#btn-share", t("Partager", "Share"), t("Un lien vers l'endroit où tu es, avec ou sans le décollage.", "A link to where you are, with or without the lift-off.")],
   ["#btn-radio", t("Allô la Terre ?", "Hello Earth?"), t("Envoie un message et vois combien de temps il met à arriver.", "Send a message and see how long it takes to get there.")],
   ["#btn-cow", t("Où est Marguerite ?", "Where is Marguerite?"), t("Une vache s'est perdue dans l'espace. Suis les indices.", "A cow is lost in space. Follow the clues.")],

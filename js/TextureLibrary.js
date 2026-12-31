@@ -38,6 +38,19 @@ const HAS_SMALL = new Set([
   "skybox",
   "sun",
   "terrain",
+  "voyages/callisto",
+  "voyages/charon",
+  "voyages/dione",
+  "voyages/enceladus",
+  "voyages/europa",
+  "voyages/ganymede",
+  "voyages/iapetus",
+  "voyages/io",
+  "voyages/mimas",
+  "voyages/pluto",
+  "voyages/rhea",
+  "voyages/tethys",
+  "voyages/titan",
 ]);
 
 // Images dont cette visite n'aura pas besoin (le décor normand lors d'une arrivée directe)
@@ -69,7 +82,7 @@ function fetchTexture(name) {
   if (skipped.has(name)) return Promise.resolve(null);
   if (!cache.has(name)) {
     const url = `img/gen/${SMALL_DEVICE && HAS_SMALL.has(name) ? "sm/" : ""}${name}.webp`;
-    const load = name.startsWith("planets/") ? decodeAside(url).catch(() => loader.loadAsync(url)) : loader.loadAsync(url);
+    const load = /^(planets|voyages)\//.test(name) ? decodeAside(url).catch(() => loader.loadAsync(url)) : loader.loadAsync(url);
     cache.set(name, load.catch(() => null));
   }
   return cache.get(name);

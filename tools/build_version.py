@@ -46,7 +46,8 @@ def offline(out):
     """Ce que le simulateur installé télécharge pour voler sans réseau (js/HorsLigne.js)."""
     gen = pathlib.Path("img/gen")
     small = {f.relative_to(gen / "sm") for f in (gen / "sm").rglob("*.webp")}
-    big = [f for f in gen.rglob("*.webp") if gen / "sm" not in f.parents]
+    # Les cartes des voyages commentés (10 Mo) ne sont gardées qu'après une visite
+    big = [f for f in gen.rglob("*.webp") if gen / "sm" not in f.parents and f.parent.name not in ("voyages", "kuiper")]
     text = "".join(f.read_text(encoding="utf-8") for f in [*pathlib.Path("js").glob("*.js"), pathlib.Path("data/planets.json")])
     # Anciennes cartes encore en service, sans les replis des images de img/gen/
     old = [pathlib.Path("img/planisphere") / n for n in ("uranusringcolour.jpg", "uranusringtrans.gif", "plutobump.webp", "earthspec1k.webp")]

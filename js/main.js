@@ -15,7 +15,7 @@ import { setupMobile } from "./Mobile.js";
 import { setupRadio } from "./Radio.js";
 import { setupMarguerite } from "./Marguerite.js";
 import { setupPostcard } from "./Postcard.js";
-import { setupCarnet } from "./Carnet.js";
+import { setupCarnet, stamp } from "./Carnet.js";
 import { setupRealScale } from "./RealScale.js";
 import { setupAges } from "./Ages.js";
 import { setupBlackHole } from "./BlackHole.js";
@@ -36,6 +36,7 @@ import { createGamepad } from "./Gamepad.js";
 import { setupTour } from "./Tour.js";
 import { setupCourse } from "./Course.js";
 import { setupVoyage } from "./Voyage.js";
+import { createBelt } from "./Kuiper.js";
 import { UA, directionCeleste, enUnites, kmParUnite, chezEtoile, etoileDe, distanceKm, formatKm, formatVitesse } from "./Echelle.js";
 
 // --- CONFIGURATION ---
@@ -280,11 +281,13 @@ async function init() {
       camera,
       ship: spaceship,
       planets: () => planetObjects,
+      distractions: () => [deepSpace.heliopauseGroup, ...deepSpace.poiObjects.map((p) => p.mesh)],
       sound: {
         audible: () => !launchAudio.muted,
         unlock: () => { if (!launchAudio.muted) launchAudio.unlock(); },
         duck: (on) => launchAudio.ship?.duck(on),
       },
+      onFinish: (id) => stamp(`voyage-${id}`),
       prepare: () => {
         setCameraMode("pilot");
         orbit.stop();
@@ -565,10 +568,12 @@ function makeBelt(count, innerAu, outerAu, thickness, color, opacity) {
 
 function createMainAsteroidBelt() {
   mainAsteroidBelt = makeBelt(6000, 2.1, 3.4, 0.16, 0xcdbfa8, 0.4);
+  mainAsteroidBelt.name = "astéroïdes";
 }
 
 function createKuiperBelt() {
-  kuiperBelt = makeBelt(9000, 30, 50, 0.14, 0x9fb6d0, 0.35);
+  kuiperBelt = createBelt(window.matchMedia("(pointer: coarse)").matches ? 9000 : 22000);
+  scene.add(kuiperBelt);
 }
 
 function createLabels() {
@@ -691,10 +696,11 @@ function followSky() {
 const glareView = new THREE.Vector3();
 const glareAim = new THREE.Vector3();
 /** Chez une autre étoile, c'est elle qui éclaire ; très loin de toute étoile, la lumière baisse. */
-function placeSunlight() {
+function placeSunlight(guided = false) {
   const light = planetObjects[0]?.sunLight;
   if (!light || !deepSpace) return;
-  const home = deepSpace.poiObjects.find((poi) => poi.bodies && chezEtoile(poi, camera.position, deepSpace.poiObjects));
+  // Pendant un voyage commenté, le Soleil éclaire toujours : Éris est déjà dans la zone d'une autre étoile
+  const home = guided ? null : deepSpace.poiObjects.find((poi) => poi.bodies && chezEtoile(poi, camera.position, deepSpace.poiObjects));
   if (home) light.position.copy(home.mesh.position);
   else light.position.set(0, 0, 0);
   // Face à une étoile éblouissante, l'œil s'adapte : sans cela, son reflet brûle les ailes du vaisseau
@@ -1717,11 +1723,10 @@ function animate() {
   // Voyage commenté : il tient la caméra, le temps tourne au ralenti
   if (voyage?.active) {
     if (!isPaused) advanceTime(dt * voyage.timeFactor);
-    planetObjects.forEach((p) => p.requestDetail(camera.position, false));
     voyage.update(dt);
     if (bloomPass) bloomPass.strength = 0.3;
     followSky();
-    placeSunlight();
+    placeSunlight(true);
     planetObjects.forEach((p) => p.updateView(camera));
     composer.render();
     return;
