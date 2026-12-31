@@ -19,14 +19,14 @@
 	<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 	<link rel="alternate" hreflang="fr" href="https://solarsys.netlify.app/">
 	<link rel="alternate" hreflang="en" href="https://solarsys.netlify.app/en/">
-	<title>SolarSys | Simulateur 3D du système solaire et de l'univers</title>
+	<meta name="robots" content="noindex"><title>SolarSys | Simulateur 3D du système solaire et de l'univers</title>
 	<script>
 		// Accueil (et non lien direct vers une destination) : son image de fond part en premier
 		if (!/[?&](skip|goto|galaxy|voyage|launch)\b/.test(location.search)) {
 			document.documentElement.classList.add("accueil");
 			var fond = document.createElement("link");
 			fond.rel = "preload"; fond.as = "image"; fond.fetchPriority = "high";
-			fond.href = "/img/accueil/fond-" + (matchMedia("(orientation: portrait)").matches ? "portrait" : "paysage") + ".webp";
+			fond.href = "img/accueil/fond-" + (matchMedia("(orientation: portrait)").matches ? "portrait" : "paysage") + ".webp";
 			document.head.appendChild(fond);
 		}
 	</script>
@@ -62,14 +62,14 @@
 	<script type="importmap">
     {
         "imports": {
-            "three": "/vendor/three-0.160.0/build/three.module.min.js",
-            "three/addons/": "/vendor/three-0.160.0/addons/"
+            "three": "./vendor/three-0.160.0/build/three.module.min.js",
+            "three/addons/": "./vendor/three-0.160.0/addons/"
         }
     }
     </script>
 
 <script data-goatcounter="https://solarsys.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-	<link rel="modulepreload" href="/vendor/three-0.160.0/build/three.module.min.js">
+	<link rel="modulepreload" href="./vendor/three-0.160.0/build/three.module.min.js">
 	<link rel="modulepreload" href="js/main.js">
 	<link rel="modulepreload" href="js/LaunchSequence.js">
 	<link rel="modulepreload" href="js/LaunchDecor.js">
