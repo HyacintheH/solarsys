@@ -130,6 +130,12 @@ export class ShipAudio {
     if (this.musicState === "playing") this.musicGain.gain.setTargetAtTime(on ? VOLUME.music : 0, this.ctx.currentTime, 0.2);
   }
 
+  /** La musique s'efface derrière la voix d'un voyage commenté. */
+  duck(on) {
+    this.ducked = on;
+    if (this.musicState === "playing" && !this.musicOff) this.musicGain.gain.setTargetAtTime(VOLUME.music * (on ? 0.25 : 1), this.ctx.currentTime, 0.6);
+  }
+
   startMusic() {
     this.wantsMusic = true;
     if (this.musicOff) return;
@@ -143,7 +149,7 @@ export class ShipAudio {
     src.loopEnd = LOOP_START + LOOP_LENGTH;
     src.connect(this.musicGain);
     src.start(0, LOOP_START);
-    this.musicGain.gain.setTargetAtTime(VOLUME.music, this.ctx.currentTime, 2);
+    this.musicGain.gain.setTargetAtTime(VOLUME.music * (this.ducked ? 0.25 : 1), this.ctx.currentTime, 2);
   }
 
   // --- BRIQUES SONORES ---
@@ -313,7 +319,7 @@ export class ShipAudio {
     smooth(this.tunnelGain.gain, warp === "tunnel" ? 0.3 : 0, warp === "tunnel" ? 0.12 : 0.2);
     // La musique s'efface pendant le saut
     if (this.musicState === "playing" && !this.musicOff && !!warp !== !!this.prev.warp) {
-      smooth(this.musicGain.gain, warp ? VOLUME.music * 0.35 : VOLUME.music, warp ? 0.3 : 1.2);
+      smooth(this.musicGain.gain, (warp ? 0.35 : this.ducked ? 0.25 : 1) * VOLUME.music, warp ? 0.3 : 1.2);
     }
 
     const { prev } = this;

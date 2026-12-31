@@ -23,7 +23,7 @@
 	<title>SolarSys | 3D Solar System Simulator and Universe Explorer</title>
 	<script>
 		// Accueil (et non lien direct vers une destination) : son image de fond part en premier
-		if (!/[?&](skip|goto|galaxy|launch)\b/.test(location.search)) {
+		if (!/[?&](skip|goto|galaxy|voyage|launch)\b/.test(location.search)) {
 			document.documentElement.classList.add("accueil");
 			var fond = document.createElement("link");
 			fond.rel = "preload"; fond.as = "image"; fond.fetchPriority = "high";

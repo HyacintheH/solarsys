@@ -33,12 +33,12 @@ intéressant provoque un arrêt avec photos et explications. Nom de travail « V
 - [ ] Rien ne se télécharge avant le départ d'un voyage ; ensuite, seulement l'arrêt suivant, dans la langue choisie.
 
 ### Étape 1 : prototype complet sur Encelade (décide de la suite)
-- [ ] `js/Voyage.js` : enchaîner départ, croisière, approche, arrêt, reprise ; trajet lu dans `data/voyages.json`.
-- [ ] Croisière à durée choisie par trajet (et non à vitesse constante : les distances sont réelles), en contournant les astres et les anneaux.
-- [ ] Ralentir le temps à l'arrêt, puis rétablir la vitesse choisie par le visiteur.
-- [ ] Encelade en haute définition : mosaïque Cassini, relief, sphère plus fine, geysers du pôle Sud à contre-jour.
-- [ ] Voix FR et EN d'un arrêt, sous-titres, musique baissée pendant la parole.
-- [ ] Diaporama de 3 à 5 photos calé sur la voix, avec crédits.
+- [x] `js/Voyage.js` : départ, croisière, arrêt ; trajet lu dans `data/voyages.json`. Essai : `?voyage=encelade` (pas encore de bouton).
+- [x] Croisière à durée choisie (32 s), Saturne derrière la lune à l'arrivée.
+- [x] Temps ralenti pendant le voyage.
+- [ ] Encelade en haute définition : sphère fine, fractures et geysers faits. Reste la mosaïque Cassini (`tools/textures_voyages.py`), puis caler les fractures dessus.
+- [ ] Voix FR et EN : sous-titres et musique baissée faits ; générer les 4 fichiers (`docs/voix.md`). En attendant, la voix du navigateur.
+- [ ] Diaporama de 5 photos en place ; à vérifier en conditions réelles (serveur de la NASA injoignable pendant les essais).
 - [ ] Mesurer la fluidité et le poids, sur ordinateur et sur téléphone. Valider le rendu et la voix avant de continuer.
 
 ### Étape 2 : lecteur et commandes

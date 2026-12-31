@@ -35,6 +35,7 @@ import { createQuality } from "./Qualite.js";
 import { createGamepad } from "./Gamepad.js";
 import { setupTour } from "./Tour.js";
 import { setupCourse } from "./Course.js";
+import { setupVoyage } from "./Voyage.js";
 import { UA, directionCeleste, enUnites, kmParUnite, chezEtoile, etoileDe, distanceKm, formatKm, formatVitesse } from "./Echelle.js";
 
 // --- CONFIGURATION ---
@@ -84,6 +85,7 @@ let quality = null;
 let quietUntil = Infinity; // le chargement ralentit tout : la fluidité ne se mesure qu'après
 let tour = null;
 let course = null;
+let voyage = null;
 let destinationsData = { telescopes: {}, destinations: [] };
 
 let cameraMode = "pilot"; // "pilot" (vaisseau) | "orbit" (caméra libre SolarSys)
@@ -117,7 +119,7 @@ const SCALING_SYSTEM = { radius: enUnites, distance: enUnites };
 
 // Arrivée directe dans le simulateur, sans le décollage : ?skip=1, ?goto=saturn ou ?galaxy=dune
 const ARRIVAL = new URLSearchParams(window.location.search);
-const DIRECT = ["skip", "goto", "galaxy"].some((key) => ARRIVAL.has(key));
+const DIRECT = ["skip", "goto", "galaxy", "voyage"].some((key) => ARRIVAL.has(key));
 
 // Ce qu'on voit au sol, attendu avant de remplacer l'image d'accueil par la vraie scène
 const LAUNCH_DECOR = ["horizon", "trees-atlas", "pad-concrete", "colombage", "terrain", "grass", "cloud-1", "cloud-2", "cloud-3", "cloud-4"];
@@ -273,6 +275,37 @@ async function init() {
     cockpit = setupCockpit({ camera, ship: spaceship, container: document.getElementById("world"), onChange: onWindowResize });
     setupShare(getExploreContext());
     course = setupCourse({ ship: spaceship, find: destinationOf, begin: beginCourse });
+    voyage = setupVoyage({
+      scene,
+      camera,
+      ship: spaceship,
+      planets: () => planetObjects,
+      sound: {
+        audible: () => !launchAudio.muted,
+        unlock: () => { if (!launchAudio.muted) launchAudio.unlock(); },
+        duck: (on) => launchAudio.ship?.duck(on),
+      },
+      prepare: () => {
+        setCameraMode("pilot");
+        orbit.stop();
+        spaceship.course?.release();
+        spaceship.velocity.set(0, 0, 0);
+        neighbour.last.clear();
+        focusedPlanet = null;
+        atmosphere.reset();
+        document.body.classList.add("voyage");
+        onWindowResize(); // le menu s'efface : l'image prend toute la largeur
+      },
+      restore: (from, to) => {
+        document.body.classList.remove("voyage");
+        onWindowResize();
+        spaceship.group.position.copy(from);
+        spaceship.lookAt(to);
+        spaceship._camShipPos = null;
+        spaceship.snapCamera = true;
+        neighbour.last.clear();
+      },
+    });
     tour = setupTour({
       cockpit,
       prepare: () => {
@@ -286,6 +319,7 @@ async function init() {
     if (DIRECT) {
       window.boot?.progress(0.8);
       applyArrival();
+      if (ARRIVAL.has("voyage")) voyage.offer(ARRIVAL.get("voyage"));
       setTimeout(() => window.boot?.done(), 700); // le temps que les textures d'arrivée se posent
     }
   });
@@ -1679,6 +1713,19 @@ function animate() {
 
   cockpit?.update();
   tour?.update(!spaceship.isWarping && !wormhole?.active && !nasaGallery?.isOpen && !document.getElementById("boot") && !document.body.classList.contains("no-ui"));
+
+  // Voyage commenté : il tient la caméra, le temps tourne au ralenti
+  if (voyage?.active) {
+    if (!isPaused) advanceTime(dt * voyage.timeFactor);
+    planetObjects.forEach((p) => p.requestDetail(camera.position, false));
+    voyage.update(dt);
+    if (bloomPass) bloomPass.strength = 0.3;
+    followSky();
+    placeSunlight();
+    planetObjects.forEach((p) => p.updateView(camera));
+    composer.render();
+    return;
+  }
 
   // De l'autre côté du trou de ver, le système solaire attend
   if (wormhole?.active) {
