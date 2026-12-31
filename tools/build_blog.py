@@ -107,7 +107,19 @@ def markdown(body, lang="fr"):
     return "\n".join(out)
 
 
-def page(lang, title, description, path, other, content, draft=False, image=None):
+def ld(*items):
+    """Bloc de données structurées (schema.org)."""
+    data = json.dumps({"@context": "https://schema.org", "@graph": items}, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{data}</script>'
+
+
+def breadcrumb(*steps):
+    """Fil d'Ariane : couples (nom, chemin)."""
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": name, "item": SITE + path} for i, (name, path) in enumerate(steps, 1)]}
+
+
+def page(lang, title, description, path, other, content, draft=False, image=None, data=""):
     t = TEXT[lang]
     extra = '<meta name="robots" content="noindex">' if draft else "".join(
         [f'<link rel="canonical" href="{SITE}{path}">', f'<meta property="og:url" content="{SITE}{path}">']
@@ -125,6 +137,7 @@ def page(lang, title, description, path, other, content, draft=False, image=None
 {extra}
 <meta property="og:image" content="{html.escape(image or SITE + '/img/share.jpg')}">
 <meta name="twitter:card" content="summary_large_image">
+{data}
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <script src="/js/theme.js"></script>
@@ -193,8 +206,14 @@ def main():
                        f'<time datetime="{post["date"]}">{post["date"]}</time>{figure}\n{markdown(post["body"], lang)}\n'
                        f'<p><a class="cta" href="{sim}">{t["go"]}</a></p>'
                        f'<p class="source">{t["source"]} : <a href="{html.escape(post["source_url"])}" rel="noopener">{html.escape(post["source_name"])}</a></p>')
+            data = "" if post["draft"] else ld(
+                {"@type": "BlogPosting", "headline": post["title"], "description": post["description"],
+                 "datePublished": post["date"], "inLanguage": lang, "url": SITE + path, "mainEntityOfPage": SITE + path,
+                 "image": post.get("image") or SITE + "/img/share.jpg",
+                 "author": {"@type": "Organization", "name": "SolarSys", "url": SITE + "/"}},
+                breadcrumb(("SolarSys", "/en/" if lang == "en" else "/"), (t["title"], f"/{t['root']}/"), (post["title"], path)))
             write(f".{path}index.html", page(lang, post["title"], post["description"], path,
-                                             f"/{TEXT[other_lang]['root']}/{post['slug']}/", content, post["draft"], post.get("image")))
+                                             f"/{TEXT[other_lang]['root']}/{post['slug']}/", content, post["draft"], post.get("image"), data))
         for draft, folder in ((False, ""), (True, "brouillons/")):
             items = "".join(card(t["root"], p) for p in ordered if p["draft"] == draft) or f'<p>{t["empty"]}</p>'
             path = f"/{t['root']}/{folder}"
@@ -206,7 +225,7 @@ def main():
         urls += ["/blog/", "/en/blog/"]
         urls += [f"/{t['root']}/{slug}/" for _, slug in published for t in TEXT.values()]
     import build_pages
-    urls += build_pages.build()
+    urls += build_pages.build([p for p in posts if not p["draft"] and (p["date"], p["slug"]) in published])
     # lastmod seulement là où la date est certaine : les articles
     dates = {f"/{t['root']}/{slug}/": date for date, slug in published for t in TEXT.values()}
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

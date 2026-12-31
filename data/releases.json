@@ -1,5 +1,25 @@
 [
  {
+  "version": "3.45",
+  "date": "2026-12-31",
+  "fr": {
+   "title": "Plus facile à trouver",
+   "items": [
+    "L'accueil s'annonce comme ce qu'il est : un simulateur 3D du système solaire et de l'univers.",
+    "Les fiches « Découvrir » ont des titres plus parlants.",
+    "Une fiche renvoie maintenant vers les articles du blog qui en parlent."
+   ]
+  },
+  "en": {
+   "title": "Easier to find",
+   "items": [
+    "The home page now says what it is: a 3D simulator of the solar system and the universe.",
+    "Explore pages have more descriptive titles.",
+    "An Explore page now links to the blog articles about it."
+   ]
+  }
+ },
+ {
   "version": "3.44",
   "date": "2026-12-30",
   "fr": {
