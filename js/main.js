@@ -79,7 +79,7 @@ let wormhole = null;
 let realScale;
 let gamepad = null;
 let quality = null;
-let quietUntil = 6000; // au début le chargement ralentit tout : la fluidité ne se mesure qu'après
+let quietUntil = Infinity; // le chargement ralentit tout : la fluidité ne se mesure qu'après
 let tour = null;
 let course = null;
 let destinationsData = { telescopes: {}, destinations: [] };
@@ -117,13 +117,19 @@ const SCALING_SYSTEM = { radius: enUnites, distance: enUnites };
 const ARRIVAL = new URLSearchParams(window.location.search);
 const DIRECT = ["skip", "goto", "galaxy"].some((key) => ARRIVAL.has(key));
 
-// Le décor normand du décollage, attendu avant de lever le voile
+// Ce qu'on voit au sol, attendu avant de remplacer l'image d'accueil par la vraie scène
 const LAUNCH_DECOR = ["horizon", "trees-atlas", "pad-concrete", "colombage", "terrain", "grass", "cloud-1", "cloud-2", "cloud-3", "cloud-4"];
+const LAUNCH_SHIP = ["hull", "hull-bump", "hull-rough", "heatshield", "heatshield-bump", "stone", "stone-bump"];
 
 function init() {
   const container = document.getElementById("world");
 
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  } catch (error) {
+    window.boot?.fail(); // l'accueil et ses liens restent utilisables
+    throw error;
+  }
   renderer.setSize(container.clientWidth, container.clientHeight);
   quality = createQuality((ratio) => {
     renderer.setPixelRatio(ratio);
@@ -203,19 +209,24 @@ function init() {
   // Événements souris pour orienter le vaisseau en mode pilotage
   setupPilotMouseLook(renderer.domElement);
 
-  // D'abord le décor du départ, derrière la barre de chargement ; ensuite seulement
+  // D'abord le décor du départ, derrière l'image d'accueil ; ensuite seulement
   // les planètes et l'espace profond, pendant que le visiteur découvre la Normandie
   // Arrivée directe : pas de Normandie à préparer, le voile reste jusqu'à destination
   const decor = DIRECT ? Promise.resolve() : preload(
-    LAUNCH_DECOR,
+    [...LAUNCH_DECOR, ...LAUNCH_SHIP],
     (p) => window.boot?.progress(p)
   );
   const patience = new Promise((resolve) => setTimeout(resolve, 9000)); // réseau très lent
   const ready = Promise.race([decor, patience]).then(
-    // deux images dessinées avant de lever le voile
+    // deux images dessinées avant de prendre le relais de l'image d'accueil
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   );
-  if (!DIRECT) ready.then(() => window.boot?.done());
+  ready.then(() => {
+    quietUntil = performance.now() + 4000;
+    if (DIRECT) return;
+    window.boot?.done();
+    launchSequence.takeOver(window.boot?.choice);
+  });
 
   ready.then(() => Promise.all([loadPlanets(), loadDestinations()])).then(() => {
     loadAhead();

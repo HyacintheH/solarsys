@@ -21,6 +21,16 @@
 	<link rel="alternate" hreflang="fr" href="https://solarsys.netlify.app/">
 	<link rel="alternate" hreflang="en" href="https://solarsys.netlify.app/en/">
 	<title>SolarSys | 3D Solar System Simulator and Universe Explorer</title>
+	<script>
+		// Accueil (et non lien direct vers une destination) : son image de fond part en premier
+		if (!/[?&](skip|goto|galaxy|launch)\b/.test(location.search)) {
+			document.documentElement.classList.add("accueil");
+			var fond = document.createElement("link");
+			fond.rel = "preload"; fond.as = "image"; fond.fetchPriority = "high";
+			fond.href = "/img/accueil/fond-" + (matchMedia("(orientation: portrait)").matches ? "portrait" : "paysage") + ".webp";
+			document.head.appendChild(fond);
+		}
+	</script>
 	<meta name="description"
 		content="3D solar system simulator: fly a spaceship among planets, nebulae and galaxies seen by Roman, Webb and Hubble, all the way to the multiverse.">
 	<meta name="author" content="Hyacinthe Hervé">
@@ -66,46 +76,79 @@
 	<link rel="modulepreload" href="js/LaunchDecor.js">
 </head>
 
-<body>
+<body class="launching">
 
-	<!-- Écran de chargement : autonome (styles et script en ligne) pour s'afficher tout de suite -->
-	<div id="boot">
+	<!-- Démarrage : l'accueil et ses liens s'affichent tout de suite, le simulateur se prépare derrière.
+	     Le voile ne sert qu'aux liens directs vers une destination (?goto=, ?skip, ?galaxy). -->
+	<div id="boot" hidden>
 		<style>
 			#boot { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(ellipse at 50% 120%, #3a2a22, #0b1224 55%, #04060f); color: #eef4ff; font: 600 13px/1.4 'Orbitron', system-ui, sans-serif; letter-spacing: 0.12em; transition: opacity 0.5s; }
+			#boot[hidden] { display: none; }
 			#boot.done { opacity: 0; pointer-events: none; }
 			#boot-track { width: min(320px, 70vw); height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
 			#boot-bar { width: 100%; height: 100%; transform-origin: left; transform: scaleX(0.04); background: linear-gradient(90deg, #00d2ff, #ffc36b); transition: transform 0.3s; }
 		</style>
-		<span>Preparing for lift-off…</span>
+		<span>Jumping to your destination…</span>
 		<div id="boot-track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><div id="boot-bar"></div></div>
-		<script>
-			(function () {
-				var box = document.getElementById("boot"), value = 0.04;
-				// Lien partagé vers le simulateur : pas de décollage à annoncer
-				if (/[?&](skip|goto|galaxy)\b/.test(location.search)) {
-					document.body.classList.add("direct");
-					box.querySelector("span").textContent = document.documentElement.lang === "en" ? "Jumping to your destination…" : "Saut vers la destination…";
-				}
-				function set(v) {
-					value = Math.max(value, v);
-					document.getElementById("boot-bar").style.transform = "scaleX(" + value + ")";
-					box.firstElementChild.nextElementSibling.nextElementSibling.setAttribute("aria-valuenow", Math.round(value * 100));
-				}
-				// Pendant que le code arrive, la barre avance doucement jusqu'au tiers
-				var creep = setInterval(function () { set(value + (0.35 - value) * 0.08); }, 150);
-				window.boot = {
-					progress: function (p) { clearInterval(creep); set(0.35 + 0.65 * p); },
-					done: function () {
-						clearInterval(creep); set(1); box.classList.add("done");
-						setTimeout(function () { box.remove(); }, 600);
-					}
-				};
-				// Jamais bloqué : au bout de 20 s on laisse passer
-				setTimeout(function () { if (box.isConnected) window.boot.done(); }, 20000);
-			})();
-		</script>
-		<noscript><style>#boot { display: none; }</style></noscript>
 	</div>
+	<script>
+		(function () {
+			var root = document.documentElement, body = document.body, veil = document.getElementById("boot");
+			var direct = !root.classList.contains("accueil"), en = root.lang === "en", value = 0.04, over = false, picked = null;
+			if (direct) { veil.hidden = false; body.classList.add("direct"); } else { veil.remove(); }
+			// Même règle que js/Mobile.js, dès maintenant : la page ne bouge pas quand le code arrive
+			body.classList.toggle("compact", matchMedia("(max-width: 820px), (max-height: 500px), (pointer: coarse)").matches);
+			var $ = function (id) { return document.getElementById(id); };
+			function set(v) {
+				value = Math.max(value, v);
+				var bar = $(direct ? "boot-bar" : "launch-load-bar"), percent = Math.round(value * 100);
+				if (!bar) return;
+				bar.style.transform = "scaleX(" + value + ")";
+				bar.parentNode.setAttribute("aria-valuenow", percent);
+				if (picked) picked.textContent = (en ? "Getting ready… " : "Préparation… ") + percent + " %";
+			}
+			// Pendant que le code arrive, la barre avance doucement jusqu'au tiers
+			var creep = setInterval(function () { set(value + (0.35 - value) * 0.08); }, 150);
+			window.boot = {
+				choice: null, // bouton touché avant que le simulateur soit prêt : "voice", "mute" ou "skip"
+				voice: null,
+				ctx: null,
+				progress: function (p) { clearInterval(creep); set(0.35 + 0.65 * p); },
+				done: function () {
+					if (over) return;
+					over = true; clearInterval(creep); set(1);
+					if (!direct) return $("launch-overlay").classList.add("ready");
+					veil.classList.add("done");
+					setTimeout(function () { veil.remove(); }, 600);
+				},
+				fail: function () {
+					clearInterval(creep); over = true;
+					if (direct) { veil.querySelector("span").textContent = en ? "This browser cannot display 3D." : "Ce navigateur ne peut pas afficher la 3D."; return; }
+					$("launch-overlay").classList.add("no-3d");
+				}
+			};
+			// Un clic trop tôt n'est pas perdu : le décollage part dès que tout est prêt
+			document.addEventListener("click", function (e) {
+				var id = e.target.closest && (e.target.closest("button") || {}).id;
+				var wanted = { "btn-launch-voice": "voice", "btn-launch-mute": "mute", "btn-skip-launch": "skip" }[id];
+				if (!wanted || over || window.boot.choice) return;
+				window.boot.choice = wanted;
+				picked = $(id); picked.classList.add("picked"); set(value);
+				$("launch-overlay").classList.add("chosen");
+				if (wanted === "skip") return;
+				// Le son n'est permis que pendant le geste du visiteur : on l'ouvre maintenant
+				try {
+					var Ctx = window.AudioContext || window.webkitAudioContext;
+					if (Ctx) { window.boot.ctx = new Ctx(); window.boot.ctx.resume(); }
+					var voice = window.boot.voice = new Audio(en ? "audio/launch-en.mp3" : "audio/launch-fr.mp3");
+					voice.muted = true;
+					voice.play().then(function () { if (!over) { voice.pause(); voice.currentTime = 0; } }).catch(function () {});
+				} catch (error) { /* sans son, on décolle quand même */ }
+			});
+			// Lien direct : jamais bloqué, au bout de 20 s on laisse passer
+			if (direct) setTimeout(window.boot.done, 20000);
+		})();
+	</script>
 
 	<div class="main-layout">
 
@@ -116,12 +159,22 @@
 
 			<!-- Séquence cinématique : décollage vertical depuis la Normandie -->
 			<div id="launch-overlay">
+				<!-- Image du simulateur, relayée en fondu par la vraie scène (tools/accueil.js) -->
+				<div id="launch-poster" aria-hidden="true"></div>
+				<div id="launch-load" role="progressbar" aria-label="Loading the simulator" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><div id="launch-load-bar"></div></div>
 				<div id="launch-hud">
-					<div id="launch-choice" class="hidden">
+					<div id="launch-choice">
 						<h1 id="launch-title">Lift off from Normandy, explore the universe</h1>
 						<button id="btn-launch-voice" type="button">🔊 Lift off with sound</button>
 						<button id="btn-launch-mute" type="button">Without sound</button>
-						<nav id="launch-links">
+						<p id="launch-no3d">This browser cannot display 3D. The articles and explore pages are still yours to read.</p>
+						<nav id="launch-goto" aria-label="Go straight to a destination">
+							<span>Or head straight to</span>
+							<a href="/en/?goto=saturn"><img src="img/btn/saturn.jpg" alt="" width="26" height="26">Saturn</a>
+							<a href="/en/?goto=orion-nebula"><img src="img/accueil/orion.webp" alt="" width="26" height="26">Orion</a>
+							<a href="/en/?goto=ton-618"><img src="img/accueil/ton-618.webp" alt="" width="26" height="26">Black hole</a>
+						</nav>
+						<nav id="launch-links" aria-label="Site pages">
 							<a id="launch-blog" href="en/blog/">Blog</a>
 							<a id="launch-explore" href="en/explore/">Explore</a>
 							<a id="launch-about" href="about.html">About</a>

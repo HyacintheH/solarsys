@@ -56,7 +56,7 @@ export class LaunchSequence {
     this.skipBtn = document.getElementById("btn-skip-launch");
 
     if (this.skipBtn) {
-      this.skipBtn.addEventListener("click", () => this.finish());
+      this.skipBtn.addEventListener("click", () => this.ready && this.finish());
     }
 
     this.waiting = false; // écran d'accueil : avec ou sans le son
@@ -918,9 +918,16 @@ export class LaunchSequence {
     this.resize(window.innerWidth, window.innerHeight);
   }
 
+  /** La scène est prête : on reprend le bouton touché pendant le chargement (voir index.html). */
+  takeOver(choice) {
+    this.ready = true;
+    if (choice === "skip") this.finish();
+    else if (choice) this.begin(choice === "voice");
+  }
+
   /** Départ choisi par le visiteur : le clic autorise le navigateur à jouer le son. */
   begin(withSound) {
-    if (!this.isActive || !this.waiting) return;
+    if (!this.isActive || !this.waiting || !this.ready) return;
     this.waiting = false;
     this.elapsed = 0;
     this.choiceEl?.classList.add("hidden");
@@ -930,7 +937,7 @@ export class LaunchSequence {
     }
     // La voix sert aussi d'horloge au compte à rebours : sans le son, elle joue en sourdine.
     // Ce premier play(), déclenché par le clic, est indispensable sur iPhone.
-    const voice = new Audio(VOICE.src);
+    const voice = window.boot?.voice || new Audio(VOICE.src);
     voice.muted = true;
     voice.play().then(() => {
       if (this.voice === voice && this.touring) {

@@ -122,7 +122,7 @@ export class LaunchAudio {
       if (!this.ctx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
-        this.ctx = new Ctx();
+        this.ctx = window.boot?.ctx || new Ctx(); // déjà ouvert si l'on a cliqué pendant le chargement
         this._buildGraph();
       }
       if (this.ctx.state === "suspended") {
