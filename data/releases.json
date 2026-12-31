@@ -1,5 +1,23 @@
 [
  {
+  "version": "3.49",
+  "date": "2026-12-31",
+  "fr": {
+   "title": "Un démarrage en douceur",
+   "items": [
+    "L'accueil s'affiche avant la préparation du simulateur, et ses liens répondent pendant ce temps.",
+    "Les effets 3D et les vaches normandes se préparent par petites étapes, sans figer la page."
+   ]
+  },
+  "en": {
+   "title": "A gentler start",
+   "items": [
+    "The home page appears before the simulator gets ready, and its links respond in the meantime.",
+    "3D effects and the Norman cows are prepared in small steps, without freezing the page."
+   ]
+  }
+ },
+ {
   "version": "3.48",
   "date": "2026-12-31",
   "fr": {
