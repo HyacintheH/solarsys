@@ -51,7 +51,7 @@ def offline(out):
     # Anciennes cartes encore en service, sans les replis des images de img/gen/
     old = [pathlib.Path("img/planisphere") / n for n in ("uranusringcolour.jpg", "uranusringtrans.gif", "plutobump.webp", "earthspec1k.webp")]
     assert all(f.name in text and f.exists() for f in old), "hors ligne : une ancienne carte a changé de nom"
-    common = [*old, pathlib.Path("img/asteroid.jpg"), *pathlib.Path("audio").glob("*.mp3"), *pathlib.Path("data").glob("*.json"), *pathlib.Path("img/btn").glob("*.jpg")]
+    common = [*old, pathlib.Path("img/asteroid.jpg"), *pathlib.Path("audio").glob("*.mp3"), *pathlib.Path("data").glob("*.json"), *pathlib.Path("img/btn").glob("*.jpg"), *pathlib.Path("img/accueil").glob("*.webp")]
     lists = {
         "computer": common + big,
         "phone": common + [gen / "sm" / f.relative_to(gen) if f.relative_to(gen) in small else f for f in big],

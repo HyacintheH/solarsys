@@ -12,6 +12,7 @@
 - Fluidité : ne pas écrire dans la page ni lire `clientWidth` à chaque image (`write`, `display` et `view` dans js/main.js), pas de matériau à `transmission` (toute la scène serait dessinée deux fois). La finesse s'adapte seule (js/Qualite.js).
 - KTX2 essayé le 2026-12-31 et écarté : à qualité comparable, 1,5 à 15 fois plus lourd que le WebP à télécharger. Les cartes des planètes sont décodées hors du fil principal (`decodeAside`).
 - Hors ligne : sw.js et js/HorsLigne.js, actifs seulement sur le site construit. Un nouveau dossier d'images utilisé par le simulateur s'ajoute à `offline()` dans tools/build_version.py.
+- Accueil : visible sans attendre le code (script en ligne dans index.html, `window.boot`), sur une image de la scène relayée en fondu. Si le décor du décollage change, refaire les images : `tools/accueil.js`. Un bouton cliqué trop tôt est repris par `takeOver()` (js/LaunchSequence.js).
 - Lancer ensuite `python3 tools/optimize.py` (versions légères). Les cartes 4K ne sont chargées qu'à l'approche.
 - Puis `python3 tools/build_mobile_images.py` (demi-tailles de img/gen/sm/ pour téléphones ; liste HAS_SMALL dans js/TextureLibrary.js).
 - Après toute modification de index.html : `python3 tools/build_en.py`. Textes JS : `t("fr", "en")` ; fiches anglaises : data/i18n-en.json.

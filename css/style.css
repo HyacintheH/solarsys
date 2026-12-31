@@ -1336,6 +1336,41 @@ body.launching #sector-toast {
 
 #launch-choice.hidden, #launch-count.hidden { display: none; }
 
+/* Accueil : une image du simulateur, cadrée comme lui (la hauteur commande), tient la place de la scène.
+   La seconde image, minuscule et floue, est dans la feuille de style : on voit la Normandie dès la première seconde. */
+#launch-poster { position: absolute; inset: 0; opacity: 0; background: #9fb9cf center / auto 100% no-repeat; transition: opacity 0.9s; }
+.accueil #launch-poster { opacity: 1; background-image: url("../img/accueil/fond-paysage.webp"), url("data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAABQBQCdASokAA8APs1SokunpKMhtVgIAPAZiWwAnTKDMz5/wE3uAx3V26Dew9Le2MDlx2AA/dU4fNehziOTAXaxDhKH/z/8NfAseCGVz0p7IK1mlJ+/IEsLZ8jYNJ7v1RUIzBspqKyTF1R0jCkw+zjjx7jKvB54Mz6RRmBIyhbMkGMgzjGMHM/PiZMyuFl/7X45W0HNioyMQBwxPP+ZqH1roh+F2jqtvRa+XscCf+xqtKMAc4gAAA=="); }
+.accueil .ready #launch-poster { opacity: 0; }
+@media (orientation: portrait) { .accueil #launch-poster { background-image: url("../img/accueil/fond-portrait.webp"), url("data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAABQBQCdASoVABwAPslUn0unpKKhsAwA8BkJaACdMuD2A2/8B5IJsrPQv8Y9+Wm80SGPN/AA/tPeT7zBtpbk16NtVOEmd/a8BanV73a4GWVP69HBQMlrmypdUNQ4iBIRIBpiVrgGoOkhSwIYE9U76QuvlyhH2ed7Ypwk8Tnkba/RlNRfPXFhCgNbIZt/EQhBG4U7g8VJKc3DBxVuft30pXB8U0qDNrAAAAA="); } }
+@media (min-aspect-ratio: 24/10), (orientation: portrait) and (min-aspect-ratio: 3/4) { #launch-poster { background-size: cover; } }
+
+#launch-load { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; height: 4px; background: rgba(255, 255, 255, 0.18); transition: opacity 0.6s; }
+#launch-load-bar { height: 100%; transform-origin: left; transform: scaleX(0.04); background: linear-gradient(90deg, #00d2ff, #ffc36b); transition: transform 0.3s; }
+.ready #launch-load, .no-3d #launch-load, html:not(.accueil) #launch-load { opacity: 0; }
+
+#launch-choice button.picked { background: #ffd166 !important; border-color: #ffd166 !important; color: #14202e !important; font-variant-numeric: tabular-nums; }
+.chosen:not(.ready) :is(#launch-choice button, #btn-skip-launch):not(.picked) { opacity: 0.45; pointer-events: none; }
+#btn-skip-launch.picked { background: #ffd166; color: #14202e; }
+/* Le choix du son se fait avec les deux boutons du bas */
+#launch-hud:has(#launch-choice:not(.hidden)) #btn-launch-sound { display: none; }
+#launch-no3d { display: none; flex-basis: 100%; margin: 0; padding: 10px 16px; max-width: 520px; text-align: justify; font: 14px/1.45 'Inter', sans-serif; color: #fff; background: rgba(0, 0, 0, 0.65); border-radius: 12px; }
+.no-3d #launch-no3d { display: block; }
+.no-3d :is(#launch-choice button, #btn-skip-launch, #launch-goto) { display: none; }
+
+#launch-goto { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 8px; flex-basis: 100%; }
+#launch-goto span { font: 600 13px 'Inter', sans-serif; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
+#launch-goto a { display: inline-flex; align-items: center; gap: 7px; padding: 4px 13px 4px 5px; font: 600 13px 'Inter', sans-serif; color: #fff; text-decoration: none; background: rgba(4, 10, 22, 0.66); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 20px; }
+#launch-goto img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+#launch-goto a:hover, #launch-goto a:focus-visible { background: rgba(0, 180, 216, 0.85); color: #021018; }
+body.compact #launch-goto span { display: none; }
+/* Téléphone : un bloc bas et serré, pour laisser voir la fusée */
+@media (max-width: 820px) {
+    body.compact #launch-choice { bottom: 14px; gap: 9px; }
+    body.compact #launch-links { max-width: none; gap: 5px 4px; margin-top: 2px; }
+    body.compact #launch-links a { padding: 9px 9px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { #launch-poster { transition: none; } }
+
 #launch-title {
     margin: 0;
     flex-basis: 100%;
