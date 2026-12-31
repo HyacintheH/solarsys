@@ -2,6 +2,8 @@
 title: Curiosity sets a new endurance record on Mars
 description: With 5,112 Martian days on the clock, the Curiosity rover overtakes Opportunity and celebrates with a very dusty selfie.
 goto: mars
+image: https://www.nasa.gov/wp-content/uploads/2026/12/1-pia26844-curiosity-selfie-.jpg
+credit: NASA/JPL-Caltech/MSSS
 source_name: NASA
 source_url: https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/
 ---
@@ -32,6 +34,10 @@ The result shows a dust-covered rover sitting in a valley nicknamed "Valle Grand
 
 This was its first selfie in five years. The arm relies on brakes, and brakes wear out. Engineers at JPL, the NASA lab that runs the mission, therefore save its movements mostly for science.
 
-Joseph Carsten, who choreographed the very first selfie back in 2012, reworked the routine for this one. Thanks to him, the souvenir photo asked no more of the brakes than an ordinary day of science. A sensible way to celebrate a big milestone.
+Joseph Carsten, who choreographed the very first selfie back in 2012, reworked the routine for this one. Thanks to him, the souvenir photo asked about as much of the brakes as an ordinary day of science. A sensible way to celebrate a big milestone.
 
-Fancy paying a visit? Set course for Mars in the simulator. We cannot promise any dust on your visor.
+## And in the simulator?
+
+The rover is not there yet, but its planet is waiting. Set course for Mars: we cannot promise any dust on your visor.
+
+@ mars | Visit Mars

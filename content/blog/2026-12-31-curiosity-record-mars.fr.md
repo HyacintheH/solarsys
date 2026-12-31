@@ -2,6 +2,8 @@
 title: Curiosity bat le record de longévité sur Mars
 description: Avec 5 112 jours martiens au compteur, le rover Curiosity dépasse Opportunity et fête ça avec un selfie tout poussiéreux.
 goto: mars
+image: https://www.nasa.gov/wp-content/uploads/2026/12/1-pia26844-curiosity-selfie-.jpg
+credit: NASA/JPL-Caltech/MSSS
 source_name: NASA
 source_url: https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/
 ---
@@ -32,6 +34,10 @@ Résultat : un rover couvert de poussière, posé dans une vallée surnommée «
 
 C'était son premier selfie depuis cinq ans. Il faut dire que le bras utilise des freins, qui s'usent. Les ingénieurs du JPL, le laboratoire de la NASA qui pilote la mission, réservent donc surtout ses mouvements à la science.
 
-Joseph Carsten, qui avait réglé la chorégraphie du tout premier selfie en 2012, l'a revue pour l'occasion. Grâce à lui, cette photo souvenir n'a pas plus sollicité les freins qu'une journée de travail scientifique ordinaire. Un record fêté avec sagesse, en somme.
+Joseph Carsten, qui avait réglé la chorégraphie du tout premier selfie en 2012, l'a revue pour l'occasion. Grâce à lui, cette photo souvenir a sollicité les freins à peu près autant qu'une journée de travail scientifique ordinaire. Un record fêté avec sagesse, en somme.
 
-Envie de lui rendre visite ? Mets le cap sur Mars dans le simulateur. Pour la poussière sur les lunettes, on ne garantit rien.
+## Et dans le simulateur ?
+
+Le rover n'y est pas encore, mais sa planète t'attend. Mets le cap sur Mars : pour la poussière sur les lunettes, on ne garantit rien.
+
+@ mars | Visiter Mars
