@@ -29,6 +29,8 @@ import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
 import { setupShare } from "./Share.js";
 import { setupSettings, settings, save } from "./Settings.js";
 import { setupOffline, announceSeen } from "./HorsLigne.js";
+import { pause, firstPaint, warmUp } from "./Souffle.js";
+import { prepareCows } from "./Cow.js";
 import { createQuality } from "./Qualite.js";
 import { createGamepad } from "./Gamepad.js";
 import { setupTour } from "./Tour.js";
@@ -121,7 +123,8 @@ const DIRECT = ["skip", "goto", "galaxy"].some((key) => ARRIVAL.has(key));
 const LAUNCH_DECOR = ["horizon", "trees-atlas", "pad-concrete", "colombage", "terrain", "grass", "cloud-1", "cloud-2", "cloud-3", "cloud-4"];
 const LAUNCH_SHIP = ["hull", "hull-bump", "hull-rough", "heatshield", "heatshield-bump", "stone", "stone-bump"];
 
-function init() {
+async function init() {
+  await firstPaint();
   const container = document.getElementById("world");
 
   try {
@@ -142,6 +145,7 @@ function init() {
   renderer.shadowMap.enabled = false;
   container.appendChild(renderer.domElement);
 
+  await pause();
   scene = new THREE.Scene();
 
   // Le plan lointain est presque à l'infini : de la Terre, on doit voir jusqu'aux étoiles
@@ -181,6 +185,7 @@ function init() {
   const hemiLight = new THREE.HemisphereLight(0xdcebff, 0x2c3e55, 0.55);
   scene.add(hemiLight);
 
+  await pause();
   createStarfield();
   createMainAsteroidBelt();
   createKuiperBelt();
@@ -192,6 +197,7 @@ function init() {
   orbit = createOrbit(spaceship);
   gamepad = createGamepad(spaceship, padActions());
 
+  await prepareCows(DIRECT ? [0] : undefined);
   // Audio procédural & séquence de décollage vertical depuis la Normandie vers l'espace
   if (DIRECT) skip([...LAUNCH_DECOR, "stone", "stone-bump", "orbit-view"]);
   launchAudio = new LaunchAudio();
@@ -217,7 +223,12 @@ function init() {
     (p) => window.boot?.progress(p)
   );
   const patience = new Promise((resolve) => setTimeout(resolve, 9000)); // réseau très lent
-  const ready = Promise.race([decor, patience]).then(
+  const ready = Promise.race([decor, patience]).then(async () => {
+    if (DIRECT) return;
+    await pause(); // le temps que chaque image rejoigne son matériau
+    await warmUp(renderer, launchSequence.scene, launchSequence.camera);
+    launchSequence.prepared = true;
+  }).then(
     // deux images dessinées avant de prendre le relais de l'image d'accueil
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   );
@@ -299,6 +310,8 @@ function loadAhead() {
   const goto = ARRIVAL.get("goto");
   if (!goto || goto === "earth") later(() => planetObjects.find((p) => p.data.name === "earth").loadAll());
   planetObjects.forEach((p) => p.loadMap && later(p.loadMap));
+  // Les effets de l'espace, prêts avant l'arrivée en orbite
+  if (!DIRECT) later(() => warmUp(renderer, scene, camera, composer.renderTarget1));
   later(announceSeen);
 }
 
@@ -1659,6 +1672,7 @@ function animate() {
   gamepad.update();
 
   if (launchSequence && launchSequence.isActive) {
+    if (!launchSequence.prepared) return; // l'image d'accueil est encore devant
     launchSequence.update(dt);
     return;
   }

@@ -3,6 +3,7 @@
  * entre elles), robe bringée et blonde sur fond blanc, et les « lunettes ».
  */
 import * as THREE from "three";
+import { pause } from "./Souffle.js";
 
 const CELL = 0.055;
 const NECK = new THREE.Vector3(1.55, 2.7, 0);
@@ -52,18 +53,20 @@ const blend = (parts) => (x, y, z) => {
   return d;
 };
 
-/** Maillage d'une distance signée (« surface nets »), coloré sommet par sommet. */
-function mesh(sdf, min, max, paint) {
+/** Maillage d'une distance signée (« surface nets »). Un arrêt possible à chaque tranche (yield). */
+function* mesh(sdf, min, max) {
   const n = [0, 1, 2].map((i) => Math.ceil((max[i] - min[i]) / CELL) + 1);
   const sx = n[0], sxy = n[0] * n[1];
   const val = new Float32Array(sxy * n[2]);
-  for (let k = 0, i0 = 0; k < n[2]; k++)
+  for (let k = 0, i0 = 0; k < n[2]; k++) {
     for (let j = 0; j < n[1]; j++)
       for (let i = 0; i < n[0]; i++, i0++)
         val[i0] = sdf(min[0] + i * CELL, min[1] + j * CELL, min[2] + k * CELL);
+    yield;
+  }
 
   const ids = new Int32Array(val.length).fill(-1);
-  const pos = [], colors = [], index = [];
+  const pos = [], index = [];
   const off = [0, 1, sx, sx + 1, sxy, sxy + 1, sxy + sx, sxy + sx + 1];
   const edges = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
   for (let k = 0; k < n[2] - 1; k++)
@@ -84,11 +87,11 @@ function mesh(sdf, min, max, paint) {
         const x = min[0] + (i + sx0 / count) * CELL;
         const y = min[1] + (j + sy0 / count) * CELL;
         const z = min[2] + (k + sz0 / count) * CELL;
-        const color = paint(x, y, z);
         ids[c] = pos.length / 3;
         pos.push(x, y, z);
-        colors.push(color.r, color.g, color.b);
       }
+
+  yield;
 
   const step = [1, sx, sxy];
   for (let k = 1; k < n[2] - 1; k++)
@@ -107,9 +110,25 @@ function mesh(sdf, min, max, paint) {
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   geo.setIndex(index);
+  yield;
   geo.computeVertexNormals();
+  return geo;
+}
+
+/** La même forme, avec sa robe : seules les couleurs changent d'une vache à l'autre. */
+function* painted(shape, paint) {
+  const { position } = shape.attributes;
+  const colors = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i++) {
+    const color = paint(position.getX(i), position.getY(i), position.getZ(i));
+    colors.set([color.r, color.g, color.b], i * 3);
+    if (i % 1000 === 999) yield;
+  }
+  const geo = new THREE.BufferGeometry();
+  Object.entries(shape.attributes).forEach(([name, attribute]) => geo.setAttribute(name, attribute));
+  geo.setIndex(shape.index);
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   return geo;
 }
 
@@ -191,16 +210,36 @@ function paintHead(c, x, y, z) {
   return out;
 }
 
+let shapes = null;
 const geometries = new Map();
+function* modelling(i) {
+  if (geometries.has(i)) return;
+  shapes ||= {
+    body: yield* mesh(bodyShape(), [-2.5, 0.05, -1.25], [2.45, 3.75, 1.25]),
+    head: yield* mesh(headShape(), [-0.9, -0.95, -0.75], [2.35, 1.1, 0.75]),
+  };
+  const c = COATS[i];
+  geometries.set(i, {
+    body: yield* painted(shapes.body, (x, y, z) => coat(c, x, y, z)),
+    head: yield* painted(shapes.head, (x, y, z) => paintHead(c, x, y, z)),
+  });
+}
+
 function geometry(i) {
-  if (!geometries.has(i)) {
-    const c = COATS[i];
-    geometries.set(i, {
-      body: mesh(bodyShape(), [-2.5, 0.05, -1.25], [2.45, 3.75, 1.25], (x, y, z) => coat(c, x, y, z)),
-      head: mesh(headShape(), [-0.9, -0.95, -0.75], [2.35, 1.1, 0.75], (x, y, z) => paintHead(c, x, y, z)),
-    });
-  }
+  if (!geometries.has(i)) for (const _ of modelling(i)); // pas préparée : d'une traite
   return geometries.get(i);
+}
+
+/** Modèle les vaches par petites étapes, pour ne pas figer la page. */
+export async function prepareCows(coats = [0, 1, 2]) {
+  let since = performance.now();
+  for (const i of coats) {
+    for (const _ of modelling(i)) {
+      if (performance.now() - since < 10) continue;
+      await pause();
+      since = performance.now();
+    }
+  }
 }
 
 let shared;
