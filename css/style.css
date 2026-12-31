@@ -2221,3 +2221,4 @@ body.voyage #world > *:not(canvas), body.voyage #planet-menu { display: none !im
   .voyage-photo img { max-height: 19vh; }
   .voyage-text { bottom: 108px; font-size: 0.88rem; }
 }
+#voyage .card-action[hidden] { display: none; }
