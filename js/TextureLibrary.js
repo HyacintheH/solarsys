@@ -40,7 +40,21 @@ const HAS_SMALL = new Set([
   "terrain",
 ]);
 
+// Images dont cette visite n'aura pas besoin (le décor normand lors d'une arrivée directe)
+const skipped = new Set();
+export function skip(names) {
+  names.forEach((name) => skipped.add(name));
+}
+
+// Téléchargements d'avance, un par un : ils ne disputent jamais le réseau à ce qui est à l'écran
+let queue = Promise.resolve();
+export function later(load) {
+  queue = queue.then(load).catch(() => {});
+  return queue;
+}
+
 function fetchTexture(name) {
+  if (skipped.has(name)) return Promise.resolve(null);
   if (!cache.has(name)) {
     cache.set(
       name,

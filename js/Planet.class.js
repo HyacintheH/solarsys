@@ -35,7 +35,7 @@ function applyMap(material, name, oldFile, { emissive, bump, bumpScale }) {
   const oldPath = `img/planisphere/${oldFile}`;
   const hd = HD_MAPS.includes(name);
   const genName = hd ? `planets/low/${name}` : `sat/${oldFile.replace(/\.\w+$/, "")}`;
-  loadWithFallback(genName, oldPath).then((result) => {
+  return loadWithFallback(genName, oldPath).then((result) => {
     if (!result) return;
     material.map = material.emissiveMap = result.tex;
     material.color.setHex(0xffffff);
@@ -53,7 +53,7 @@ function applyMap(material, name, oldFile, { emissive, bump, bumpScale }) {
 
 // Carte 4K, demandée seulement à l'approche
 function applyDetail(material, name) {
-  upgrade(material, "map", `planets/${name}`, {}, (tex) => (material.emissiveMap = tex));
+  return upgrade(material, "map", `planets/${name}`, {}, (tex) => (material.emissiveMap = tex));
 }
 
 // Terre : jour, lumières des villes la nuit, reflet du Soleil sur les océans
@@ -287,7 +287,8 @@ export class Planet {
     this.moveToDay();
 
     // Construction 3D
-    this.detailTargets = [];
+    this.detailTargets = []; // cartes 4K
+    this.nearTargets = []; // lunes et anneaux
     this.createSurface();
 
     if (this.data.features) {
@@ -302,6 +303,9 @@ export class Planet {
     if (this.data.satellites) {
       this.createSatellites();
     }
+
+    // Une lune se distingue de plus loin que le relief de sa planète
+    this.wakeDistance = Math.max(this.visualRadius * 400, ...this.satellites.map((sat) => sat.distance * 3));
 
     // Orbite elliptique képlérienne pré-calculée et colorée
     this.orbitLine = this.createOrbitEllipse();
@@ -338,11 +342,26 @@ export class Planet {
     this.placeAt(this.mesh.position, this.angle, this.orbitDistance * (1 - e * Math.cos(E)));
   }
 
-  // Charge les cartes 4K quand le point de vue s'approche
-  requestDetail(position) {
-    if (!this.detailTargets.length) return;
-    if (position.distanceTo(this.mesh.position) > Math.max(this.visualRadius * 30, 250)) return;
-    this.detailTargets.splice(0).forEach((load) => load());
+  /** Lunes et anneaux : inutiles tant que la planète n'est qu'un point. */
+  wake() {
+    this.awake ||= Promise.all([this.loadMap?.(), ...this.nearTargets.map((load) => load())]);
+    return this.awake;
+  }
+
+  /** Tout ce que la planète peut montrer, cartes 4K comprises. */
+  loadAll() {
+    // Les cartes légères d'abord : arrivées en retard, elles remplaceraient les 4K
+    this.complete ||= this.wake().then(() => Promise.all(this.detailTargets.map((load) => load())));
+    return this.complete;
+  }
+
+  // Charge les lunes puis les cartes 4K quand le point de vue s'approche. Une planète visée
+  // les reçoit tout de suite : le temps du voyage couvre le téléchargement.
+  requestDetail(position, targeted = false) {
+    if (this.complete) return;
+    const distance = position.distanceTo(this.mesh.position);
+    if (targeted || distance < Math.max(this.visualRadius * 30, 250)) this.loadAll();
+    else if (distance < this.wakeDistance) this.wake();
   }
 
   createSurface() {
@@ -357,12 +376,10 @@ export class Planet {
       });
     } else if (this.data.type === "star") {
       // Soleil animé par shader GLSL de plasma
-      const sunTex = loader.load(`img/planisphere/${this.data.texture.map}`);
-      sunTex.wrapS = THREE.RepeatWrapping;
-      sunTex.wrapT = THREE.ClampToEdgeWrapping;
+      // Un orange uni tient la place le temps que l'image arrive
+      const sunTex = new THREE.DataTexture(new Uint8Array([255, 150, 50, 255]), 1, 1);
       sunTex.colorSpace = THREE.SRGBColorSpace;
-
-      sunTex.anisotropy = 8;
+      sunTex.needsUpdate = true;
       this.sunMaterial = new THREE.ShaderMaterial({
         uniforms: {
           uTime: { value: 0 },
@@ -372,8 +389,9 @@ export class Planet {
         fragmentShader: SUN_FRAGMENT_SHADER,
       });
       material = this.sunMaterial;
-      loadGen("sun").then((tex) => {
-        if (!tex) return;
+      loadWithFallback("sun", `img/planisphere/${this.data.texture.map}`).then((result) => {
+        if (!result) return;
+        const { tex } = result;
         tex.wrapS = THREE.RepeatWrapping;
         tex.needsUpdate = true;
         this.sunMaterial.uniforms.uMap.value = tex;
@@ -409,13 +427,13 @@ export class Planet {
       this.mesh.add(sunLight);
     } else if (this.data.name === "earth") {
       // Terre : reflet des océans et lumières des villes la nuit
-      const specMap = loader.load("img/planisphere/earthspec1k.jpg");
+      const specMap = loader.load("img/planisphere/earthspec1k.webp");
       material = new THREE.MeshPhongMaterial({
         color: 0x1d3a5f,
         specular: new THREE.Color(0x3a6ea5),
         shininess: 22,
       });
-      Promise.all([
+      const light = Promise.all([
         loadGen("planets/low/earth"),
         loadGen("planets/low/earth-night"),
       ]).then(([day, night]) => {
@@ -430,12 +448,12 @@ export class Planet {
             fragmentShader: EARTH_FRAGMENT_SHADER,
           });
           this.surfaceMesh.material = earth;
-          this.detailTargets.push(() => {
+          this.detailTargets.push(() =>
             Promise.all([loadGen("planets/earth"), loadGen("planets/earth-night")]).then(([d, n]) => {
               if (d) earth.uniforms.uDay.value = d;
               if (n) earth.uniforms.uNight.value = n;
-            });
-          });
+            })
+          );
           return;
         }
         // Repli sur les anciennes cartes
@@ -450,6 +468,7 @@ export class Planet {
         material.specularMap = specMap;
         material.needsUpdate = true;
       });
+      this.loadMap = () => light;
     } else {
       const isGas =
         this.data.type === "gas_giant" || this.data.type === "ice_giant";
@@ -458,11 +477,11 @@ export class Planet {
         roughness: isGas ? 0.85 : 0.9,
         metalness: isGas ? 0.02 : 0.04,
       });
-      applyMap(material, this.data.name, this.data.texture.map, {
+      this.loadMap = () => (this.light ||= applyMap(material, this.data.name, this.data.texture.map, {
         emissive: isGas ? 0.18 : 0.14,
         bump: this.data.texture.bump,
         bumpScale: this.data.name === "mars" ? 0.35 : 0.2,
-      });
+      }));
       if (HD_MAPS.includes(this.data.name)) {
         this.detailTargets.push(() => applyDetail(material, this.data.name));
       }
@@ -570,15 +589,9 @@ export class Planet {
     }
     uv.needsUpdate = true;
 
-    const colorMap = loader.load(`img/planisphere/${params.map}`);
-    colorMap.colorSpace = THREE.SRGBColorSpace;
-    colorMap.anisotropy = 8;
-
     const material = new THREE.MeshStandardMaterial({
-      map: colorMap,
       color: 0xffffff,
       emissive: 0xd9cbb0,
-      emissiveMap: colorMap,
       emissiveIntensity: this.data.name === "saturn" ? 0.65 : 0.45,
       roughness: 0.82,
       metalness: 0.04,
@@ -588,22 +601,32 @@ export class Planet {
       depthWrite: false,
     });
 
-    if (params.alpha) {
-      const alphaMap = loader.load(`img/planisphere/${params.alpha}`);
-      material.alphaMap = alphaMap;
-      material.alphaTest = 0.05;
-    }
+    // Anciennes images : celles d'Uranus, et le repli de Saturne
+    const usePhotos = () => {
+      const colorMap = loader.load(`img/planisphere/${params.map}`);
+      colorMap.colorSpace = THREE.SRGBColorSpace;
+      colorMap.anisotropy = 8;
+      material.map = material.emissiveMap = colorMap;
+      if (params.alpha) {
+        material.alphaMap = loader.load(`img/planisphere/${params.alpha}`);
+        material.alphaTest = 0.05;
+      }
+      material.needsUpdate = true;
+      this.ringsMesh.visible = true;
+    };
 
     this.ringsMesh = new THREE.Mesh(geometry, material);
     this.ringsMesh.rotation.x = -Math.PI / 2;
     this.ringsMesh.castShadow = false;
     this.ringsMesh.receiveShadow = false;
+    this.ringsMesh.visible = false; // jusqu'à l'arrivée de son image
 
     this.mesh.add(this.ringsMesh);
 
-    if (this.data.name === "saturn") {
-      upgrade(material, "map", "planets/saturn-ring", {}, (tex) => {
-        material.alphaMap = null;
+    if (this.data.name !== "saturn") this.nearTargets.push(usePhotos);
+    else {
+      this.nearTargets.push(() => upgrade(material, "map", "planets/saturn-ring", {}, (tex) => {
+        this.ringsMesh.visible = true;
         material.alphaTest = 0.01;
         material.emissiveMap = tex;
         material.emissiveIntensity = 0.12;
@@ -630,7 +653,7 @@ export class Planet {
             );
         };
         material.needsUpdate = true;
-      });
+      }).then((tex) => tex || usePhotos()));
     }
   }
 
@@ -648,11 +671,11 @@ export class Planet {
         metalness: 0.04,
       });
       if (satData.texture && satData.texture.map) {
-        applyMap(mat, satData.name, satData.texture.map, {
+        this.nearTargets.push(() => applyMap(mat, satData.name, satData.texture.map, {
           emissive: 0.16,
           bump: satData.texture.bump,
           bumpScale: 0.15,
-        });
+        }));
         if (HD_MAPS.includes(satData.name)) {
           this.detailTargets.push(() => applyDetail(mat, satData.name));
         }

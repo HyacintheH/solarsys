@@ -1,9 +1,32 @@
 [build]
-  command = "python3 tools/build_blog.py"
+  command = "python3 tools/build_blog.py && python3 tools/build_version.py"
   publish = "."
   # Économie de déploiements (code 0 = construction annulée) : pas d'aperçu pour les PR,
   # et rien à reconstruire quand seule la documentation a changé.
   ignore = '''[ "$CONTEXT" = "deploy-preview" ] || { [ -n "$CACHED_COMMIT_REF" ] && [ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ":(exclude)docs" ":(exclude)AGENTS.md" ":(exclude)README.md"; }'''
+
+# Cache des navigateurs. Le code est servi sous une adresse qui change à chaque modification
+# (tools/build_version.py) et three.js sous son numéro de version : gardés un an.
+[[headers]]
+  for = "/v/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Images et sons : une semaine sans rien redemander, puis mise à jour en arrière-plan
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=2592000"
+
+[[headers]]
+  for = "/audio/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=2592000"
 
 # Adresses courtes, à recopier à la main (les liens ne sont pas toujours cliquables sous une vidéo)
 [[redirects]]

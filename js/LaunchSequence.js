@@ -676,7 +676,8 @@ export class LaunchSequence {
     this.earthCurvature = new THREE.Mesh(geo, mat);
     this.earthCurvature.position.set(0, -2520, 0);
     this.scene.add(this.earthCurvature);
-    upgrade(mat, "map", "orbit-view", {}, () => {
+    // Visible seulement en fin de montée : demandée une fois le décor du sol en place
+    this.prepareAscent = () => upgrade(mat, "map", "orbit-view", {}, () => {
       const pos = geo.attributes.position;
       const uv = geo.attributes.uv;
       const span = 2 * 2600 * Math.sin(Math.PI * 0.42);

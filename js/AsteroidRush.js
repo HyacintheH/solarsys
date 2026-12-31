@@ -52,9 +52,18 @@ export function setupAsteroidRush(ctx) {
   const arena = new THREE.Group();
   arena.visible = false;
   ctx.scene.add(arena);
-  const texture = new THREE.TextureLoader().load("img/asteroid.jpg");
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const rockMaterial = new THREE.MeshStandardMaterial({ map: texture, color: 0xcfc4b5, roughness: 0.95 });
+  const rockMaterial = new THREE.MeshStandardMaterial({ color: 0x6f675c, roughness: 0.95 });
+  // Demandée au lancement du jeu : le compte à rebours couvre le téléchargement
+  const dressRocks = () => {
+    if (dressRocks.asked) return;
+    dressRocks.asked = true;
+    new THREE.TextureLoader().load("img/asteroid.jpg", (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      rockMaterial.map = texture;
+      rockMaterial.color.setHex(0xcfc4b5);
+      rockMaterial.needsUpdate = true;
+    });
+  };
   const shapes = [rockGeometry(), rockGeometry(), rockGeometry(), rockGeometry()];
   const rocks = Array.from({ length: 80 }, (_, i) => new THREE.Mesh(shapes[i % shapes.length], rockMaterial));
   const gemMaterial = new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xffa62b, emissiveIntensity: 1.4 });
@@ -87,6 +96,7 @@ export function setupAsteroidRush(ctx) {
 
   const begin = () => {
     if (active || ship.isWarping) return;
+    dressRocks();
     ctx.pilot();
     active = playing = true;
     clock = -COUNTDOWN;

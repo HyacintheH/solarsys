@@ -24,7 +24,7 @@ import { setupAsteroidRush } from "./AsteroidRush.js";
 import { Atmosphere } from "./Atmosphere.js";
 import { Hyperspace } from "./Hyperspace.js";
 import { LaunchAudio } from "./LaunchAudio.js";
-import { upgrade, loadWithFallback, preload } from "./TextureLibrary.js";
+import { loadWithFallback, preload, skip, later } from "./TextureLibrary.js";
 import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
 import { setupShare } from "./Share.js";
 import { setupSettings, settings, save } from "./Settings.js";
@@ -112,6 +112,9 @@ const SCALING_SYSTEM = { radius: enUnites, distance: enUnites };
 const ARRIVAL = new URLSearchParams(window.location.search);
 const DIRECT = ["skip", "goto", "galaxy"].some((key) => ARRIVAL.has(key));
 
+// Le décor normand du décollage, attendu avant de lever le voile
+const LAUNCH_DECOR = ["horizon", "trees-atlas", "pad-concrete", "colombage", "terrain", "grass", "cloud-1", "cloud-2", "cloud-3", "cloud-4"];
+
 function init() {
   const container = document.getElementById("world");
 
@@ -174,6 +177,7 @@ function init() {
   gamepad = createGamepad(spaceship, padActions());
 
   // Audio procédural & séquence de décollage vertical depuis la Normandie vers l'espace
+  if (DIRECT) skip([...LAUNCH_DECOR, "stone", "stone-bump", "orbit-view"]);
   launchAudio = new LaunchAudio();
   launchSequence = new LaunchSequence(renderer, spaceship, onLaunchComplete, launchAudio);
   setupSoundButtons();
@@ -193,7 +197,7 @@ function init() {
   // les planètes et l'espace profond, pendant que le visiteur découvre la Normandie
   // Arrivée directe : pas de Normandie à préparer, le voile reste jusqu'à destination
   const decor = DIRECT ? Promise.resolve() : preload(
-    ["horizon", "trees-atlas", "pad-concrete", "colombage", "terrain", "grass", "cloud-1", "cloud-2", "cloud-3", "cloud-4"],
+    LAUNCH_DECOR,
     (p) => window.boot?.progress(p)
   );
   const patience = new Promise((resolve) => setTimeout(resolve, 9000)); // réseau très lent
@@ -204,6 +208,7 @@ function init() {
   if (!DIRECT) ready.then(() => window.boot?.done());
 
   ready.then(() => Promise.all([loadPlanets(), loadDestinations()])).then(() => {
+    loadAhead();
     deepSpace.earth = planetObjects.find((p) => p.data.name === "earth")?.mesh;
     deepSpace.followEarth();
     setupUI();
@@ -262,6 +267,16 @@ function init() {
   launchSequence.start();
   if (DIRECT) launchSequence.finish();
   animate();
+}
+
+// Pendant que le visiteur regarde la fusée ou la Terre, on prépare la suite dans l'ordre où
+// il la verra : fin de la montée, Terre et Lune en 4K, puis une carte légère par planète.
+// Lunes, anneaux et autres cartes 4K attendent qu'on vise la planète (Planet.requestDetail).
+function loadAhead() {
+  if (!DIRECT) later(() => launchSequence.prepareAscent());
+  const goto = ARRIVAL.get("goto");
+  if (!goto || goto === "earth") later(() => planetObjects.find((p) => p.data.name === "earth").loadAll());
+  planetObjects.forEach((p) => p.loadMap && later(p.loadMap));
 }
 
 // Ce que les jeux et outils d'exploration ont besoin de connaître
@@ -1671,7 +1686,7 @@ function animate() {
   }
 
   deepSpace?.advance(isPaused ? 0 : timeScale * dt);
-  planetObjects.forEach((p) => p.requestDetail(camera.position));
+  planetObjects.forEach((p) => p.requestDetail(camera.position, activeTarget?.object3D === p.mesh));
 
   // --- VAISSEAU & ESPACE PROFOND ---
   const modalOpen = nasaGallery && nasaGallery.isOpen;
