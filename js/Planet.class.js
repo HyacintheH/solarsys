@@ -601,6 +601,8 @@ export class Planet {
       depthWrite: false,
     });
 
+    material.userData.nearFade = { value: 0 };
+
     // Anciennes images : celles d'Uranus, et le repli de Saturne
     const usePhotos = () => {
       const colorMap = loader.load(`img/planisphere/${params.map}`);
@@ -632,7 +634,9 @@ export class Planet {
         material.emissiveIntensity = 0.12;
         material.opacity = 1;
         const radius = this.visualRadius.toFixed(3);
+        const nearFade = material.userData.nearFade;
         material.onBeforeCompile = (shader) => {
+          shader.uniforms.uNearFade = nearFade;
           shader.vertexShader = shader.vertexShader
             .replace("#include <common>", "#include <common>\nvarying vec3 vRingW;\nvarying vec3 vRingRel;")
             .replace(
@@ -640,7 +644,22 @@ export class Planet {
               "#include <begin_vertex>\nvRingW = (modelMatrix * vec4(position, 1.0)).xyz;\nvRingRel = -(mat3(modelMatrix) * position);"
             );
           shader.fragmentShader = shader.fragmentShader
-            .replace("#include <common>", "#include <common>\nvarying vec3 vRingW;\nvarying vec3 vRingRel;")
+            .replace("#include <common>", "#include <common>\nvarying vec3 vRingW;\nvarying vec3 vRingRel;\nuniform float uNearFade;")
+            // Couleurs relevées par Cassini : anneau C brun, anneau B crème, anneau A beige gris ;
+            // et les milliers d'annelets, plus fins que l'image
+            .replace("#include <map_fragment>", `#include <map_fragment>
+              {
+                float u = vMapUv.x;
+                vec3 tone = mix(vec3(0.34, 0.25, 0.18), vec3(0.60, 0.47, 0.33), smoothstep(0.16, 0.34, u));
+                tone = mix(tone, vec3(0.93, 0.79, 0.58), smoothstep(0.36, 0.47, u));
+                tone = mix(tone, vec3(0.82, 0.68, 0.50), smoothstep(0.60, 0.68, u));
+                tone = mix(tone, vec3(0.70, 0.63, 0.53), smoothstep(0.72, 0.76, u));
+                float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+                float fine = 1.0 - smoothstep(0.0004, 0.002, fwidth(u));
+                float ringlet = sin(u * 1900.0) * 0.5 + sin(u * 4300.0 + 1.7) * 0.3 + sin(u * 870.0 + 0.4) * 0.4;
+                diffuseColor.rgb = tone * (0.55 + lum * 2.1) * (1.0 + ringlet * mix(0.05, 0.16, fine));
+              }`)
+            .replace("#include <emissivemap_fragment>", `totalEmissiveRadiance *= diffuseColor.rgb;`)
             .replace(
               "#include <opaque_fragment>",
               `vec3 toSun = normalize(-vRingW);
@@ -649,6 +668,7 @@ export class Planet {
               float off = length(rel - toSun * along);
               float shade = along > 0.0 ? smoothstep(${radius} * 0.96, ${radius} * 1.04, off) : 1.0;
               outgoingLight *= 0.18 + 0.82 * shade;
+              diffuseColor.a *= mix(1.0, mix(0.12, 1.0, smoothstep(40.0, 520.0, length(vViewPosition))), uNearFade);
               #include <opaque_fragment>`
             );
         };

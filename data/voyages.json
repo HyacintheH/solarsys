@@ -257,8 +257,8 @@
      },
      "vues": [
       { "at": 0, "azimut": 48, "hauteur": 26, "distance": 5.6 },
-      { "at": 0.12, "azimut": 59.2, "hauteur": 0.07, "distance": 1.782, "cible": { "azimut": 61.6, "hauteur": 0, "distance": 1.775 }, "pres": true },
-      { "at": 0.38, "azimut": 60.1, "hauteur": 0.035, "distance": 1.78, "cible": { "azimut": 62.2, "hauteur": 0.02, "distance": 1.772 }, "pres": true },
+      { "at": 0.12, "azimut": 59.2, "hauteur": 0.17, "distance": 1.782, "cible": { "azimut": 61.6, "hauteur": 0, "distance": 1.775 }, "pres": true },
+      { "at": 0.38, "azimut": 60.1, "hauteur": 0.13, "distance": 1.78, "cible": { "azimut": 62.2, "hauteur": 0.02, "distance": 1.772 }, "pres": true },
       { "at": 0.5, "azimut": 66, "hauteur": 9, "distance": 2.75, "cible": { "azimut": 74, "hauteur": 0, "distance": 1.95 }, "pres": true },
       { "at": 0.72, "azimut": 84, "hauteur": 13, "distance": 3.0, "cible": { "azimut": 82, "hauteur": 0, "distance": 1.7 } },
       { "at": 1, "azimut": 150, "hauteur": 18, "distance": 6.4 }
@@ -289,6 +289,7 @@
       { "at": 0, "azimut": 20, "hauteur": 6, "distance": 4.4 },
       { "at": 0.2, "u": 0.66, "lat": 4, "distance": 2.9 },
       { "at": 0.5, "u": 0.7, "lat": -2, "distance": 2.0 },
+      { "at": 0.84, "derriere": 24, "hauteur": 7, "distance": 3.3 },
       { "at": 1, "azimut": 78, "hauteur": 16, "distance": 4 }
      ],
      "photos": [
@@ -342,6 +343,7 @@
       { "at": 0.22, "u": 0.66, "lat": 26, "distance": 2.7 },
       { "at": 0.46, "u": 0.64, "lat": 30, "distance": 2.2 },
       { "at": 0.72, "u": 0.95, "lat": -4, "distance": 2.3 },
+      { "at": 0.84, "derriere": 24, "hauteur": 7, "distance": 3.3 },
       { "at": 1, "azimut": 66, "hauteur": -12, "distance": 4.2 }
      ],
      "photos": [
@@ -369,6 +371,7 @@
       { "at": 0, "u": 0.52, "lat": 6, "distance": 4.4 },
       { "at": 0.2, "u": 0.36, "lat": 10, "distance": 2.9 },
       { "at": 0.5, "u": 0.2, "lat": 12, "distance": 2.0 },
+      { "at": 0.84, "derriere": -24, "hauteur": 7, "distance": 3.3 },
       { "at": 1, "azimut": 70, "hauteur": 20, "distance": 4.2 }
      ],
      "photos": [
@@ -396,6 +399,7 @@
       { "at": 0, "azimut": 24, "hauteur": 8, "distance": 4.4 },
       { "at": 0.35, "u": 0.46, "lat": 16, "distance": 2.3 },
       { "at": 0.7, "u": 0.26, "lat": 10, "distance": 2.4 },
+      { "at": 0.84, "derriere": 24, "hauteur": 7, "distance": 3.3 },
       { "at": 1, "azimut": 84, "hauteur": 8, "distance": 4.2 }
      ],
      "photos": [
@@ -418,6 +422,7 @@
       { "at": 0, "azimut": 30, "hauteur": 6, "distance": 4.2 },
       { "at": 0.35, "azimut": 66, "hauteur": 12, "distance": 2.7 },
       { "at": 0.7, "azimut": 122, "hauteur": 8, "distance": 2.5 },
+      { "at": 0.84, "derriere": -24, "hauteur": 7, "distance": 3.3 },
       { "at": 1, "azimut": 160, "hauteur": 4, "distance": 3.6 }
      ],
      "photos": [
@@ -446,6 +451,7 @@
       { "at": 0, "u": 0.5, "lat": 8, "distance": 4.4 },
       { "at": 0.3, "u": 0.42, "lat": 6, "distance": 2.7 },
       { "at": 0.62, "u": 0.68, "lat": 4, "distance": 2.1 },
+      { "at": 0.84, "derriere": 24, "hauteur": 7, "distance": 3.3 },
       { "at": 1, "azimut": 72, "hauteur": 14, "distance": 4.4 }
      ],
      "photos": [
@@ -523,6 +529,7 @@
       { "at": 0.26, "u": 0.3, "lat": -12, "distance": 2.2 },
       { "at": 0.5, "u": 0.5, "lat": 8, "distance": 2.3 },
       { "at": 0.74, "u": 0.56, "lat": 14, "distance": 2.1 },
+      { "at": 0.84, "derriere": 24, "hauteur": 7, "distance": 3.3 },
       { "at": 1, "azimut": 142, "hauteur": 10, "distance": 3.8 }
      ],
      "photos": [
@@ -555,6 +562,7 @@
       { "at": 0.24, "u": 0.28, "lat": -14, "distance": 2.6 },
       { "at": 0.5, "u": 0.42, "lat": 14, "distance": 1.8 },
       { "at": 0.7, "u": 0.5, "lat": 24, "distance": 2.0 },
+      { "at": 0.84, "derriere": -24, "hauteur": 7, "distance": 3.3 },
       { "at": 1, "azimut": 88, "hauteur": 10, "distance": 4 }
      ],
      "photos": [
@@ -582,6 +590,7 @@
       { "at": 0, "azimut": 28, "hauteur": 8, "distance": 4.2 },
       { "at": 0.35, "u": 0.62, "lat": 28, "distance": 2.5 },
       { "at": 0.62, "u": 0.47, "lat": 6, "distance": 2.0 },
+      { "at": 0.84, "derriere": 24, "hauteur": 7, "distance": 3.3 },
       { "at": 1, "azimut": 84, "hauteur": 12, "distance": 4 }
      ],
      "photos": [
@@ -609,6 +618,7 @@
       { "at": 0, "azimut": 26, "hauteur": 6, "distance": 4.2 },
       { "at": 0.3, "u": 0.7, "lat": 0, "distance": 2.4 },
       { "at": 0.58, "u": 0.835, "lat": 13, "distance": 1.9 },
+      { "at": 0.84, "derriere": -24, "hauteur": 7, "distance": 3.3 },
       { "at": 1, "azimut": 84, "hauteur": 10, "distance": 4 }
      ],
      "photos": [
