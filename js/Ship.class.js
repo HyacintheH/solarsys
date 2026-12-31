@@ -319,9 +319,9 @@ export class Spaceship {
       color: 0x0e8fc7,
       metalness: 0.22,
       roughness: 0.04,
-      transmission: 0.5,
+      // Pas de `transmission` : three.js redessinerait toute la scène une seconde fois à chaque image
       transparent: true,
-      opacity: 0.86,
+      opacity: 0.72,
       ior: 1.45,
       clearcoat: 1.0,
       clearcoatRoughness: 0.02,

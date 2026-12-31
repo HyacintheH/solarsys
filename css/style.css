@@ -1,3 +1,7 @@
+/* Polices hébergées avec le site (sous-ensemble latin, graisses variables) */
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url("../fonts/inter.woff2") format("woff2"); }
+@font-face { font-family: 'Orbitron'; font-weight: 400 900; font-display: swap; src: url("../fonts/orbitron.woff2") format("woff2"); }
+
 body,
 html {
     margin: 0;
@@ -2130,6 +2134,7 @@ body.cockpit #course-panel { top: 60px; bottom: auto; }
 .settings-box :is(th, td) { padding: 4px 8px 4px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
 .settings-box th { width: 110px; font-weight: 600; color: #9be7ff; white-space: nowrap; }
 .settings-toggle { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 10px 14px; text-align: left; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; cursor: pointer; }
+.card-box .settings-toggle select { flex: none; margin: 0 0 0 auto; padding: 8px 10px; font: 14px 'Inter', sans-serif; color: #fff; background: #0a1220; border: 1px solid rgba(0, 210, 255, 0.6); border-radius: 8px; }
 .settings-toggle strong { display: block; font-size: 15px; }
 .card-box .settings-toggle input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #00d2ff; }
 #tour { position: fixed; inset: 0; z-index: 2600; }

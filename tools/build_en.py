@@ -16,6 +16,7 @@ PAIRS = [
     ('Décollez de Normandie, explorez planètes, nébuleuses et galaxies, puis filez vers le multivers.', 'Lift off from Normandy, explore planets, nebulae and galaxies, then jump into the multiverse.'),
     ('<meta property="og:url" content="https://solarsys.netlify.app/">', '<meta property="og:url" content="https://solarsys.netlify.app/en/">'),
     ('<link rel="canonical" href="https://solarsys.netlify.app/">', '<link rel="canonical" href="https://solarsys.netlify.app/en/">'),
+    ('href="manifest.webmanifest"', 'href="en/manifest.webmanifest"'),
     ('<html lang="fr">', '<html lang="en">'),
     ('<meta charset="UTF-8">', '<meta charset="UTF-8">\n\t<base href="/">'),
     ("SolarSys | Simulateur 3D du système solaire et de l'univers", 'SolarSys | 3D Solar System Simulator and Universe Explorer'),

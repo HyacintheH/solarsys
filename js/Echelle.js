@@ -89,7 +89,9 @@ export function distanceKm(a, b, pois) {
   return v1.distanceTo(v2);
 }
 
-const nombre = (n, chiffres = 0) => n.toLocaleString(LOCALE, { maximumFractionDigits: chiffres });
+// Un format par précision, gardé : le recréer à chaque image coûte cher
+const formats = [0, 1, 2].map((chiffres) => new Intl.NumberFormat(LOCALE, { maximumFractionDigits: chiffres }));
+const nombre = (n, chiffres = 0) => formats[chiffres].format(n);
 
 export function formatKm(km) {
   if (km < 1e6) return `${nombre(km < 1000 ? km : Math.round(km / 100) * 100)} km`;

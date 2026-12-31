@@ -1,5 +1,27 @@
 [
  {
+  "version": "3.47",
+  "date": "2026-12-31",
+  "fr": {
+   "title": "Plus fluide, et même hors ligne",
+   "items": [
+    "Le simulateur demande nettement moins de calculs à chaque image, pour un affichage plus fluide.",
+    "La finesse de l'image s'adapte à votre appareil : la plus belle possible, allégée seulement si l'affichage saccade. Le choix se règle dans ⚙️.",
+    "SolarSys s'installe comme une application depuis le menu du navigateur. Une fois installé, il télécharge ses images pour voler sans réseau.",
+    "Sans l'installer, ce que vous avez déjà visité reste accessible hors ligne."
+   ]
+  },
+  "en": {
+   "title": "Smoother, and even offline",
+   "items": [
+    "The simulator needs far less computing for each frame, for a smoother display.",
+    "Image sharpness adapts to your device: as sharp as possible, lowered only if the display stutters. You can set it in ⚙️.",
+    "SolarSys can be installed as an app from your browser's menu. Once installed, it downloads its images so you can fly without a network.",
+    "Without installing it, whatever you have already visited stays available offline."
+   ]
+  }
+ },
+ {
   "version": "3.46",
   "date": "2026-12-31",
   "fr": {

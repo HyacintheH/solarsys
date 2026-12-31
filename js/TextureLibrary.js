@@ -53,13 +53,24 @@ export function later(load) {
   return queue;
 }
 
+// Les cartes des planètes sont décodées hors du fil principal : leur arrivée ne fige pas l'image
+async function decodeAside(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${response.status} ${url}`);
+  const image = await createImageBitmap(await response.blob(), {
+    imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none",
+  });
+  const tex = new THREE.Texture(image);
+  tex.flipY = false; // déjà retournée
+  return tex;
+}
+
 function fetchTexture(name) {
   if (skipped.has(name)) return Promise.resolve(null);
   if (!cache.has(name)) {
-    cache.set(
-      name,
-      loader.loadAsync(`img/gen/${SMALL_DEVICE && HAS_SMALL.has(name) ? "sm/" : ""}${name}.webp`).catch(() => null)
-    );
+    const url = `img/gen/${SMALL_DEVICE && HAS_SMALL.has(name) ? "sm/" : ""}${name}.webp`;
+    const load = name.startsWith("planets/") ? decodeAside(url).catch(() => loader.loadAsync(url)) : loader.loadAsync(url);
+    cache.set(name, load.catch(() => null));
   }
   return cache.get(name);
 }
