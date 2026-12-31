@@ -36,7 +36,7 @@ const STEPS = [
   ["#btn-rush", t("Pluie d'astéroïdes", "Asteroid shower"), t("Un jeu d'adresse d'une minute.", "A one-minute game of skill.")],
   ["#btn-real-scale", t("Plan à l'échelle", "Scale map"), t("Le système solaire vu d'en haut, pour sentir le vide.", "The Solar System from above, to feel how empty it is.")],
   ["#btn-sound-toggle", t("Le son", "Sound"), t("Trois modes, en cliquant : actif, sans musique (les sons du vaisseau restent) ou coupé.", "Click to cycle: on, no music (ship sounds stay) or off.")],
-  ["#btn-settings", t("Réglages", "Settings"), t("Les touches de ton clavier, la vue verticale inversée, la manette ou le joystick.", "Your keyboard keys, inverted look, controller or joystick.")],
+  ["#btn-settings", t("Réglages", "Settings"), t("Les touches de ton clavier, la finesse de l'image, la vue verticale inversée, la manette ou le joystick.", "Your keyboard keys, image sharpness, inverted look, controller or joystick.")],
   ["#btn-tour", t("Bon voyage !", "Have a good trip!"), t("Tu peux relancer cette visite ici quand tu veux.", "You can replay this tour here at any time.")],
 ];
 

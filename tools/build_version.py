@@ -42,11 +42,31 @@ def _flat(parts):
     return out
 
 
+def offline(out):
+    """Ce que le simulateur installé télécharge pour voler sans réseau (js/HorsLigne.js)."""
+    gen = pathlib.Path("img/gen")
+    small = {f.relative_to(gen / "sm") for f in (gen / "sm").rglob("*.webp")}
+    big = [f for f in gen.rglob("*.webp") if gen / "sm" not in f.parents]
+    text = "".join(f.read_text(encoding="utf-8") for f in [*pathlib.Path("js").glob("*.js"), pathlib.Path("data/planets.json")])
+    # Anciennes cartes encore en service, sans les replis des images de img/gen/
+    old = [pathlib.Path("img/planisphere") / n for n in ("uranusringcolour.jpg", "uranusringtrans.gif", "plutobump.webp", "earthspec1k.webp")]
+    assert all(f.name in text and f.exists() for f in old), "hors ligne : une ancienne carte a changé de nom"
+    common = [*old, pathlib.Path("img/asteroid.jpg"), *pathlib.Path("audio").glob("*.mp3"), *pathlib.Path("data").glob("*.json"), *pathlib.Path("img/btn").glob("*.jpg")]
+    lists = {
+        "computer": common + big,
+        "phone": common + [gen / "sm" / f.relative_to(gen) if f.relative_to(gen) in small else f for f in big],
+    }
+    for name, files in lists.items():
+        print(f"Hors ligne, {name} : {len(files)} fichiers, {sum(f.stat().st_size for f in files) / 1e6:.1f} Mo")
+    out.write_text(json.dumps({k: sorted("/" + f.as_posix() for f in v) for k, v in lists.items()}), encoding="utf-8")
+
+
 def main():
     code = sorted(pathlib.Path("js").glob("*.js"))
     version = hashlib.sha256(b"".join(f.name.encode() + f.read_bytes() for f in code)).hexdigest()[:10]
     shutil.rmtree("v", ignore_errors=True)
     shutil.copytree("js", f"v/{version}/js")
+    offline(pathlib.Path(f"v/{version}/hors-ligne.json"))
     for page in ("index.html", "en/index.html"):
         path = pathlib.Path(page)
         text = path.read_text(encoding="utf-8")

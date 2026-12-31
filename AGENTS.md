@@ -9,6 +9,9 @@
 - `img/gen/` est généré : `python3 tools/textures.py` (sources dans `art/raw/`, non versionnées).
 - Chargement progressif : rien ne se télécharge au démarrage sans être visible au démarrage. Le reste passe par `later()` (à la file, js/TextureLibrary.js), par `poi.load()`, ou par `nearTargets` / `detailTargets` (js/Planet.class.js), déclenchés quand on vise l'astre ou qu'on s'en approche.
 - Cache : images et sons gardés une semaine par les navigateurs (netlify.toml). Pour qu'une image modifiée se voie tout de suite, changer son nom. Le code est versionné par `tools/build_version.py`, lancé par Netlify ; ne pas valider son résultat.
+- Fluidité : ne pas écrire dans la page ni lire `clientWidth` à chaque image (`write`, `display` et `view` dans js/main.js), pas de matériau à `transmission` (toute la scène serait dessinée deux fois). La finesse s'adapte seule (js/Qualite.js).
+- KTX2 essayé le 2026-12-31 et écarté : à qualité comparable, 1,5 à 15 fois plus lourd que le WebP à télécharger. Les cartes des planètes sont décodées hors du fil principal (`decodeAside`).
+- Hors ligne : sw.js et js/HorsLigne.js, actifs seulement sur le site construit. Un nouveau dossier d'images utilisé par le simulateur s'ajoute à `offline()` dans tools/build_version.py.
 - Lancer ensuite `python3 tools/optimize.py` (versions légères). Les cartes 4K ne sont chargées qu'à l'approche.
 - Puis `python3 tools/build_mobile_images.py` (demi-tailles de img/gen/sm/ pour téléphones ; liste HAS_SMALL dans js/TextureLibrary.js).
 - Après toute modification de index.html : `python3 tools/build_en.py`. Textes JS : `t("fr", "en")` ; fiches anglaises : data/i18n-en.json.

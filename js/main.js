@@ -28,6 +28,8 @@ import { loadWithFallback, preload, skip, later } from "./TextureLibrary.js";
 import { t, LOCALE, bodyName, loadTranslations } from "./i18n.js";
 import { setupShare } from "./Share.js";
 import { setupSettings, settings, save } from "./Settings.js";
+import { setupOffline, announceSeen } from "./HorsLigne.js";
+import { createQuality } from "./Qualite.js";
 import { createGamepad } from "./Gamepad.js";
 import { setupTour } from "./Tour.js";
 import { setupCourse } from "./Course.js";
@@ -52,6 +54,7 @@ let timeScale = 1.0; // heures simulées par seconde réelle
 let simDate = new Date();
 const dateDisplay = document.getElementById("date-display");
 
+const view = { width: 1, height: 1 }; // taille de l'affichage, relue seulement quand elle change
 let renderer, composer, bloomPass, scene, camera, controls, sun;
 let planetObjects = [];
 let focusedPlanet = null;
@@ -75,6 +78,8 @@ let asteroidRush = null;
 let wormhole = null;
 let realScale;
 let gamepad = null;
+let quality = null;
+let quietUntil = 6000; // au début le chargement ralentit tout : la fluidité ne se mesure qu'après
 let tour = null;
 let course = null;
 let destinationsData = { telescopes: {}, destinations: [] };
@@ -120,7 +125,12 @@ function init() {
 
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setSize(container.clientWidth, container.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  quality = createQuality((ratio) => {
+    renderer.setPixelRatio(ratio);
+    composer?.setPixelRatio(ratio);
+    if (composer) onWindowResize();
+  });
+  quality.start();
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = false;
@@ -249,7 +259,7 @@ function init() {
         document.getElementById("planet-info-panel")?.classList.add("hidden");
       },
     });
-    setupSettings({ gamepadName: () => gamepad.name(), startTour: () => tour.start() });
+    setupSettings({ quality, gamepadName: () => gamepad.name(), startTour: () => tour.start() });
     document.getElementById("explore-bar").appendChild(document.getElementById("btn-tour"));
     if (DIRECT) {
       window.boot?.progress(0.8);
@@ -273,10 +283,12 @@ function init() {
 // il la verra : fin de la montée, Terre et Lune en 4K, puis une carte légère par planète.
 // Lunes, anneaux et autres cartes 4K attendent qu'on vise la planète (Planet.requestDetail).
 function loadAhead() {
+  setupOffline();
   if (!DIRECT) later(() => launchSequence.prepareAscent());
   const goto = ARRIVAL.get("goto");
   if (!goto || goto === "earth") later(() => planetObjects.find((p) => p.data.name === "earth").loadAll());
   planetObjects.forEach((p) => p.loadMap && later(p.loadMap));
+  later(announceSeen);
 }
 
 // Ce que les jeux et outils d'exploration ont besoin de connaître
@@ -387,6 +399,7 @@ function onLaunchComplete() {
   onWindowResize();
   lastFrameTime = performance.now();
   setCameraMode("pilot");
+  quietUntil = performance.now() + 5000;
   orbit?.start();
   if (spaceship) spaceship.updateChaseCamera(camera, 1);
 }
@@ -561,18 +574,18 @@ function createLabels() {
   }
 }
 
+// Écrire dans la page, même la même valeur, oblige le navigateur à refaire sa mise en page
+const write = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+const display = (el, value) => { if (el.style.display !== value) el.style.display = value; };
+
 function updateLabelsPosition() {
   if (!showLabels) {
-    labels.forEach((item) => {
-      item.element.style.display = "none";
-    });
+    labels.forEach((item) => display(item.element, "none"));
     return;
   }
 
   const tempV = new THREE.Vector3();
-  const container = document.getElementById("world");
-  const width = container.clientWidth;
-  const height = container.clientHeight;
+  const { width, height } = view;
 
   // Les noms qui se chevaucheraient s'effacent : les planètes passent en premier
   const placed = [];
@@ -580,7 +593,7 @@ function updateLabelsPosition() {
     item.mesh.updateWorldMatrix(true, false);
     item.mesh.getWorldPosition(tempV);
     if (tempV.distanceTo(camera.position) > item.limit) {
-      item.element.style.display = "none";
+      display(item.element, "none");
       return;
     }
     tempV.y += item.offsetY;
@@ -592,12 +605,12 @@ function updateLabelsPosition() {
       const y = (tempV.y * -0.5 + 0.5) * height;
       const hidden = x < -80 || x > width + 80 || y < -20 || y > height + 20
         || placed.some((p) => Math.abs(p.x - x) < (p.width + item.width) / 2 && Math.abs(p.y - y) < 17);
-      item.element.style.display = hidden ? "none" : "block";
+      display(item.element, hidden ? "none" : "block");
       if (hidden) return;
       placed.push({ x, y, width: item.width });
       item.element.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
     } else {
-      item.element.style.display = "none";
+      display(item.element, "none");
     }
   });
 }
@@ -1509,7 +1522,7 @@ function updateShipHudAndProximity() {
     showSectorToast(sector);
   }
   const sectorEl = document.getElementById("hud-sector-value");
-  if (sectorEl) sectorEl.textContent = sector;
+  write(sectorEl, sector);
 
   // 2. Vitesse
   const speedEl = document.getElementById("hud-speed-value");
@@ -1518,7 +1531,7 @@ function updateShipHudAndProximity() {
       const seconds = spaceship.warpDuration * (spaceship.warpExitAt - spaceship.warpJumpAt);
       spaceship.warpText = formatVitesse(distanceKm(spaceship.warpStartPos, spaceship.warpTarget, deepSpace.poiObjects) / seconds);
     }
-    speedEl.textContent = spaceship.getFormattedSpeed();
+    write(speedEl, spaceship.getFormattedSpeed());
   }
 
   // 3. Proximité des points d'intérêt
@@ -1553,14 +1566,10 @@ function updateShipHudAndProximity() {
     activeTarget.object3D.getWorldPosition(targetWorldPos);
     const dist = formatKm(distanceKm(spaceship.group.position, targetWorldPos, deepSpace.poiObjects));
 
-    if (targetEl) {
-      targetEl.textContent = `${activeTarget.name} · ${dist}`;
-    }
+    write(targetEl, `${activeTarget.name} · ${dist}`);
 
     if (wp && cameraMode === "pilot" && !(nasaGallery && nasaGallery.isOpen)) {
-      const container = document.getElementById("world");
-      const w = container.clientWidth;
-      const h = container.clientHeight;
+      const { width: w, height: h } = view;
       const proj = targetWorldPos.clone().project(camera);
 
       // Si derrière la caméra, inverse la direction pour guider le pilote
@@ -1599,23 +1608,24 @@ function updateShipHudAndProximity() {
       }
 
       wp.style.color = activeTarget.color || "#f5b041";
-      wp.style.left = `${sx}px`;
-      wp.style.top = `${sy}px`;
-      document.getElementById("wp-label").textContent = activeTarget.name;
-      document.getElementById("wp-dist").textContent = dist;
+      wp.style.translate = `${sx}px ${sy}px`; // déplacé sans toucher à la mise en page
+      write(document.getElementById("wp-label"), activeTarget.name);
+      write(document.getElementById("wp-dist"), dist);
       wp.classList.remove("hidden");
     } else if (wp) {
       wp.classList.add("hidden");
     }
   } else {
-    if (targetEl) targetEl.textContent = "—";
+    write(targetEl, "—");
     if (wp) wp.classList.add("hidden");
   }
 }
 
 function onWindowResize() {
   const container = document.getElementById("world");
-  camera.aspect = container.clientWidth / container.clientHeight;
+  view.width = container.clientWidth;
+  view.height = container.clientHeight;
+  camera.aspect = view.width / view.height;
   camera.updateProjectionMatrix();
   renderer.setSize(container.clientWidth, container.clientHeight);
   if (composer) composer.setSize(container.clientWidth, container.clientHeight);
@@ -1632,6 +1642,7 @@ function animate() {
 
   const now = performance.now();
   const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+  quality.update((now - lastFrameTime) / 1000, document.hidden || now < quietUntil || Boolean(document.getElementById("boot")) || spaceship?.isWarping);
   lastFrameTime = now;
 
   gamepad.update();
@@ -1760,10 +1771,9 @@ function animate() {
   else renderer.render(scene, camera);
 }
 
+const dateFormat = new Intl.DateTimeFormat(LOCALE);
 function updateDateDisplay() {
-  if (dateDisplay) {
-    dateDisplay.textContent = simDate.toLocaleDateString(LOCALE);
-  }
+  write(dateDisplay, dateFormat.format(simDate));
 }
 
 function updateInfoPanel(planetData) {
