@@ -1,5 +1,27 @@
 [
  {
+  "version": "3.45",
+  "date": "2026-12-31",
+  "fr": {
+   "title": "Un démarrage plus léger",
+   "items": [
+    "Le simulateur télécharge moins de données au démarrage, surtout sur téléphone. La qualité des images ne change pas.",
+    "Les lunes, les anneaux et les cartes détaillées d'une planète arrivent quand on la vise ou qu'on s'en approche.",
+    "Pendant le décollage, la Terre et la Lune se préparent en haute définition.",
+    "À la visite suivante, le navigateur réutilise les images et le code déjà reçus."
+   ]
+  },
+  "en": {
+   "title": "A lighter start",
+   "items": [
+    "The simulator downloads less data at start-up, especially on phones. Image quality is unchanged.",
+    "A planet's moons, rings and detailed maps arrive when you target it or fly close to it.",
+    "During lift-off, Earth and the Moon get ready in high definition.",
+    "On your next visit, the browser reuses the images and code it already has."
+   ]
+  }
+ },
+ {
   "version": "3.44",
   "date": "2026-12-30",
   "fr": {

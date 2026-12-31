@@ -1,12 +1,14 @@
 # Règles pour les agents
 
-- Site statique, modules ES, Three.js 0.160 via importmap : pas de bundler, pas de framework.
+- Site statique, modules ES, Three.js 0.160 (copié dans vendor/) via importmap : pas de bundler, pas de framework.
 - Ne jamais pousser ni fusionner sur `master` sans accord.
 - Toute texture de `img/gen/` chargée par le site garde un repli (ancienne image ou canvas).
 - Textures de couleur en SRGBColorSpace ; bump, roughness, alpha et masques en NoColorSpace.
 - Commentaires et interface en français.
 - Ne pas affirmer qu'un rendu est bon sans l'avoir vu.
 - `img/gen/` est généré : `python3 tools/textures.py` (sources dans `art/raw/`, non versionnées).
+- Chargement progressif : rien ne se télécharge au démarrage sans être visible au démarrage. Le reste passe par `later()` (à la file, js/TextureLibrary.js), par `poi.load()`, ou par `nearTargets` / `detailTargets` (js/Planet.class.js), déclenchés quand on vise l'astre ou qu'on s'en approche.
+- Cache : images et sons gardés une semaine par les navigateurs (netlify.toml). Pour qu'une image modifiée se voie tout de suite, changer son nom. Le code est versionné par `tools/build_version.py`, lancé par Netlify ; ne pas valider son résultat.
 - Lancer ensuite `python3 tools/optimize.py` (versions légères). Les cartes 4K ne sont chargées qu'à l'approche.
 - Puis `python3 tools/build_mobile_images.py` (demi-tailles de img/gen/sm/ pour téléphones ; liste HAS_SMALL dans js/TextureLibrary.js).
 - Après toute modification de index.html : `python3 tools/build_en.py`. Textes JS : `t("fr", "en")` ; fiches anglaises : data/i18n-en.json.

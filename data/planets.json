@@ -447,7 +447,7 @@
       "axial_tilt_deg": 122.5,
       "texture": {
         "map": "plutomap.jpg",
-        "bump": "plutobump.jpg"
+        "bump": "plutobump.webp"
       },
       "eccentricity": 0.2488,
       "perihelion_longitude_deg": 224.07,

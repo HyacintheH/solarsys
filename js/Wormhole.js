@@ -55,7 +55,8 @@ export function setupWormhole(ctx) {
   ctx.scene.add(mouth);
 
   // L'image du vortex, qui tourne sur elle-même ; le tourbillon calculé reste en repli
-  loadGen("gx/vortex").then((tex) => {
+  let painting = false;
+  const paint = () => loadGen("gx/vortex").then((tex) => {
     if (!tex) return;
     const painted = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const disc = new THREE.Mesh(mouth.geometry, painted);
@@ -175,7 +176,13 @@ export function setupWormhole(ctx) {
     cross,
 
     watch() {
-      const near = ship.group.position.distanceTo(mouth.position) < RADIUS * 4;
+      const distance = ship.group.position.distanceTo(mouth.position);
+      const near = distance < RADIUS * 4;
+      // L'image part dès qu'on vise le trou de ver, ou qu'on s'en approche
+      if (!painting && (distance < RADIUS * 200 || ctx.target()?.object3D === mouth)) {
+        painting = true;
+        paint();
+      }
       button.classList.toggle("hidden", !near || ship.isWarping || !ctx.piloting() || !menu.classList.contains("hidden"));
       if (!near) menu.classList.add("hidden");
     },

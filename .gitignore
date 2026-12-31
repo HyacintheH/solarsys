@@ -1,6 +1,7 @@
 art/raw/
 art/preview.jpg
 __pycache__/
+/v/
 /blog/
 /en/blog/
 /decouvrir/
