@@ -60,11 +60,13 @@
       "fr": "Vénus a presque la taille de la Terre, et pourtant tout les sépare. Sous ces nuages d'acide sulfurique, l'air est surtout du gaz carbonique, si épais que la pression au sol est quatre-vingt-dix fois plus forte que chez nous. L'effet de serre y maintient environ quatre cent soixante-cinq degrés, de jour comme de nuit : c'est la planète la plus chaude, plus encore que Mercure. Elle tourne à l'envers, et si lentement qu'un tour sur elle-même dure plus longtemps que son année. Les sondes soviétiques Venera s'y sont posées. La plus résistante a tenu un peu plus de deux heures.",
       "en": "Venus is almost the size of Earth, and yet they could hardly be more different. Beneath these clouds of sulphuric acid, the air is mostly carbon dioxide, so thick that the pressure at the surface is ninety times what we feel at home. The greenhouse effect keeps it at around four hundred and sixty-five degrees Celsius, day and night: it is the hottest planet, hotter even than Mercury. It spins backwards, and so slowly that one rotation takes longer than its year. The Soviet Venera probes landed there. The toughest of them lasted just over two hours."
      },
+     "radar": [0.45, 0.72],
      "vues": [
       { "at": 0, "azimut": 25, "hauteur": 4, "distance": 4.2 },
-      { "at": 0.4, "azimut": 60, "hauteur": 14, "distance": 2.9 },
-      { "at": 0.8, "azimut": 112, "hauteur": 6, "distance": 3 },
-      { "at": 1, "azimut": 128, "hauteur": 2, "distance": 3.8 }
+      { "at": 0.3, "azimut": 66, "hauteur": 12, "distance": 2.8 },
+      { "at": 0.62, "azimut": 92, "hauteur": 8, "distance": 2.8 },
+      { "at": 0.82, "azimut": 128, "hauteur": 3, "distance": 2.7 },
+      { "at": 1, "azimut": 152, "hauteur": 1, "distance": 3.5 }
      ],
      "photos": [
       { "at": 0.12, "id": "PIA23791", "fr": "Vénus par Mariner 10 : à gauche, comme à l'œil nu", "en": "Venus by Mariner 10: on the left, as the eye would see it", "credit": "NASA/JPL-Caltech" },
@@ -257,10 +259,12 @@
      },
      "vues": [
       { "at": 0, "azimut": 48, "hauteur": 26, "distance": 5.6 },
-      { "at": 0.12, "azimut": 59.2, "hauteur": 0.17, "distance": 1.782, "cible": { "azimut": 61.6, "hauteur": 0, "distance": 1.775 }, "pres": true },
-      { "at": 0.38, "azimut": 60.1, "hauteur": 0.13, "distance": 1.78, "cible": { "azimut": 62.2, "hauteur": 0.02, "distance": 1.772 }, "pres": true },
-      { "at": 0.5, "azimut": 66, "hauteur": 9, "distance": 2.75, "cible": { "azimut": 74, "hauteur": 0, "distance": 1.95 }, "pres": true },
-      { "at": 0.72, "azimut": 84, "hauteur": 13, "distance": 3.0, "cible": { "azimut": 82, "hauteur": 0, "distance": 1.7 } },
+      { "at": 0.12, "azimut": 58, "hauteur": 0.1, "distance": 1.782, "cible": { "azimut": 56, "hauteur": 0.05, "distance": 1.77 }, "pres": true },
+      { "at": 0.22, "azimut": 58.5, "hauteur": 0.075, "distance": 1.782, "cible": { "azimut": 56.8, "hauteur": 0.07, "distance": 1.755 }, "pres": true },
+      { "at": 0.32, "azimut": 59, "hauteur": 0.08, "distance": 1.782, "cible": { "azimut": 58.4, "hauteur": 0.14, "distance": 1.725 }, "pres": true },
+      { "at": 0.4, "azimut": 59.6, "hauteur": 0.11, "distance": 1.785, "cible": { "azimut": 59.8, "hauteur": 0.16, "distance": 1.71 }, "pres": true },
+      { "at": 0.54, "azimut": 66, "hauteur": 9, "distance": 2.75, "cible": { "azimut": 72, "hauteur": 0, "distance": 1.5 }, "pres": true },
+      { "at": 0.74, "azimut": 84, "hauteur": 13, "distance": 3.0, "cible": { "azimut": 82, "hauteur": 0, "distance": 1.7 } },
       { "at": 1, "azimut": 150, "hauteur": 18, "distance": 6.4 }
      ],
      "photos": [

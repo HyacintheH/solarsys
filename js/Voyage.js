@@ -573,6 +573,10 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
     camera.up.copy(stop.axe ? axis : UP);
     camera.lookAt(v1.copy(center).add(aim));
     if (trip.time > 6) showTitle(null);
+    if (stop.radar) {
+      const [from, to] = stop.radar;
+      body.decor?.sweep(smoothstep(progress, from, from + 0.07) + smoothstep(progress, to, to + 0.07));
+    }
     showPhoto(stop.photos?.findLast((p) => p.at <= progress && progress < (p.fin ?? 1.1)) || null);
     if (narration.done && !trip.over) {
       if (trip.index < data.arrets.length - 1) {

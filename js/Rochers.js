@@ -17,7 +17,7 @@ const CLOSE = 0.07;
 const TINTS = [[0.34, 0.2, 0.14], [0.4, 0.28, 0.21], [0.24, 0.2, 0.18], [0.36, 0.34, 0.32], [0.27, 0.15, 0.11], [0.56, 0.57, 0.58]];
 
 /** Tirage reproductible : le champ est le même à chaque visite. */
-function dice(seed) {
+export function dice(seed) {
   let a = seed;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -27,8 +27,8 @@ function dice(seed) {
   };
 }
 
-/** Forme d'un éclat de collision : pans coupés, bosses et grands cratères. Rayon maximal : 1. */
-function makeShape(seed) {
+/** Forme d'un éclat de collision : pans coupés, bosses et grands cratères. */
+export function makeShape(seed, { cuts: nCuts = 9, depth = 0.24, holes = 5, rough = 1 } = {}) {
   const rnd = dice(seed);
   const direction = () => {
     const z = rnd() * 2 - 1;
@@ -36,9 +36,9 @@ function makeShape(seed) {
     const c = Math.sqrt(1 - z * z);
     return [Math.cos(a) * c, Math.sin(a) * c, z];
   };
-  const cuts = Array.from({ length: 9 }, () => [direction(), 0.68 + rnd() * 0.24]);
-  const waves = Array.from({ length: 7 }, (_, i) => [direction().map((x) => x * (1.6 + i * 0.9)), rnd() * 6.28, 0.07 / (1 + i * 0.45)]);
-  const craters = Array.from({ length: 5 }, () => [direction(), 0.22 + rnd() * 0.33]);
+  const cuts = Array.from({ length: nCuts }, () => [direction(), 0.92 - depth + rnd() * depth]);
+  const waves = Array.from({ length: 7 }, (_, i) => [direction().map((x) => x * (1.6 + i * 0.9)), rnd() * 6.28, (0.07 * rough) / (1 + i * 0.45)]);
+  const craters = Array.from({ length: holes }, () => [direction(), 0.22 + rnd() * 0.33]);
   const dot = (a, x, y, z) => a[0] * x + a[1] * y + a[2] * z;
   return (x, y, z) => {
     let r = 1;
@@ -58,7 +58,7 @@ function makeShape(seed) {
   };
 }
 
-function makeGeometry(shape, detail) {
+export function makeGeometry(shape, detail) {
   const raw = new THREE.IcosahedronGeometry(1, detail).attributes.position;
   // Sommets partagés, pour un modelé continu
   const seen = new Map();
@@ -174,9 +174,9 @@ class Grid {
   }
 }
 
-const wrap = (v, cell) => ((v % cell) + cell) % cell;
+export const wrap = (v, cell) => ((v % cell) + cell) % cell;
 
-function instanced(geometry, material, count) {
+export function instanced(geometry, material, count) {
   const mesh = new THREE.InstancedMesh(geometry, material, count);
   mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3);
   geometry.setAttribute("aHome", new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
@@ -186,7 +186,7 @@ function instanced(geometry, material, count) {
   return mesh;
 }
 
-const attributesOf = (mesh) => [mesh.instanceMatrix, mesh.instanceColor, mesh.geometry.attributes.aHome, mesh.geometry.attributes.aScale, mesh.geometry.attributes.aSeed];
+export const attributesOf = (mesh) => [mesh.instanceMatrix, mesh.instanceColor, mesh.geometry.attributes.aHome, mesh.geometry.attributes.aScale, mesh.geometry.attributes.aSeed];
 
 /** Unité du champ : le rayon de l'astre visité, d'où le même effet autour d'Arrokoth et de Pluton. */
 export function makeRockField() {
