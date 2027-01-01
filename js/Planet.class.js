@@ -505,7 +505,7 @@ export class Planet {
   createAtmosphere() {
     const params = this.data.features.atmosphere;
     const baseColor = new THREE.Color(parseInt(params.color, 16));
-    const scaleMult = this.data.name === "venus" ? 1.022 : 1.065;
+    const scaleMult = { venus: 1.022, saturn: 1.016 }[this.data.name] || 1.065;
 
     const geometry = new THREE.SphereGeometry(
       this.visualRadius * scaleMult,

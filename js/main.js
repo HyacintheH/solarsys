@@ -36,6 +36,7 @@ import { createGamepad } from "./Gamepad.js";
 import { setupTour } from "./Tour.js";
 import { setupCourse } from "./Course.js";
 import { setupVoyage } from "./Voyage.js";
+import { setupRingFlight } from "./VolAnneaux.js";
 import { createBelt } from "./Kuiper.js";
 import { UA, directionCeleste, enUnites, kmParUnite, chezEtoile, etoileDe, distanceKm, formatKm, formatVitesse } from "./Echelle.js";
 
@@ -87,6 +88,7 @@ let quietUntil = Infinity; // le chargement ralentit tout : la fluidité ne se m
 let tour = null;
 let course = null;
 let voyage = null;
+let ringFlight = null;
 let destinationsData = { telescopes: {}, destinations: [] };
 
 let cameraMode = "pilot"; // "pilot" (vaisseau) | "orbit" (caméra libre SolarSys)
@@ -276,6 +278,7 @@ async function init() {
     cockpit = setupCockpit({ camera, ship: spaceship, container: document.getElementById("world"), onChange: onWindowResize });
     setupShare(getExploreContext());
     course = setupCourse({ ship: spaceship, find: destinationOf, begin: beginCourse });
+    ringFlight = setupRingFlight({ planet: planetObjects.find((p) => p.data.name === "saturn"), ship: spaceship, camera });
     voyage = setupVoyage({
       scene,
       camera,
@@ -1461,6 +1464,13 @@ function setupUI() {
     });
   }
 
+  // Saturne : un saut au milieu des blocs de glace
+  document.getElementById("btn-rings").addEventListener("click", () => {
+    document.getElementById("planet-info-panel").classList.add("hidden");
+    if (cameraMode === "orbit") setCameraMode("pilot");
+    spaceship.warpTo(ringFlight.spot().position, 0, null, { track: () => ringFlight.spot().position, facing: () => ringFlight.spot().look });
+  });
+
   // --- BOUTON PROXIMITÉ POI ---
   // La bannière revient à la prochaine arrivée ; Entrée ouvre toujours le lieu
   document.getElementById("btn-close-poi")?.addEventListener("click", closeProximityPrompt);
@@ -1729,6 +1739,7 @@ function animate() {
   tour?.update(!spaceship.isWarping && !wormhole?.active && !nasaGallery?.isOpen && !document.getElementById("boot") && !document.body.classList.contains("no-ui"));
 
   // Voyage commenté : il tient la caméra, le temps tourne au ralenti
+  if (voyage?.active || wormhole?.active || realScale?.active || asteroidRush?.active || blackHole?.active) ringFlight?.leave();
   if (voyage?.active) {
     if (!isPaused) advanceTime(dt * voyage.timeFactor);
     voyage.update(dt);
@@ -1795,6 +1806,7 @@ function animate() {
     else if (blackHole?.active) blackHole.update(dt);
     else {
       course?.update(cameraMode === "pilot");
+      ringFlight?.guide();
       spaceship.update(dt, cameraMode === "pilot" && !modalOpen && !tour?.active);
       orbit.step(dt, planetObjects.find((p) => p.data.name === "earth"), camera);
       if (!orbit.active) stayOutside();
@@ -1803,6 +1815,7 @@ function animate() {
       }
       blackHole?.watch();
       wormhole?.watch();
+      ringFlight?.update(isPaused ? 0 : dt, cameraMode === "pilot");
     }
     const flash = hyperspace.update(dt, spaceship, camera, cameraMode === "pilot");
     // Vu de derrière, le vaisseau remplit le centre de l'image : on y adoucit le halo
@@ -1895,6 +1908,7 @@ function updateInfoPanel(planetData) {
 
   rotEl.textContent = planetData.rotationText || Math.abs(planetData.rotation_period_hours) + t(" heures", " hours");
   // Pas de galerie NASA pour les mondes qu'aucun télescope ne photographie
+  document.getElementById("btn-rings").hidden = planetData.name !== "saturn";
   document.getElementById("btn-planet-nasa").hidden = !planetData.info?.image;
   panel.classList.remove("hidden");
 }
