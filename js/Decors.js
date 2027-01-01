@@ -5,7 +5,7 @@
  */
 import * as THREE from "three";
 import { loadGen } from "./TextureLibrary.js";
-import { makeRingField } from "./Champs.js";
+import { makeRingField } from "./Glaces.js";
 
 const NOISE = /* glsl */ `
   float dHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -158,7 +158,8 @@ export function makeHaze(radius, { height, color, limb = color, density, layer =
         vec3 closest = ray * along - vCenter;
         float b = length(closest) / ${radius.toFixed(4)};
         // Devant le disque : le point visible de la surface ; au-delà du limbe : le point le plus proche
-        float inside = step(b, 1.0);
+        // (un peu en deçà du bord : la sphère à facettes y laisserait des points noirs)
+        float inside = step(b, 0.9985);
         vec3 surface = ray * (along - sqrt(max(1.0 - b * b, 0.0)) * ${radius.toFixed(4)}) - vCenter;
         vec3 n = normalize(mix(closest, surface, inside));
         float path = inside > 0.5
@@ -236,7 +237,7 @@ const JUPITER_FLOW = /* glsl */ `
 // Atmosphères des planètes, à la place du halo simple du simulateur ; disc : voile devant le disque
 const AIR = {
   mercury: null,
-  venus: { height: 0.012, color: [0.96, 0.86, 0.62], density: 0.55 },
+  venus: { height: 0.014, color: [1, 0.8, 0.48], limb: [1, 0.9, 0.7], density: 0.7, disc: 0.25, forward: 1.7 },
   earth: { height: 0.014, color: [0.3, 0.58, 1], density: 0.75, disc: 0.75, forward: 1.3 },
   mars: { height: 0.008, color: [0.8, 0.55, 0.42], density: 0.16, disc: 0.8 },
   jupiter: { height: 0.006, color: [0.95, 0.8, 0.66], density: 0.5, disc: 0.35, forward: 1.1 },
@@ -322,10 +323,11 @@ export function createDecor(corps) {
   if (name === "mars" || name === "mercury") {
     waits.push(corps.planet.loadAll().then(() => refine(surface.material, { grain: 0.12, relief: 0.35, scale: 140, key: name })));
   }
+  if (name === "venus") waits.push(corps.planet.wake().then(() => corps.planet.venus?.userData.loadRadar()));
   if (name === "saturn") {
     const rings = corps.planet.data.features.rings;
     const fieldR = (km) => corps.planet.scales.radius(km);
-    const field = makeRingField(corps.mesh, fieldR(rings.inner_radius_km), fieldR(rings.outer_radius_km));
+    const field = makeRingField(corps.mesh, fieldR(rings.inner_radius_km), fieldR(rings.outer_radius_km), radius);
     waits.push(field.userData.ready);
     add(field, corps.mesh);
   }
@@ -334,6 +336,8 @@ export function createDecor(corps) {
 
   return {
     ready: Promise.all(waits),
+    /** Vénus : 0 nuages, 1 sol vu par le radar, 2 nuages revenus. */
+    sweep(value) { corps.planet?.venus?.userData.sweep(value); },
     update(dt, camera, height) {
       if (clock) clock.value += dt;
       extras.forEach((object) => object.userData.update?.(dt, camera, height));
@@ -341,6 +345,7 @@ export function createDecor(corps) {
     /** Le décor n'est dessiné que pendant l'arrêt et ses trajets. */
     show(yes) {
       extras.forEach((object) => { object.visible = yes; });
+      if (!yes) this.sweep(0);
       if (nearFade) nearFade.value = yes ? 1 : 0;
       if (halo) halo.visible = !yes;
     },

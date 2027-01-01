@@ -1,6 +1,6 @@
 // Menu des pages écrites à la main (about.html, releases.html) : même contenu que tools/menu.py.
 const EN = {
-  sim: ["/en/", "Simulator"], blog: ["/en/blog/", "Blog"], explore: ["/en/explore/", "Explore"],
+  sim: ["/en/", "Simulator"], tours: ["/en/?voyage", "Tours"], blog: ["/en/blog/", "Blog"], explore: ["/en/explore/", "Explore"],
   releases: ["/releases.html?lang=en", "Release notes"], about: ["/about.html?lang=en", "About"],
 };
 

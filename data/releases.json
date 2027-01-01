@@ -1,5 +1,27 @@
 [
  {
+  "version": "3.51",
+  "date": "2027-01-01",
+  "fr": {
+   "title": "Glaces de Saturne et nuages de Vénus",
+   "items": [
+    "Les anneaux de Saturne, refaits de près : des milliers de blocs de glace défilent, tournent et scintillent, bleutés à contre-jour, avec Saturne qui remplit l'horizon. Tailles et densité de spectacle.",
+    "Vénus a de vrais reliefs de nuages, qui filent sous vos yeux, et un fin voile doré à la place de son halo jaune.",
+    "Pendant la visite de Vénus, un balayage radar perce les nuages et dévoile le sol cartographié par la sonde Magellan.",
+    "Les visites guidées s'ouvrent aussi depuis l'accueil, le menu du simulateur et le menu des pages."
+   ]
+  },
+  "en": {
+   "title": "Saturn's ice and Venus's clouds",
+   "items": [
+    "Saturn's rings, rebuilt up close: thousands of blocks of ice drift, turn and glitter, blue against the light, with Saturn filling the horizon. Sizes and density are for show.",
+    "Venus has textured clouds that stream past as you watch, and a thin golden veil instead of its yellow halo.",
+    "During the Venus stop, a radar sweep cuts through the clouds to reveal the ground mapped by the Magellan probe.",
+    "Guided tours now also open from the home screen, the simulator menu and the menu on every page."
+   ]
+  }
+ },
+ {
   "version": "3.50",
   "date": "2027-01-01",
   "fr": {

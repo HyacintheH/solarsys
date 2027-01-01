@@ -28,6 +28,7 @@ PAIRS = [
     ('aria-label="Chargement du simulateur"', 'aria-label="Loading the simulator"'),
     ('Ce navigateur ne peut pas afficher la 3D. Les articles et les fiches restent à lire.', 'This browser cannot display 3D. The articles and explore pages are still yours to read.'),
     ('aria-label="Aller directement à une destination"', 'aria-label="Go straight to a destination"'),
+    ('href="/?voyage">🎧 Visites guidées</a>', 'href="/en/?voyage">🎧 Guided tours</a>'),
     ('Ou filez droit vers', 'Or head straight to'),
     ('href="/?goto=', 'href="/en/?goto='),
     ('>Saturne</a>', '>Saturn</a>'),

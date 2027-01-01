@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { loadGen, upgrade, loadWithFallback } from "./TextureLibrary.js";
 import { createSunActivity } from "./SunActivity.js";
 import { createDot } from "./Point.js";
+import { loadVenus, makeVenus } from "./Venus.js";
 
 // Palette orbitale discrète pour chaque planète
 const ORBIT_COLORS = {
@@ -469,6 +470,13 @@ export class Planet {
         material.needsUpdate = true;
       });
       this.loadMap = () => light;
+    } else if (this.data.name === "venus") {
+      material = new THREE.MeshStandardMaterial({ color: 0xc79a5a, roughness: 0.9 });
+      this.loadMap = () => (this.light ||= loadVenus().then((tex) => {
+        if (tex) this.surfaceMesh.material = this.venus = makeVenus(tex);
+        else return applyMap(material, "", this.data.texture.map, { emissive: 0.14 });
+      }));
+      this.detailTargets.push(() => loadVenus("").then((tex) => this.venus?.userData.setMap(tex)));
     } else {
       const isGas =
         this.data.type === "gas_giant" || this.data.type === "ice_giant";
@@ -497,7 +505,7 @@ export class Planet {
   createAtmosphere() {
     const params = this.data.features.atmosphere;
     const baseColor = new THREE.Color(parseInt(params.color, 16));
-    const scaleMult = this.data.name === "venus" ? 1.09 : 1.065;
+    const scaleMult = this.data.name === "venus" ? 1.022 : 1.065;
 
     const geometry = new THREE.SphereGeometry(
       this.visualRadius * scaleMult,
@@ -668,7 +676,10 @@ export class Planet {
               float off = length(rel - toSun * along);
               float shade = along > 0.0 ? smoothstep(${radius} * 0.96, ${radius} * 1.04, off) : 1.0;
               outgoingLight *= 0.18 + 0.82 * shade;
-              diffuseColor.a *= mix(1.0, mix(0.12, 1.0, smoothstep(40.0, 520.0, length(vViewPosition))), uNearFade);
+              float ringFar = length(vViewPosition);
+              // Pendant la visite, le disque peint laisse place aux blocs, et prend leur blancheur à l'approche
+              outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(0.34)) * vec3(0.98, 1.06, 1.14), uNearFade * (1.0 - smoothstep(150.0, 1100.0, ringFar)) * 0.75);
+              diffuseColor.a *= mix(1.0, mix(0.06, 1.0, smoothstep(70.0, 480.0, ringFar)), uNearFade);
               #include <opaque_fragment>`
             );
         };
@@ -794,6 +805,7 @@ export class Planet {
   update(timeScale = 1, dt = 0.016) {
     const hours = timeScale * dt;
     this.shaderTime += dt;
+    this.venus?.userData.tick(dt);
 
     // Animation shaders du Soleil
     if (this.sunMaterial) {

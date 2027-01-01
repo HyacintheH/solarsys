@@ -1302,6 +1302,14 @@ function setupUI() {
   });
   menuContainer.appendChild(modeBtn);
 
+  // Visites guidées : le choix des quatre parcours
+  const tours = document.createElement("button");
+  tours.type = "button";
+  tours.className = "menu-tours";
+  tours.innerHTML = `🎧<br>${t("Visites guidées", "Guided tours")}`;
+  tours.addEventListener("click", () => voyage?.offer(""));
+  menuContainer.appendChild(tours);
+
   // --- VOLET SYSTÈME SOLAIRE ---
   const systemsGroup = addMenuSection(menuContainer, "solar", t("Systèmes", "Systems"), false);
   const solarGroup = addSystem(systemsGroup, t("Système solaire", "Solar system"), true);
