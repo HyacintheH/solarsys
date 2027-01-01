@@ -759,8 +759,8 @@
      "vues": [
       { "at": 0, "azimut": 20, "hauteur": 20, "distance": 4.8 },
       { "at": 0.35, "azimut": 34, "hauteur": 38, "distance": 3.2 },
-      { "at": 0.7, "azimut": 62, "hauteur": 24, "distance": 2.9 },
-      { "at": 1, "azimut": 96, "hauteur": 14, "distance": 4.4 }
+      { "at": 0.7, "azimut": 50, "hauteur": 34, "distance": 2.9 },
+      { "at": 1, "azimut": 72, "hauteur": 26, "distance": 4.4 }
      ],
      "photos": [
       { "at": 0.2, "id": "PIA22190", "fr": "New Horizons à l'approche (illustration, avant le survol)", "en": "New Horizons on approach (illustration, before the flyby)", "credit": "NASA/JHUAPL/SwRI" }
@@ -780,7 +780,7 @@
      "vues": [
       { "at": 0, "azimut": 28, "hauteur": 8, "distance": 4.4 },
       { "at": 0.5, "azimut": 60, "hauteur": 18, "distance": 2.6 },
-      { "at": 1, "azimut": 128, "hauteur": 8, "distance": 4.4 }
+      { "at": 1, "azimut": 84, "hauteur": 8, "distance": 4.4 }
      ],
      "photos": [
       { "at": 0.4, "id": "PIA17307", "fr": "Éris et sa lune Dysnomie (illustration)", "en": "Eris and its moon Dysnomia (illustration)", "credit": "NASA/JPL-Caltech" }

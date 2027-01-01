@@ -167,7 +167,7 @@ CARTES = {
     "pluto": pluton,
 }
 
-KUIPER = ("haumea", "makemake", "eris", "arrokoth")  # art/raw/voyages/<nom>.png, vues d'artiste
+KUIPER = ("haumea", "makemake", "eris")  # art/raw/voyages/<nom>.png, vues d'artiste
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
