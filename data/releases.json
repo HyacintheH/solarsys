@@ -1,5 +1,35 @@
 [
  {
+  "version": "3.50",
+  "date": "2027-01-01",
+  "fr": {
+   "title": "Voyages commentés",
+   "items": [
+    "Nouveau bouton 🎧 : quatre voyages en pilote automatique, racontés arrêt par arrêt. Les huit planètes, les lunes de Saturne, les lunes de Jupiter et la ceinture de Kuiper.",
+    "Chaque lune visitée a une carte haute définition, tirée des images de Cassini, Galileo, Voyager et New Horizons.",
+    "Geysers d'Encelade, volcans d'Io, brume de Titan, nuages de Jupiter en mouvement, blocs de glace des anneaux : les lieux s'animent de près.",
+    "Hauméa, Makémaké, Éris et Arrokoth rejoignent le simulateur, à leur vraie place et à leur vraie taille. Les surfaces que personne n'a vues sont signalées comme vues d'artiste.",
+    "La ceinture de Kuiper suit désormais ses vraies familles d'objets.",
+    "Quatre nouveaux tampons dans le carnet de vol, un par voyage terminé.",
+    "À bord, on se croit en croisière : hublot, cap et distance, ronronnement des moteurs.",
+    "Autour des mondes de Kuiper, des milliers de rochers cabossés défilent, et il arrive que deux d'entre eux se percutent. En vrai, la ceinture est presque vide : c'est une densité de spectacle."
+   ]
+  },
+  "en": {
+   "title": "Guided journeys",
+   "items": [
+    "New 🎧 button: four autopilot journeys, narrated stop by stop. The eight planets, the moons of Saturn, the moons of Jupiter and the Kuiper Belt.",
+    "Every moon on the way has a high-definition map, made from Cassini, Galileo, Voyager and New Horizons images.",
+    "Enceladus's geysers, Io's volcanoes, Titan's haze, Jupiter's moving clouds, the icy blocks of the rings: places come alive up close.",
+    "Haumea, Makemake, Eris and Arrokoth join the simulator, in their true positions and at their true size. Surfaces nobody has seen are labelled as artist's views.",
+    "The Kuiper Belt now follows its real families of objects.",
+    "Four new stamps in the logbook, one for each completed journey.",
+    "On board, it feels like a cruise: a cockpit window, heading and distance, humming engines.",
+    "Around the Kuiper worlds, thousands of battered rocks drift by, and now and then two of them collide. The real belt is almost empty: this density is for show."
+   ]
+  }
+ },
+ {
   "version": "3.49",
   "date": "2026-12-31",
   "fr": {

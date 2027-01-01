@@ -143,6 +143,18 @@ def star(name, ink):
     tmp.unlink()
 
 
+def voyage(name, view, ink, box):
+    """Voyages commentés : une capture du simulateur (art/raw/voyages/tampon-*.png), sans interface."""
+    path = ROOT / f"art/raw/voyages/tampon-{view}.png"
+    if not path.exists():  # capture non versionnée : le tampon déjà fait est gardé
+        return
+    x, y, side = box
+    tmp = OUT / "_voyage.png"
+    Image.open(path).convert("RGB").crop((x - side // 2, y - side // 2, x + side // 2, y + side // 2)).save(tmp)
+    disc(name, tmp.relative_to(ROOT), ink)
+    tmp.unlink()
+
+
 # Centre et côté du carré à garder, quand l'astre est tout petit
 STAR_CROPS = {"rx-j1856": (480, 295, 150), "hess-j1731": (480, 295, 150), "psr-b1257": (480, 290, 220),
               "sgr-1806-20": (480, 275, 250), "cygnus-x-1": (480, 225, 330)}
@@ -169,3 +181,7 @@ if __name__ == "__main__":
         "psr-b1257": (24, 88, 122), "sgr-1806-20": (104, 44, 132), "cygnus-x-1": (120, 62, 24), "hess-j1731": (24, 104, 84),
     }.items():
         star(name, ink)
+    voyage("voyage-planetes", "terre", (24, 84, 132), (468, 352, 720))
+    voyage("voyage-saturne", "mimas", (92, 74, 48), (468, 352, 780))
+    voyage("voyage-jupiter", "io", (150, 92, 20), (468, 352, 720))
+    voyage("voyage-kuiper", "arrokoth", (136, 46, 36), (468, 352, 580))

@@ -15,7 +15,7 @@ import { setupMobile } from "./Mobile.js";
 import { setupRadio } from "./Radio.js";
 import { setupMarguerite } from "./Marguerite.js";
 import { setupPostcard } from "./Postcard.js";
-import { setupCarnet } from "./Carnet.js";
+import { setupCarnet, stamp } from "./Carnet.js";
 import { setupRealScale } from "./RealScale.js";
 import { setupAges } from "./Ages.js";
 import { setupBlackHole } from "./BlackHole.js";
@@ -35,6 +35,8 @@ import { createQuality } from "./Qualite.js";
 import { createGamepad } from "./Gamepad.js";
 import { setupTour } from "./Tour.js";
 import { setupCourse } from "./Course.js";
+import { setupVoyage } from "./Voyage.js";
+import { createBelt } from "./Kuiper.js";
 import { UA, directionCeleste, enUnites, kmParUnite, chezEtoile, etoileDe, distanceKm, formatKm, formatVitesse } from "./Echelle.js";
 
 // --- CONFIGURATION ---
@@ -84,6 +86,7 @@ let quality = null;
 let quietUntil = Infinity; // le chargement ralentit tout : la fluidité ne se mesure qu'après
 let tour = null;
 let course = null;
+let voyage = null;
 let destinationsData = { telescopes: {}, destinations: [] };
 
 let cameraMode = "pilot"; // "pilot" (vaisseau) | "orbit" (caméra libre SolarSys)
@@ -117,7 +120,7 @@ const SCALING_SYSTEM = { radius: enUnites, distance: enUnites };
 
 // Arrivée directe dans le simulateur, sans le décollage : ?skip=1, ?goto=saturn ou ?galaxy=dune
 const ARRIVAL = new URLSearchParams(window.location.search);
-const DIRECT = ["skip", "goto", "galaxy"].some((key) => ARRIVAL.has(key));
+const DIRECT = ["skip", "goto", "galaxy", "voyage"].some((key) => ARRIVAL.has(key));
 
 // Ce qu'on voit au sol, attendu avant de remplacer l'image d'accueil par la vraie scène
 const LAUNCH_DECOR = ["horizon", "trees-atlas", "pad-concrete", "colombage", "terrain", "grass", "cloud-1", "cloud-2", "cloud-3", "cloud-4"];
@@ -273,6 +276,39 @@ async function init() {
     cockpit = setupCockpit({ camera, ship: spaceship, container: document.getElementById("world"), onChange: onWindowResize });
     setupShare(getExploreContext());
     course = setupCourse({ ship: spaceship, find: destinationOf, begin: beginCourse });
+    voyage = setupVoyage({
+      scene,
+      camera,
+      ship: spaceship,
+      planets: () => planetObjects,
+      distractions: () => [deepSpace.heliopauseGroup, ...deepSpace.poiObjects.map((p) => p.mesh)],
+      sound: {
+        audible: () => !launchAudio.muted,
+        unlock: () => { if (!launchAudio.muted) launchAudio.unlock(); },
+        duck: (on) => launchAudio.ship?.duck(on),
+      },
+      onFinish: (id) => stamp(`voyage-${id}`),
+      prepare: () => {
+        setCameraMode("pilot");
+        orbit.stop();
+        spaceship.course?.release();
+        spaceship.velocity.set(0, 0, 0);
+        neighbour.last.clear();
+        focusedPlanet = null;
+        atmosphere.reset();
+        document.body.classList.add("voyage");
+        onWindowResize(); // le menu s'efface : l'image prend toute la largeur
+      },
+      restore: (from, to) => {
+        document.body.classList.remove("voyage");
+        onWindowResize();
+        spaceship.group.position.copy(from);
+        spaceship.lookAt(to);
+        spaceship._camShipPos = null;
+        spaceship.snapCamera = true;
+        neighbour.last.clear();
+      },
+    });
     tour = setupTour({
       cockpit,
       prepare: () => {
@@ -286,6 +322,7 @@ async function init() {
     if (DIRECT) {
       window.boot?.progress(0.8);
       applyArrival();
+      if (ARRIVAL.has("voyage")) voyage.offer(ARRIVAL.get("voyage"));
       setTimeout(() => window.boot?.done(), 700); // le temps que les textures d'arrivée se posent
     }
   });
@@ -531,10 +568,12 @@ function makeBelt(count, innerAu, outerAu, thickness, color, opacity) {
 
 function createMainAsteroidBelt() {
   mainAsteroidBelt = makeBelt(6000, 2.1, 3.4, 0.16, 0xcdbfa8, 0.4);
+  mainAsteroidBelt.name = "astéroïdes";
 }
 
 function createKuiperBelt() {
-  kuiperBelt = makeBelt(9000, 30, 50, 0.14, 0x9fb6d0, 0.35);
+  kuiperBelt = createBelt(window.matchMedia("(pointer: coarse)").matches ? 9000 : 22000);
+  scene.add(kuiperBelt);
 }
 
 function createLabels() {
@@ -657,10 +696,11 @@ function followSky() {
 const glareView = new THREE.Vector3();
 const glareAim = new THREE.Vector3();
 /** Chez une autre étoile, c'est elle qui éclaire ; très loin de toute étoile, la lumière baisse. */
-function placeSunlight() {
+function placeSunlight(guided = false) {
   const light = planetObjects[0]?.sunLight;
   if (!light || !deepSpace) return;
-  const home = deepSpace.poiObjects.find((poi) => poi.bodies && chezEtoile(poi, camera.position, deepSpace.poiObjects));
+  // Pendant un voyage commenté, le Soleil éclaire toujours : Éris est déjà dans la zone d'une autre étoile
+  const home = guided ? null : deepSpace.poiObjects.find((poi) => poi.bodies && chezEtoile(poi, camera.position, deepSpace.poiObjects));
   if (home) light.position.copy(home.mesh.position);
   else light.position.set(0, 0, 0);
   // Face à une étoile éblouissante, l'œil s'adapte : sans cela, son reflet brûle les ailes du vaisseau
@@ -1679,6 +1719,18 @@ function animate() {
 
   cockpit?.update();
   tour?.update(!spaceship.isWarping && !wormhole?.active && !nasaGallery?.isOpen && !document.getElementById("boot") && !document.body.classList.contains("no-ui"));
+
+  // Voyage commenté : il tient la caméra, le temps tourne au ralenti
+  if (voyage?.active) {
+    if (!isPaused) advanceTime(dt * voyage.timeFactor);
+    voyage.update(dt);
+    if (bloomPass) bloomPass.strength = 0.3;
+    followSky();
+    placeSunlight(true);
+    planetObjects.forEach((p) => p.updateView(camera));
+    composer.render();
+    return;
+  }
 
   // De l'autre côté du trou de ver, le système solaire attend
   if (wormhole?.active) {

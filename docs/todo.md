@@ -32,47 +32,18 @@ intéressant provoque un arrêt avec photos et explications. Nom de travail « V
 - [ ] Voix produites une fois dans Google AI Studio et déposées en fichiers : aucune clé API sur le site.
 - [ ] Rien ne se télécharge avant le départ d'un voyage ; ensuite, seulement l'arrêt suivant, dans la langue choisie.
 
-### Étape 1 : prototype complet sur Encelade (décide de la suite)
-- [ ] `js/Voyage.js` : enchaîner départ, croisière, approche, arrêt, reprise ; trajet lu dans `data/voyages.json`.
-- [ ] Croisière à durée choisie par trajet (et non à vitesse constante : les distances sont réelles), en contournant les astres et les anneaux.
-- [ ] Ralentir le temps à l'arrêt, puis rétablir la vitesse choisie par le visiteur.
-- [ ] Encelade en haute définition : mosaïque Cassini, relief, sphère plus fine, geysers du pôle Sud à contre-jour.
-- [ ] Voix FR et EN d'un arrêt, sous-titres, musique baissée pendant la parole.
-- [ ] Diaporama de 3 à 5 photos calé sur la voix, avec crédits.
-- [ ] Mesurer la fluidité et le poids, sur ordinateur et sur téléphone. Valider le rendu et la voix avant de continuer.
+### Fait (branche voyage-encelade, PR n° 71)
+- Lecteur à plusieurs arrêts (js/Voyage.js), choix par le bouton 🎧, liens `?voyage=saturne` et `?voyage=saturne:titan`.
+- Barre : arrêt précédent et suivant, pause, sous-titres, progression cliquable. Clavier : espace, ← →, Échap.
+- 27 textes en français et en anglais, 13 cartes haute définition (tools/textures_voyages.py), décors de près (js/Decors.js).
+- Hauméa, Makémaké, Éris, Arrokoth et la ceinture d'après ses vraies familles (js/Kuiper.js).
+- Tampons du carnet, visite guidée, notes de version, versions pour téléphone.
 
-### Étape 2 : lecteur et commandes
-- [ ] Barre du voyage : pause, arrêt précédent / suivant, sous-titres, quitter ; progression visible.
-- [ ] Toucher aux commandes met en pause et rend la barre ; un bouton reprend le voyage.
-- [ ] Bouton et choix du voyage, utilisables aussi au téléphone, à la manette et dans le cockpit.
-- [ ] Respecter le mode « son coupé » : sous-titres seuls, avec un temps de lecture suffisant.
-- [ ] Liens directs `?voyage=saturne`, avec un bouton de départ (les navigateurs bloquent le son sans clic).
-
-### Étape 3 : voyage des lunes de Saturne
-- [ ] Rendre toutes les lunes visitables (`?goto=titan`), avec fiches FR et EN.
-- [ ] Mosaïques haute définition ; en plus : cratère Herschel de Mimas, falaises de Dioné, deux faces et crête de Japet.
-- [ ] Titan : atmosphère orange épaisse, couche de brume détachée.
-- [ ] Anneaux : grain et blocs de glace à l'approche, ombre des anneaux sur Saturne.
-
-### Étape 4 : voyage des lunes de Jupiter
-- [ ] Jupiter de près : bandes en mouvement et Grande Tache rouge détaillée.
-- [ ] Io : volcans actifs et panaches. Europe : fractures et reflet de la glace. Ganymède et Callisto : relief des cratères.
-
-### Étape 5 : voyage des planètes
-- [ ] Relire chaque planète de près et améliorer d'abord Mercure, Vénus, Uranus et Neptune (cartes 2048).
-- [ ] Mars : relief de Valles Marineris et d'Olympus Mons ; y placer Curiosity (voir plus haut).
-
-### Étape 6 : voyage de la ceinture de Kuiper
-- [ ] Pluton et Charon d'après New Horizons : plaine Spoutnik, brume bleue, calotte rouge de Charon.
-- [ ] Créer Hauméa (ovoïde, anneau), Makémaké, Éris et Arrokoth (deux lobes) à leur vraie place.
-- [ ] Dire que la ceinture est presque vide : quelques objets proches, pas de champ d'astéroïdes de cinéma.
-
-### Textes et voix (27 arrêts, une minute environ chacun)
-- [ ] Écrire les 27 textes en français, vérifier chaque chiffre, puis adapter en anglais.
-- [ ] Choisir une voix par langue et noter la consigne de ton, pour pouvoir refaire un arrêt à l'identique.
-- [ ] Un fichier par arrêt et par langue : `audio/voyages/<lang>/<arrêt>.mp3` (mono, 48 kbit/s : environ 10 Mo par langue pour l'ensemble).
-- [ ] Réécouter les noms propres (Encelade, Makémaké, Arrokoth…).
-
-### À chaque étape
-- [ ] Tour des boutons, aide, réglages, notes de version, fiches « Découvrir », cache hors ligne.
-- [ ] Carnet de vol : un tampon par voyage, soit 4 pour 3 places libres ; prévoir une nouvelle page.
+### Reste
+- [ ] Voix : français pour Jupiter et Kuiper, anglais pour les quatre voyages (docs/voix.md). En attendant, voix du navigateur.
+- [ ] Écouter les voix françaises, surtout les noms propres (Encelade, Téthys, Japet, Phœbé).
+- [ ] Mesurer la fluidité sur un vrai ordinateur et un vrai téléphone.
+- [ ] Commandes à la manette, et bouton des voyages dans le cockpit.
+- [ ] Toutes les lunes en destinations (`?goto=titan`), avec fiches FR et EN ; de même pour les quatre mondes de Kuiper, visibles seulement pendant le voyage.
+- [ ] Ombre des anneaux sur Saturne.
+- [ ] Mars : y placer Curiosity (voir plus haut).
