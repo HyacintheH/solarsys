@@ -63,6 +63,7 @@ PAIRS = [
     ('Température moy. : ', 'Avg. temperature: '),
     ('Type : ', 'Type: '),
     ('Rotation : ', 'Rotation: '),
+    ('🧊 Voler dans les anneaux', '🧊 Fly through the rings'),
     ('Photos NASA (Hubble / JWST) ↗', 'NASA photos (Hubble / JWST)'),
     ('TEMPS x', 'TIME x'),
     ('href="about.html">À propos</a>', 'href="about.html">About</a>'),

@@ -72,6 +72,8 @@ export class Spaceship {
     this.course = null;
     this.docked = false;
     this.climb = 0;
+    this.ringGuide = null; // dans les anneaux de Saturne (VolAnneaux.js) : { speed, normal, height, hold }
+    this.lean = 0; // inclinaison pour rester à plat sur les anneaux
 
     // Éléments animés
     this.thrusterPlumes = [];
@@ -1154,6 +1156,10 @@ export class Spaceship {
     if (this.course) turnInput = this._holdCourse(dt);
     this.climb = THREE.MathUtils.lerp(this.climb, verticalInput, Math.min(1, dt * 9));
 
+    const guide = this.ringGuide;
+    const hold = guide && !verticalInput && !padPitch && !this.isBoosting && !this.course ? guide.hold : 0;
+    this._level(guide, hold, dt);
+
     const targetRoll = turnInput * 0.54;
     this.roll = THREE.MathUtils.lerp(this.roll, targetRoll, Math.min(1, dt * 6));
 
@@ -1168,6 +1174,7 @@ export class Spaceship {
     let maxSpeed = this.isBoosting ? this.boostCap : this.baseMaxSpeed;
     // Cap fixé : on ralentit tout seul en arrivant
     if (this.course) maxSpeed = Math.min(maxSpeed, Math.max(120, this.course.left * (this.isBoosting ? this.boostReach : 1.5)));
+    if (guide) maxSpeed = Math.min(maxSpeed, guide.speed * (this.isBoosting ? 4 : 1));
     const accel = this.isBoosting ? this.boostCap * 4 : this.acceleration;
 
     if (throttleInput !== 0) {
@@ -1184,6 +1191,11 @@ export class Spaceship {
 
     if (verticalInput !== 0) {
       this.velocity.y += verticalInput * (this.isBoosting ? 900 : 320) * dt;
+    }
+    if (hold) {
+      // On glisse dans l'épaisseur des anneaux au lieu d'en sortir au premier virage
+      const wanted = THREE.MathUtils.clamp((1 - guide.height) * 0.9, -45, 45);
+      this.velocity.addScaledVector(guide.normal, (wanted - this.velocity.dot(guide.normal)) * Math.min(1, dt * 4 * hold));
     }
 
     this.group.position.addScaledVector(this.velocity, dt);
@@ -1264,8 +1276,25 @@ export class Spaceship {
     }
   }
 
+  /** Dans les anneaux, le nez et les ailes s'alignent sur leur plan ; ailleurs, l'horizon habituel revient. */
+  _level(guide, hold, dt) {
+    let lean = 0;
+    if (guide && guide.hold > 0) {
+      const n = guide.normal;
+      const inPlane = Math.atan((n.x * Math.sin(this.yaw) + n.z * Math.cos(this.yaw)) / n.y);
+      this.pitch += (inPlane - this.pitch) * Math.min(1, dt * 2.5 * hold);
+      this._euler.set(this.pitch, this.yaw, 0, "YXZ");
+      this._quat.setFromEuler(this._euler);
+      const right = this._nozzleWorld.set(1, 0, 0).applyQuaternion(this._quat).dot(n);
+      const up = this._nozzleWorld.set(0, 1, 0).applyQuaternion(this._quat).dot(n);
+      lean = Math.atan2(-right, up) * guide.hold;
+    }
+    this.lean += (lean - this.lean) * Math.min(1, dt * 3);
+    if (!lean && Math.abs(this.lean) < 1e-4) this.lean = 0;
+  }
+
   updateTransform() {
-    this._euler.set(this.pitch, this.yaw, 0, "YXZ");
+    this._euler.set(this.pitch, this.yaw, this.lean, "YXZ");
     this.group.quaternion.setFromEuler(this._euler);
     this.visualGroup.rotation.z = this.roll;
     this.visualGroup.rotation.x = this.climb * 0.2; // le nez se lève ou plonge
@@ -1293,7 +1322,10 @@ export class Spaceship {
 
     this._camLookAt.set(0, this.cockpitView ? 1.6 : 1.0, -20).applyQuaternion(this.group.quaternion);
     this._camLookAt.add(this.group.position);
+    camera.up.set(0, 1, 0);
+    if (this.lean) camera.up.applyQuaternion(this.group.quaternion);
     camera.lookAt(this._camLookAt);
+    camera.up.set(0, 1, 0);
 
     // Tremblement : monte pendant la charge, continue dans le tunnel
     const shake = phase === "charge" ? k * k * k * 0.004 : phase === "tunnel" ? 0.0025 : 0;

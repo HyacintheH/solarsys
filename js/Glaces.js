@@ -66,7 +66,18 @@ const PLACE = /* glsl */ `
     return sin(r * 0.085 - uTime * 0.55) * 1.0 + sin(r * 0.031 + p.x * 0.02 + uTime * 0.3) * 0.8;
   }
   // Les blocs s'écartent du vaisseau au lieu de traverser la cabine
-  vec3 aside(vec3 rel) { float d = length(rel); return rel * sqrt(d * d + 20.0) / max(d, 0.01); }`;
+  // (bulle étirée de la caméra au vaisseau, aplatie comme lui ; uShip : vaisseau vu de la caméra)
+  uniform vec4 uShip;
+  float melt; // juste devant le vaisseau, la glace fond au lieu de s'entasser sur les côtés
+  vec3 aside(vec3 rel) {
+    float t = clamp(dot(rel, uShip.xyz) / max(dot(uShip.xyz, uShip.xyz), 0.001), 0.0, 1.0);
+    vec3 m = vec3(1.0, 1.0 + 1.2 * t * step(5.0, uShip.w), 1.0);
+    vec3 a = (rel - uShip.xyz * t) * m;
+    float d = length(a);
+    melt = mix(1.0, smoothstep(6.0, 17.0, d), smoothstep(0.1, 0.5, t));
+    float r = mix(4.5, uShip.w, t);
+    return uShip.xyz * t + a * sqrt(d * d + r * r) / max(d, 0.01) / m;
+  }`;
 
 function makeIce(uniforms, close) {
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, metalness: 0 });
@@ -77,7 +88,7 @@ function makeIce(uniforms, close) {
         attribute vec3 aHome, aScale;
         attribute float aSeed;
         uniform vec3 uCam;
-        uniform float uCell;
+        uniform float uCell, uLift;
         ${PLACE}
         varying vec3 vP, vN, vRing;
         varying float vSeed;
@@ -96,9 +107,11 @@ function makeIce(uniforms, close) {
         float dens = ringDensity(uOrigin.xz + rel.xz);
         fade *= step(fract(aSeed * 17.31), dens * dens * 1.5);
         ${close ? "" : `if (size > away * ${(NEAR * 1.01).toFixed(5)}) fade = 0.0;`}
+        fade *= uLift;
         vRing = uOrigin + rel;
         rel.y += swell(vRing.xz);
         rel = aside(rel);
+        fade *= melt;
         vP = position * aScale / size;
         vSeed = aSeed;
         vToView = normalMatrix * mat3(instanceMatrix) * turn;
@@ -219,12 +232,23 @@ function makeCrystals(common, count) {
   return points;
 }
 
+/** Le champ de Saturne, partagé entre la visite guidée et le vol libre. */
+export function ringFieldOf(planet) {
+  if (!planet.ringField) {
+    const { inner_radius_km, outer_radius_km } = planet.data.features.rings;
+    planet.ringField = makeRingField(planet.mesh, planet.scales.radius(inner_radius_km), planet.scales.radius(outer_radius_km), planet.visualRadius);
+    planet.ringField.visible = false;
+    planet.mesh.add(planet.ringField);
+  }
+  return planet.ringField;
+}
+
 /** planet : repère de la planète ; inner, outer : bords des anneaux ; ball : rayon de Saturne. */
-export function makeRingField(planet, inner, outer, ball) {
+function makeRingField(planet, inner, outer, ball) {
   const group = new THREE.Group();
   const common = {
     uRelief: { value: null }, uTime: { value: 0 }, uDensity: { value: null }, uSpan: { value: new THREE.Vector2(inner, outer) },
-    uOrigin: { value: new THREE.Vector3() }, uBall: { value: ball },
+    uOrigin: { value: new THREE.Vector3() }, uBall: { value: ball }, uShip: { value: new THREE.Vector4(0, 0, 0, 4.5) },
     uSunView: { value: new THREE.Vector3() }, uSunLocal: { value: new THREE.Vector3() }, uSaturnView: { value: new THREE.Vector3() },
   };
   const coarse = matchMedia("(pointer: coarse)").matches;
@@ -251,7 +275,7 @@ export function makeRingField(planet, inner, outer, ball) {
     const giants = size[1] === GIANT;
     const grid = new Flat(cell, giants ? GIANT * 2.5 : (size[1] + 1.5) * 1.27);
     grids.push(grid);
-    const uniforms = { ...common, uCam: { value: new THREE.Vector3() }, uCell: { value: cell } };
+    const uniforms = { ...common, uCam: { value: new THREE.Vector3() }, uCell: { value: cell }, uLift: { value: 1 } };
     const material = makeIce(uniforms, false);
     const each = Math.round((count * (coarse ? (cell > 150 ? 0.45 : 0.7) : 1)) / SHAPES);
     shapes.forEach((shape, kind) => {
@@ -282,7 +306,7 @@ export function makeRingField(planet, inner, outer, ball) {
       layers.push({ mesh, kind, cell, uniforms, tall: cell === 600 ? 420 : 160 });
     });
   }
-  const near = makeIce({ ...common, uCam: { value: new THREE.Vector3() }, uCell: { value: 1e6 } }, true);
+  const near = makeIce({ ...common, uCam: { value: new THREE.Vector3() }, uCell: { value: 1e6 }, uLift: { value: 1 } }, true);
   const pools = shapes.map((shape) => [[3, 420], [14, 36]].map(([detail, max]) => {
     const mesh = instanced(makeGeometry(shape, detail), near, max);
     attributesOf(mesh).forEach((a) => a.setUsage(THREE.DynamicDrawUsage));
@@ -338,6 +362,8 @@ export function makeRingField(planet, inner, outer, ball) {
   ]);
   group.userData = {
     ready, layers, pools,
+    /** ship : vaisseau vu de la caméra, dans le repère de la planète ; null s'il n'est pas à l'image. */
+    shield(ship) { ship ? common.uShip.value.set(ship.x, ship.y, ship.z, 14.5) : common.uShip.value.set(0, 0, 0, 4.5); },
     update(dt, camera, pixels) {
       planet.updateWorldMatrix(true, false);
       planet.worldToLocal(local.copy(camera.position));
@@ -357,6 +383,7 @@ export function makeRingField(planet, inner, outer, ball) {
       uSaturnView.value.copy(v.setFromMatrixPosition(planet.matrixWorld).sub(camera.position)).normalize().transformDirection(camera.matrixWorldInverse);
       for (const { mesh, cell, uniforms, tall } of layers) {
         uniforms.uCam.value.set(wrap(local.x + drift.x, cell), 0, wrap(local.z + drift.y, cell));
+        uniforms.uLift.value = 1 - THREE.MathUtils.smoothstep(height, tall * 0.6, tall);
         mesh.visible = height < tall;
       }
       const { cell, uniforms } = crystals.userData;

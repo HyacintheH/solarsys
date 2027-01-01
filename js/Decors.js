@@ -5,7 +5,7 @@
  */
 import * as THREE from "three";
 import { loadGen } from "./TextureLibrary.js";
-import { makeRingField } from "./Glaces.js";
+import { ringFieldOf } from "./Glaces.js";
 
 const NOISE = /* glsl */ `
   float dHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -325,11 +325,10 @@ export function createDecor(corps) {
   }
   if (name === "venus") waits.push(corps.planet.wake().then(() => corps.planet.venus?.userData.loadRadar()));
   if (name === "saturn") {
-    const rings = corps.planet.data.features.rings;
-    const fieldR = (km) => corps.planet.scales.radius(km);
-    const field = makeRingField(corps.mesh, fieldR(rings.inner_radius_km), fieldR(rings.outer_radius_km), radius);
+    const field = ringFieldOf(corps.planet);
+    field.userData.shield(null);
     waits.push(field.userData.ready);
-    add(field, corps.mesh);
+    extras.push(field);
   }
   // Près de la caméra, le disque peint s'efface et laisse voir les blocs
   const nearFade = name === "saturn" ? corps.planet.ringsMesh.material.userData.nearFade : null;
@@ -344,7 +343,7 @@ export function createDecor(corps) {
     },
     /** Le décor n'est dessiné que pendant l'arrêt et ses trajets. */
     show(yes) {
-      extras.forEach((object) => { object.visible = yes; });
+      extras.forEach((object) => { object.visible = yes; object.userData.shield?.(null); });
       if (!yes) this.sweep(0);
       if (nearFade) nearFade.value = yes ? 1 : 0;
       if (halo) halo.visible = !yes;
