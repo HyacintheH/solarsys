@@ -7,7 +7,7 @@ Dans AI Studio, « Generate speech » (Gemini 3.8 Flash TTS), une seule voix : *
 - Français : « Narrateur de documentaire, chaleureux et posé, qui s'émerveille sans en faire trop. Accent français de France. »
 - Anglais : « Warm, calm documentary narrator, quietly amazed, never overdone. British English accent. »
 
-Jupiter en français est enregistré avec ElevenLabs (« Hugo - Deep French Storyteller ») : une voix par voyage, jamais deux dans le même. L'offre gratuite d'ElevenLabs impose de le citer et exclut tout usage commercial.
+En français, Jupiter (« Hugo - Deep French Storyteller ») et Kuiper (« Lucie - Support Agent ») sont enregistrés avec ElevenLabs, modèle à garder identique par voyage : une voix par voyage, jamais deux dans le même. L'offre gratuite d'ElevenLabs impose de le citer et exclut tout usage commercial.
 
 La version gratuite de Google AI Studio s'arrête après une vingtaine de générations par jour.
 
@@ -20,4 +20,4 @@ Quand **tous** les fichiers d'un voyage sont là dans une langue, ajouter le voy
 | Planètes | complet | départ et Mercure faits |
 | Saturne | complet | à faire |
 | Jupiter | complet (ElevenLabs, voix « Hugo ») | à faire |
-| Kuiper | à faire | à faire |
+| Kuiper | complet (ElevenLabs, voix « Lucie ») | à faire |
