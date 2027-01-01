@@ -5,7 +5,7 @@
  * La glace laisse passer la lumière : bleutée à contre-jour, dorée du côté de Saturne.
  */
 import * as THREE from "three";
-import { Grid, attributesOf, dice, instanced, makeGeometry, makeShape, wrap } from "./Rochers.js";
+import { attributesOf, dice, instanced, makeGeometry, makeShape, wrap } from "./Rochers.js";
 import { RELIEF, loadRelief } from "./Relief.js";
 import { loadGen } from "./TextureLibrary.js";
 
@@ -14,6 +14,41 @@ const NEAR = 0.018; // taille apparente à partir de laquelle un bloc est détai
 const CLOSE = 0.08;
 const AHEAD = 1.6; // vitesse de défilement, en unités par seconde
 const GIANT = 4.2;
+
+/** Places déjà prises dans un carré répété : le champ est plat, deux dimensions suffisent pour chercher les voisins. */
+class Flat {
+  constructor(cell, box) {
+    this.cell = cell;
+    this.n = Math.floor(cell / box);
+    this.boxes = Array.from({ length: this.n * this.n }, () => []);
+  }
+
+  free(x, y, z, r) {
+    const { cell, n, boxes } = this;
+    x %= cell;
+    z %= cell;
+    const bx = Math.floor((x / cell) * n);
+    const bz = Math.floor((z / cell) * n);
+    for (let i = n - 1; i <= n + 1; i++) for (let j = n - 1; j <= n + 1; j++) {
+      const box = boxes[((bx + i) % n) * n + ((bz + j) % n)];
+      for (let k = 0; k < box.length; k += 4) {
+        const dy = y - box[k + 1];
+        let dx = Math.abs(x - box[k]);
+        let dz = Math.abs(z - box[k + 2]);
+        if (dx > cell / 2) dx = cell - dx;
+        if (dz > cell / 2) dz = cell - dz;
+        const far = (r + box[k + 3]) * 1.25;
+        if (dx * dx + dy * dy + dz * dz < far * far) return false;
+      }
+    }
+    return true;
+  }
+
+  add(x, y, z, r) {
+    const { cell, n } = this;
+    this.boxes[Math.floor((x / cell) * n) * n + Math.floor((z / cell) * n)].push(x, y, z, r);
+  }
+}
 
 // Place d'un bloc dans l'anneau : commun aux blocs et aux cristaux
 const PLACE = /* glsl */ `
@@ -195,10 +230,10 @@ export function makeRingField(planet, inner, outer, ball) {
   const coarse = matchMedia("(pointer: coarse)").matches;
   const rnd = dice(7);
   const shapes = Array.from({ length: SHAPES }, (_, i) => makeShape(31 + i * 5, { cuts: 15, depth: 0.34, holes: 2, rough: 0.6 })).map((shape) => {
-    const g = new THREE.IcosahedronGeometry(1, 12).attributes.position;
+    const g = new THREE.IcosahedronGeometry(1, 8).attributes.position;
     let max = 0;
     for (let i = 0; i < g.count; i++) max = Math.max(max, shape(g.getX(i), g.getY(i), g.getZ(i)));
-    return (x, y, z) => shape(x, y, z) / max;
+    return (x, y, z) => shape(x, y, z) / (max * 1.01);
   });
   const layers = [];
   const grids = [];
@@ -212,11 +247,13 @@ export function makeRingField(planet, inner, outer, ball) {
     { count: 17000, cell: 300, size: [0.15, 1], power: 4, detail: 0, flat: 3 },
     { count: 32000, cell: 600, size: [0.3, 1.5], power: 3, detail: 0, flat: 3 },
   ]) {
-    const grid = new Grid(cell, (size[1] + GIANT) * 1.27);
+    // Les gros sont rangés à part : les petits ne cherchent leurs voisins que tout près
+    const giants = size[1] === GIANT;
+    const grid = new Flat(cell, giants ? GIANT * 2.5 : (size[1] + 1.5) * 1.27);
     grids.push(grid);
     const uniforms = { ...common, uCam: { value: new THREE.Vector3() }, uCell: { value: cell } };
     const material = makeIce(uniforms, false);
-    const each = Math.round((count * (coarse ? 0.6 : 1)) / SHAPES);
+    const each = Math.round((count * (coarse ? (cell > 150 ? 0.45 : 0.7) : 1)) / SHAPES);
     shapes.forEach((shape, kind) => {
       const mesh = instanced(makeGeometry(shape, detail), material, each);
       const { aHome, aScale, aSeed } = mesh.geometry.attributes;
@@ -229,10 +266,10 @@ export function makeRingField(planet, inner, outer, ball) {
           p = [rnd() * cell, (rnd() + rnd() - 1) * flat, rnd() * cell];
           const wake = 0.5 + 0.5 * Math.sin(((p[0] * 6 + p[2] * 2) / 150) * Math.PI * 2 + 1.4 * Math.sin((p[2] * 2 * Math.PI * 3) / 150));
           if (rnd() > 0.25 + 0.75 * wake) continue;
-          if (grids.every((g) => g.free(p, s))) break;
+          if (grids.every((g) => g.free(p[0], p[1], p[2], s))) break;
         } while (++tries < 60);
         if (tries === 60) continue;
-        grid.add(p, s);
+        grid.add(p[0], p[1], p[2], s);
         aHome.array.set(p, i * 3);
         aScale.array.set([s, s * (0.6 + rnd() * 0.4), s * (0.55 + rnd() * 0.45)], i * 3);
         aSeed.array[i] = rnd();

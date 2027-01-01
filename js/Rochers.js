@@ -142,10 +142,10 @@ function makeMaterial(uniforms, close) {
 }
 
 /** Tirage des places : un corps trop près d'un autre, ou de sa copie dans le cube voisin, est retiré ailleurs. */
-export class Grid {
-  constructor(cell, box = 1.3) {
+class Grid {
+  constructor(cell) {
     this.cell = cell;
-    this.n = Math.floor(cell / box);
+    this.n = Math.floor(cell / 1.3);
     this.boxes = new Map();
   }
 
