@@ -2,10 +2,10 @@
 about.html et releases.html en ont une copie en dur, traduite par js/menu.js."""
 
 ITEMS = {
-    "fr": [("sim", "/", "rocket", "Simulateur"), ("blog", "/blog/", "blog", "Blog"),
+    "fr": [("sim", "/", "rocket", "Simulateur"), ("tours", "/?voyage", "tours", "Visites"), ("blog", "/blog/", "blog", "Blog"),
            ("explore", "/decouvrir/", "explore", "Découvrir"), ("releases", "/releases.html", "releases", "Notes de version"),
            ("about", "/about.html?lang=fr", "about", "À propos")],
-    "en": [("sim", "/en/", "rocket", "Simulator"), ("blog", "/en/blog/", "blog", "Blog"),
+    "en": [("sim", "/en/", "rocket", "Simulator"), ("tours", "/en/?voyage", "tours", "Tours"), ("blog", "/en/blog/", "blog", "Blog"),
            ("explore", "/en/explore/", "explore", "Explore"), ("releases", "/releases.html?lang=en", "releases", "Release notes"),
            ("about", "/about.html?lang=en", "about", "About")],
 }

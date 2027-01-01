@@ -1,7 +1,29 @@
 [
  {
+  "version": "3.51",
+  "date": "2027-01-01",
+  "fr": {
+   "title": "Glaces de Saturne et nuages de Vénus",
+   "items": [
+    "Les anneaux de Saturne, refaits de près : des milliers de blocs de glace défilent, tournent et scintillent, bleutés à contre-jour, avec Saturne qui remplit l'horizon. Tailles et densité de spectacle.",
+    "Vénus a de vrais reliefs de nuages, qui filent sous vos yeux, et un fin voile doré à la place de son halo jaune.",
+    "Pendant la visite de Vénus, un balayage radar perce les nuages et dévoile le sol cartographié par la sonde Magellan.",
+    "Les visites guidées s'ouvrent aussi depuis l'accueil, le menu du simulateur et le menu des pages."
+   ]
+  },
+  "en": {
+   "title": "Saturn's ice and Venus's clouds",
+   "items": [
+    "Saturn's rings, rebuilt up close: thousands of blocks of ice drift, turn and glitter, blue against the light, with Saturn filling the horizon. Sizes and density are for show.",
+    "Venus has textured clouds that stream past as you watch, and a thin golden veil instead of its yellow halo.",
+    "During the Venus stop, a radar sweep cuts through the clouds to reveal the ground mapped by the Magellan probe.",
+    "Guided tours now also open from the home screen, the simulator menu and the menu on every page."
+   ]
+  }
+ },
+ {
   "version": "3.50",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "fr": {
    "title": "Voyages commentés",
    "items": [
@@ -10,7 +32,9 @@
     "Geysers d'Encelade, volcans d'Io, brume de Titan, nuages de Jupiter en mouvement, blocs de glace des anneaux : les lieux s'animent de près.",
     "Hauméa, Makémaké, Éris et Arrokoth rejoignent le simulateur, à leur vraie place et à leur vraie taille. Les surfaces que personne n'a vues sont signalées comme vues d'artiste.",
     "La ceinture de Kuiper suit désormais ses vraies familles d'objets.",
-    "Quatre nouveaux tampons dans le carnet de vol, un par voyage terminé."
+    "Quatre nouveaux tampons dans le carnet de vol, un par voyage terminé.",
+    "À bord, on se croit en croisière : hublot, cap et distance, ronronnement des moteurs.",
+    "Autour des mondes de Kuiper, des milliers de rochers cabossés défilent, et il arrive que deux d'entre eux se percutent. En vrai, la ceinture est presque vide : c'est une densité de spectacle."
    ]
   },
   "en": {
@@ -21,7 +45,9 @@
     "Enceladus's geysers, Io's volcanoes, Titan's haze, Jupiter's moving clouds, the icy blocks of the rings: places come alive up close.",
     "Haumea, Makemake, Eris and Arrokoth join the simulator, in their true positions and at their true size. Surfaces nobody has seen are labelled as artist's views.",
     "The Kuiper Belt now follows its real families of objects.",
-    "Four new stamps in the logbook, one for each completed journey."
+    "Four new stamps in the logbook, one for each completed journey.",
+    "On board, it feels like a cruise: a cockpit window, heading and distance, humming engines.",
+    "Around the Kuiper worlds, thousands of battered rocks drift by, and now and then two of them collide. The real belt is almost empty: this density is for show."
    ]
   }
  },
