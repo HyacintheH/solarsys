@@ -11,7 +11,7 @@ import { loadGen } from "./TextureLibrary.js";
 const RAD = Math.PI / 180;
 // a en UA, angles en degrés, M à la date J2000 + epoch jours (éléments JPL arrondis)
 const MONDES = {
-  haumea: { a: 43.0, e: 0.196, i: 28.2, node: 122.2, peri: 239.0, M: 222.3, epoch: 9456, size: [1161, 513, 852], tone: [1, 1, 1], tile: 1.1, tilt: 24, spin: 0.16 },
+  haumea: { a: 43.0, e: 0.196, i: 28.2, node: 122.2, peri: 239.0, M: 222.3, epoch: 9456, size: [1161, 513, 852], tone: [0.78, 0.81, 0.86], tile: 1.1, tilt: 24, spin: 0.16 },
   makemake: { a: 45.5, e: 0.160, i: 29.0, node: 79.3, peri: 297.0, M: 170.5, epoch: 9456, size: [717, 710, 717], tone: [1.12, 0.98, 0.9], tile: 0.9, tilt: 12, spin: 0.03 },
   eris: { a: 67.9, e: 0.439, i: 44.0, node: 36.0, peri: 150.9, M: 211.0, epoch: 9456, size: [1163, 1163, 1163], tilt: 30, spin: 0.02 },
   arrokoth: { a: 44.2, e: 0.038, i: 2.45, node: 159.0, peri: 176.0, M: 315.2, epoch: 9456, spin: 0.05 },

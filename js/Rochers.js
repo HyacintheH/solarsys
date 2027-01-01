@@ -201,7 +201,7 @@ export function makeRockField() {
 
   function build() {
     const rnd = dice(44);
-    const scale = matchMedia("(pointer: coarse)").matches ? 0.45 : 1;
+    const scale = matchMedia("(pointer: coarse)").matches ? 0.7 : 1;
     const shapes = Array.from({ length: SHAPES }, (_, i) => makeShape(11 + i * 7)).map((shape) => {
       const g = new THREE.IcosahedronGeometry(1, 12).attributes.position;
       let max = 0;
@@ -316,7 +316,11 @@ export function makeRockField() {
     prepare() {
       if (layers.length) return;
       build();
-      group.userData.ready = loadRelief().then((tex) => { common.uRelief.value = tex; });
+      const dress = (left) => loadRelief().then((tex) => {
+        common.uRelief.value = tex;
+        if (!tex && left) setTimeout(dress, 3000, left - 1);
+      });
+      group.userData.ready = dress(5);
     },
     /** bodies : [{ position, radius }] dans le repère de la scène, l'astre visité compris. */
     update(dt, camera, center, radius, bodies, calm) {

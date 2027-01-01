@@ -168,7 +168,8 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
       const planet = planets().find((p) => p.data.name === parent);
       const satellite = child && planet.satellites.find((s) => s.data.name === child);
       planet.loadAll();
-      if (parent === "pluto") planet.wake(); // Charon est toujours dans le champ
+      // Charon se voit depuis Pluton : sa carte fine se prépare tout de suite
+      if (stop.corps === "pluto") planet.wake().then(() => bodyOf({ id: "charon", corps: "pluto:charon" }));
       body = satellite
         ? { name: child, mesh: satellite.mesh, surface: satellite.mesh, radius: satellite.radius, planet, satellite }
         : { name: parent, mesh: planet.mesh, surface: planet.surfaceMesh, radius: planet.visualRadius, planet };
