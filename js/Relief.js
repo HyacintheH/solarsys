@@ -8,6 +8,7 @@ let pending = null;
 
 async function build() {
   const image = new Image();
+  image.crossOrigin = "anonymous"; // lisible aussi quand l'image vient d'un autre domaine (aperçus)
   image.src = "img/gen/kuiper/relief.webp";
   await image.decode();
   const n = matchMedia("(pointer: coarse)").matches ? 512 : 1024;
@@ -38,7 +39,12 @@ async function build() {
   return tex;
 }
 
-export const loadRelief = () => (pending ||= build().catch(() => null));
+// Un échec n'est pas définitif : l'arrêt suivant réessaie
+export const loadRelief = () => (pending ||= build().catch((error) => {
+  console.warn("Relief de Kuiper indisponible :", error);
+  pending = null;
+  return null;
+}));
 
 /** relief(p, poids, pente) : p compté en carreaux ; rend (teinte autour de 0, hauteur de 0 à 1). */
 export const RELIEF = `
