@@ -1,7 +1,6 @@
 /**
- * Champs d'objets autour de la caméra : blocs de glace des anneaux de Saturne et corps de la ceinture de Kuiper.
- * Quelques milliers d'objets, repliés en boucle autour de l'observateur : on en croise sans fin.
- * Densité de spectacle (vue d'artiste) : la vraie ceinture de Kuiper est presque vide.
+ * Blocs de glace des anneaux de Saturne, repliés en boucle autour de la caméra : on en croise sans fin.
+ * (Les rochers de la ceinture de Kuiper sont dans Rochers.js.)
  */
 import * as THREE from "three";
 import { loadGen } from "./TextureLibrary.js";
@@ -42,8 +41,8 @@ function makeLayer({ geometry, count, cell, flat, size, power, color, colors, sh
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>
         attribute vec3 aHome;
-        uniform vec3 uCam, uCell, uClear, uOrigin;
-        uniform float uClearR, uRing, uTime;
+        uniform vec3 uCam, uCell, uOrigin;
+        uniform float uRing, uTime;
         uniform sampler2D uDensity;
         uniform vec2 uSpan;
         varying vec3 vLocal;`)
@@ -52,7 +51,6 @@ function makeLayer({ geometry, count, cell, flat, size, power, color, colors, sh
         ${flat ? "rel.y = aHome.y - uOrigin.y;" : ""}
         // S'efface au bord du cube, pour qu'aucun objet n'apparaisse d'un coup
         float fade = 1.0 - smoothstep(0.32, 0.5, length(rel.xz) / uCell.x);
-        fade *= smoothstep(uClearR * 0.8, uClearR * 1.4, length(rel - uClear));
         if (uRing > 0.5) {
           float r = length(uOrigin.xz + rel.xz);
           float u = (r - uSpan.x) / (uSpan.y - uSpan.x);
@@ -72,7 +70,7 @@ function makeLayer({ geometry, count, cell, flat, size, power, color, colors, sh
         #ifdef USE_INSTANCING
           mvPosition = instanceMatrix * mvPosition;
         #endif
-        mvPosition.xyz += rel * fade;
+        mvPosition.xyz += rel;
         mvPosition = modelViewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;`);
     shader.fragmentShader = shader.fragmentShader
@@ -118,7 +116,7 @@ const inverse = new THREE.Quaternion();
 
 function sharedUniforms(ring) {
   return {
-    uClear: { value: new THREE.Vector3() }, uClearR: { value: 0 }, uOrigin: { value: new THREE.Vector3() },
+    uOrigin: { value: new THREE.Vector3() },
     uRing: { value: ring ? 1 : 0 }, uTime: { value: 0 }, uDensity: { value: null }, uSpan: { value: new THREE.Vector2(0, 1) },
   };
 }
@@ -155,36 +153,6 @@ export function makeRingField(planet, inner, outer) {
       const { uCam, uCell } = mesh.userData.uniforms;
       uCam.value.set(wrap(local.x, uCell.value.x), 0, wrap(local.z, uCell.value.z));
       mesh.visible = height < (i === 2 ? 420 : 130);
-    });
-  };
-  return group;
-}
-
-/**
- * Corps de Kuiper autour d'un monde visité. Unité du champ : le rayon de ce monde (d'où le même effet
- * autour d'Arrokoth et de Pluton). `center` : centre du monde, dans le repère de la scène.
- */
-export function makeRockField() {
-  const shared = sharedUniforms(false);
-  const group = new THREE.Group();
-  const scale = touch() ? 0.45 : 1;
-  const colors = [0x9a6a55, 0xb8927a, 0x7f7a78, 0xc9c4bd, 0x6d4a3c];
-  const layers = [
-    { geometry: rockGeometry(2, 2), count: 380, cell: 26, size: [0.04, 0.34], power: 5 },
-    { geometry: rockGeometry(0, 5), count: 5500, cell: 40, size: [0.025, 0.17], power: 4 },
-    { geometry: rockGeometry(0, 8), count: 20000, cell: 110, size: [0.05, 0.24], power: 3 },
-  ].map((o) => makeLayer({ ...o, count: Math.round(o.count * scale), color: 0xffffff, colors, shared, emissive: 0.07 }));
-  group.add(...layers);
-  group.userData.update = (dt, camera, center, radius) => {
-    shared.uTime.value += dt;
-    local.copy(camera.position).sub(center).divideScalar(radius);
-    group.position.copy(camera.position);
-    group.scale.setScalar(radius);
-    shared.uClear.value.copy(local).negate();
-    shared.uClearR.value = 2.6;
-    layers.forEach((mesh) => {
-      const { uCam, uCell } = mesh.userData.uniforms;
-      uCam.value.set(wrap(local.x, uCell.value.x), wrap(local.y, uCell.value.y), wrap(local.z, uCell.value.z));
     });
   };
   return group;

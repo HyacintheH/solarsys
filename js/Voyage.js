@@ -13,12 +13,13 @@ import { settings, save } from "./Settings.js";
 import { UA } from "./Echelle.js";
 import { createDecor } from "./Decors.js";
 import { planRoute, spline } from "./Trajet.js";
-import { makeRockField } from "./Champs.js";
+import { makeRockField } from "./Rochers.js";
 import { setupCroisiere } from "./Croisiere.js";
 import { createKuiperBody } from "./Kuiper.js";
 
 const SLOW = { route: 1 / 60, arret: 1 / 400 }; // le temps ralentit : Encelade boucle son orbite en 33 s à x1
 const UP = new THREE.Vector3(0, 1, 0);
+const BELT = /^(kuiper|pluto)/; // arrêts entourés de petits corps
 const { clamp, lerp, smoothstep, degToRad } = THREE.MathUtils;
 const ease = (x) => x * x * (3 - 2 * x);
 const NOMS = { haumea: ["Hauméa", "Haumea"], makemake: ["Makémaké", "Makemake"], eris: ["Éris", "Eris"], arrokoth: ["Arrokoth", "Arrokoth"] };
@@ -167,6 +168,7 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
       const planet = planets().find((p) => p.data.name === parent);
       const satellite = child && planet.satellites.find((s) => s.data.name === child);
       planet.loadAll();
+      if (parent === "pluto") planet.wake(); // Charon est toujours dans le champ
       body = satellite
         ? { name: child, mesh: satellite.mesh, surface: satellite.mesh, radius: satellite.radius, planet, satellite }
         : { name: parent, mesh: planet.mesh, surface: planet.surfaceMesh, radius: planet.visualRadius, planet };
@@ -256,6 +258,16 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
     if (satellite) satellite.angle = best;
     node.updateWorldMatrix(true, true);
     locate(body);
+  }
+
+  /** L'astre visité et ses voisins, que les petits corps ne doivent pas toucher. */
+  function worldsAround(body) {
+    body.worlds ||= (body.planet
+      ? [{ mesh: body.planet.mesh, radius: body.planet.visualRadius }, ...body.planet.satellites]
+      : [body, ...(body.moons || [])]
+    ).map(({ mesh, radius }) => ({ mesh, radius, position: new THREE.Vector3() }));
+    body.worlds.forEach((w) => w.mesh.getWorldPosition(w.position));
+    return body.worlds;
   }
 
   // Ni lignes d'orbite ni ceintures de points à l'image, et moins de lumière d'ambiance pour de vraies ombres
@@ -439,6 +451,7 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
     steps.innerHTML = data.arrets.map((stop, i) => `<li><button type="button" data-stop="${i}" title="${nameOf(stop)}" aria-label="${nameOf(stop)}"></button></li>`).join("");
     showText();
     setPaused(false);
+    if (data.arrets.some((s) => BELT.test(s.corps))) rocks.userData.prepare();
     sound.duck(true);
     cruise.start(sound.audible());
     travel(Math.max(0, data.arrets.findIndex((s) => s.id === stopId)), true);
@@ -600,9 +613,9 @@ export function setupVoyage({ scene, camera, ship, planets, distractions, sound,
         name: nameOf(trip.stop), distance: camera.position.distanceTo(center), audible: sound.audible(), paused,
       });
       // Autour des mondes de la ceinture, les petits corps passent au premier plan
-      const belt = /^(kuiper|pluto)/.test(trip.stop.corps) && (!route || k > 0.82);
-      if (belt !== Boolean(rocks.parent)) belt ? scene.add(rocks) : scene.remove(rocks);
-      if (belt) rocks.userData.update(step, camera, center, trip.body.radius);
+      const belt = BELT.test(trip.stop.corps) && (!route || k > 0.82);
+      if (belt !== Boolean(rocks.parent)) { rocks.userData.collisions?.clear(); belt ? scene.add(rocks) : scene.remove(rocks); }
+      if (belt) rocks.userData.update(step, camera, center, trip.body.radius, worldsAround(trip.body), !route);
       if (Math.abs(camera.fov - 48) > 0.1) { camera.fov = 48; camera.updateProjectionMatrix(); }
       // Le lieu visité est cadré à côté de la photo et des sous-titres
       const wide = camera.aspect > 1;
