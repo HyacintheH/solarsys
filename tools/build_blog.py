@@ -68,6 +68,8 @@ def parse(path, known):
         if not meta.get(key):
             fail(f"{name} : champ « {key} » manquant")
     for goto in [meta["goto"], *re.findall(r"^@ (\S+) \|", parts[2], re.M)]:
+        if goto.startswith("survol:") and os.path.exists(f"img/survol/{goto[7:]}.webp"):
+            continue
         if goto not in known:
             fail(f"{name} : goto « {goto} » inconnu. Valeurs : {', '.join(sorted(known))}")
     for key in ("source_url", "image"):
@@ -95,6 +97,8 @@ def visit(line, lang):
     goto, label = (part.strip() for part in line[2:].split("|", 1))
     link = f"{'/en/' if lang == 'en' else '/'}?goto={goto}"
     picture = f"img/etoiles/{goto.split(':')[0]}.webp"
+    if goto.startswith("survol:"):  # survol de Mars : un site ou un robot (js/SurvolMars.js)
+        link, picture = link.replace("goto=survol:", "survol="), f"img/survol/{goto[7:]}.webp"
     image = (f'<a href="{link}" tabindex="-1" aria-hidden="true"><img src="/{picture}" alt="" width="960" height="640" loading="lazy"></a>'
              if os.path.exists(picture) else "")
     return f'<div class="visit">{image}<a class="cta" href="{link}">🚀 {html.escape(label)}</a></div>'

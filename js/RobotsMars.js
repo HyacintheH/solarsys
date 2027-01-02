@@ -331,6 +331,7 @@ export function creerRobot(fiche) {
   return {
     group: r.group,
     fiche,
+    tete: r.tete.position.y, // hauteur de la tête, pour la bulle
     /** `coucou` : on lui fait signe ; `cible` : position du vaisseau dans son repère. */
     update(dt, coucou, cible) {
       clock += dt;

@@ -485,7 +485,7 @@ export function creerSurvol(ctx, { onLeave }) {
     if (H.dit && !fete && H.temps > 3.4) {
       fete = true;
       v.set(r.at[0] - P[0], r.at[1] - P[1], r.at[2] - P[2]).addScaledVector(r.up, r.fiche.plein * 1.2);
-      effets.feter(v, r.up);
+      effets.feter(v, r.up, r.fiche.recul / 6);
       sound.noise(2500, 300, 0.35, 0.28);
       sound.tone(660, 1320, 0.22, 0.14, "triangle", 0.05);
       sound.tone(990, 1980, 0.3, 0.12, "triangle", 0.2);
@@ -536,7 +536,7 @@ export function creerSurvol(ctx, { onLeave }) {
       retard.slerp(pose, net ? 1 : 1 - Math.exp(-dt * 4.2));
       ship.visualGroup.visible = !interieur;
       const pull = ship.isBoosting && phase === "vol" ? 7 : 0;
-      if (interieur) v.set(0, 1.6, -3.5); else v.set(0, 9.2, 35 + pull);
+      if (interieur) v.set(0, 1.6, -3.5); else v.set(0, 9.2, (camera.aspect < 1 ? 48 : 35) + pull);
       camera.position.copy(v.applyQuaternion(retard));
       const g = solSous(P[0] + camera.position.x, P[1] + camera.position.y, P[2] + camera.position.z);
       const r = Math.hypot(P[0] + camera.position.x, P[1] + camera.position.y, P[2] + camera.position.z) - RAYON;
@@ -623,7 +623,7 @@ export function creerSurvol(ctx, { onLeave }) {
     return [(w.x * 0.5 + 0.5) * taille.x, (0.5 - w.y * 0.5) * taille.y];
   };
 
-  let tic = 0, muet = false;
+  let tic = 0;
   function afficher(dt) {
     if (titreFin && clock > titreFin) { $(".sv-titre").classList.remove("on"); titreFin = 0; }
     const proche = pres();
@@ -645,7 +645,7 @@ export function creerSurvol(ctx, { onLeave }) {
     }
     if (phase === "coucou") {
       const r = hote.robot;
-      const at = projeter(v.set(r.at[0] - P[0], r.at[1] - P[1], r.at[2] - P[2]).addScaledVector(r.up, r.fiche.plein * (r.fiche.forme === "fixe" ? 1.6 : 1.72)));
+      const at = projeter(v.set(r.at[0] - P[0], r.at[1] - P[1], r.at[2] - P[2]).addScaledVector(r.up, r.tete + r.fiche.recul * 0.045));
       if (at) $(".sv-bulle").style.translate = `${Math.round(clamp(at[0], 150, taille.x - 150))}px ${Math.round(Math.max(130, at[1]))}px`;
     }
     if ((tic -= dt) > 0) return;
@@ -760,10 +760,7 @@ export function creerSurvol(ctx, { onLeave }) {
       });
       const bloom = composer.passes[1];
       if (bloom) bloom.strength = 0.26;
-      if (!muet) composer.render();
+      composer.render();
     },
-    /** Pour les captures et les essais. */
-    muet(f) { muet = true; f(); muet = false; },
-    debug: () => ({ phase, agl, vitesse, manque: terrain?.manque, P: [...P], pente, tris: renderer.info.render.triangles }),
   };
 }

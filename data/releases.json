@@ -1,5 +1,29 @@
 [
  {
+  "version": "3.53",
+  "date": "2027-01-02",
+  "fr": {
+   "title": "Survol de Mars",
+   "items": [
+    "Entrez dans Mars : depuis l'orbite, le vaisseau traverse l'atmosphère et file au ras du sol. Touchez « Survoler Mars » en arrivant près de la planète ou sur sa fiche.",
+    "Le relief est le vrai, mesuré par la NASA : Valles Marineris, Olympus Mons, Noctis Labyrinthus, Hellas… et tout le reste de la planète, sans bord ni mur. Entre deux mesures (tous les 3,7 km), ravines, petits cratères et cailloux sont inventés.",
+    "Jour, nuit étoilée avec la Terre en étoile du soir, et coucher de Soleil bleu, comme là-bas.",
+    "Faites coucou aux robots : Curiosity, Perseverance, Opportunity, Spirit, Sojourner, InSight et Zhurong sont à leur vrai site, et ils répondent.",
+    "Huit nouveaux tampons dans le carnet de vol."
+   ]
+  },
+  "en": {
+   "title": "Flying over Mars",
+   "items": [
+    "Enter Mars: from orbit, the ship dives through the atmosphere and skims the ground. Tap “Fly over Mars” when you get close to the planet, or on its card.",
+    "The terrain is the real one, measured by NASA: Valles Marineris, Olympus Mons, Noctis Labyrinthus, Hellas… and the rest of the planet, with no edge and no wall. Between two measurements (every 3.7 km), gullies, small craters and rocks are made up.",
+    "Daylight, starry night with Earth as the evening star, and a blue sunset, just like the real thing.",
+    "Wave to the robots: Curiosity, Perseverance, Opportunity, Spirit, Sojourner, InSight and Zhurong are at their true landing sites, and they answer.",
+    "Eight new stamps in the logbook."
+   ]
+  }
+ },
+ {
   "version": "3.52",
   "date": "2027-01-02",
   "fr": {

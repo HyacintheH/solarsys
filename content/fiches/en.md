@@ -57,6 +57,8 @@ River beds, deltas and minerals formed in water show that Mars was far wetter bi
 ## Robots on site
 The Curiosity and Perseverance rovers explore ancient environments where life might have been possible. Perseverance is setting rock samples aside, and the small Ingenuity helicopter made the first powered flights on another planet.
 
+In the simulator, “Fly over Mars” takes you low over the real terrain measured by NASA, and seven of these robots answer when you wave.
+
 ## Two small moons
 Phobos and Deimos are only about 20 and 12 km across.
 === jupiter

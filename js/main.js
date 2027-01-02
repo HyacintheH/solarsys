@@ -369,7 +369,7 @@ async function flyOverMars(id) {
   try {
     if (!survol) {
       const { creerSurvol } = await import("./SurvolMars.js");
-      survol = window.__survol = creerSurvol(getExploreContext(), {
+      survol = creerSurvol(getExploreContext(), {
         onLeave: () => {
           quietUntil = performance.now() + 3000;
           const mars = planetObjects.find((p) => p.data.name === "mars");

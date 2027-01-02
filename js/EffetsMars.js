@@ -158,7 +158,9 @@ export function creerEffets({ scene, terrain, leger }) {
     dust.push();
   }
   const COLORS = [[1, 0.6, 0.02], [0.02, 0.6, 1], [1, 0.06, 0.16], [0.14, 0.85, 0.12], [0.55, 0.16, 1], [1, 1, 1]];
-  function feter(at, upward) {
+  let grosseur = 0.085;
+  function feter(at, upward, echelle = 1) {
+    grosseur = 0.085 * echelle;
     for (let i = 0; i < party.n; i++) {
       at.toArray(party.position, i * 3);
       v.randomDirection().multiplyScalar(rand(1.5, 4.6)).addScaledVector(upward, rand(2.5, 6.5)).toArray(party.velocity, i * 3);
@@ -177,7 +179,7 @@ export function creerEffets({ scene, terrain, leger }) {
         party.velocity[i * 3 + k] = party.velocity[i * 3 + k] * (1 - dt * 0.5) - party.upward.getComponent(k) * 3.7 * dt;
         party.position[i * 3 + k] += party.velocity[i * 3 + k] * dt - moved[k];
       }
-      party.size[i] = party.life[i] >= 1 ? 0 : 0.085;
+      party.size[i] = party.life[i] >= 1 ? 0 : grosseur;
       party.color[i * 4 + 3] = 1 - party.life[i] ** 4;
     }
     party.push();
