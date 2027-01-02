@@ -8,6 +8,8 @@ Manques repérés dans le simulateur, par exemple en écrivant un article.
 - [ ] Mesurer la fluidité du survol sur un vrai ordinateur et un vrai téléphone.
 - [x] Astéroïdes : Didymos et sa lune Dimorphos (js/Didymos.js, version 3.52), article du 2027-01-02 relié.
 - [ ] Ajouter la sonde Hera près de Didymos, puis ses mini-satellites Juventas et Milani une fois lâchés.
+- [ ] Bruitages : les améliorer dans tout le simulateur (moteur, rentrée dans l'atmosphère, vent au ras du sol, voix des robots de Mars, interface).
+- [ ] Interface : la rendre moins fouillie, surtout sur téléphone (trop de boutons visibles en même temps ; regrouper, masquer ce qui ne sert pas à l'instant).
 - [ ] Search Console : redemander l'indexation de https://solarsys.netlify.app/ et https://solarsys.netlify.app/en/ (nouveaux titres ; échec « Une erreur s'est produite » le 2026-12-31).
 
 ## Voyages commentés (guide vocal FR / EN)
