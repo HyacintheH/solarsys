@@ -2334,3 +2334,8 @@ body.compact .sv-bulle { max-width: min(270px, 72vw); }
   body.compact.mars-flight #world > .touch-pad { bottom: 10px; }
   .sv-fiche p { font-size: 12px; }
 }
+/* Au-dessus du bouton « ton âge sur Mars », qui apparaît au même moment */
+body:not(.compact) #btn-survol-near { bottom: 198px; border-color: #ffb070; }
+body.compact #btn-survol-near { top: 220px; border-color: #ffb070; }
+body.compact #world:has(#cow-panel:not(.hidden)) #btn-survol-near { top: 304px; }
+@media (max-height: 500px) { body.compact #btn-survol-near { top: 140px; } }
