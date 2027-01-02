@@ -373,11 +373,19 @@ async function flyOverMars(id) {
         onLeave: () => {
           quietUntil = performance.now() + 3000;
           const mars = planetObjects.find((p) => p.data.name === "mars");
-          // Lien direct : le vaisseau n'est pas encore près de Mars
+          // On ressort toujours devant Mars, même arrivé par un lien direct (le vaisseau attendait près de la Terre).
+          // Sans saut : un doigt qui glisse pendant la charge l'annulerait
+          orbit.stop();
+          neighbour.last.clear();
           if (spaceship.group.position.distanceTo(mars.mesh.position) > mars.visualRadius * 30) {
-            highlightMenuButton("planet", "mars");
-            focusOnPlanet(mars);
+            spaceship.group.position.copy(getSunlitApproachPoint(mars.mesh.position, mars.visualRadius * 5));
+            spaceship.lookAt(mars.mesh.position);
+            spaceship._camShipPos = null;
+            spaceship.snapCamera = true;
           }
+          focusedPlanet = mars;
+          activeTarget = { name: bodyName("mars"), object3D: mars.mesh, color: "#00d2ff", data: mars.data, isPoi: false };
+          highlightMenuButton("planet", "mars");
         },
       });
     }
