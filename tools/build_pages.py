@@ -19,7 +19,7 @@ IMAGES = {
     "large-magellanic-cloud": ("PIA07137", "medium"), "andromeda": ("PIA15416", "medium"),
     "fornax-a": ("PIA10116", "small"), "deep-field": ("webb_first_deep_field", "medium"),
     "lagrange-l2": None,  # capture du simulateur : pas de photo du point lui-même
-    "proxima": None, "kepler-90": None, "hd-100546": None, "ton-618": None,  # pas de photo : l'image de partage du site
+    "proxima": None, "kepler-90": None, "hd-100546": None, "ton-618": None, "didymos": None,  # pas de photo : l'image de partage du site
     # Étoiles : vues du simulateur, dans img/etoiles/
     **dict.fromkeys(("epsilon-eridani", "sirius", "blue-dwarf", "luhman-16", "kapteyn", "alcyone", "aldebaran", "rigel",
                      "betelgeuse", "vy-canis-majoris", "gamma-velorum", "rx-j1856", "psr-b1257", "sgr-1806-20",
@@ -58,6 +58,7 @@ SUBTITLES = {
     "fornax-a": ("galaxie des collisions", "a galaxy shaped by collisions"),
     "deep-field": ("l'univers lointain", "the distant universe"),
     "halley": ("retour en 2061", "returning in 2061"),
+    "didymos": ("l'astéroïde dévié par DART", "the asteroid pair DART nudged"),
     "proxima": ("l'étoile la plus proche", "the nearest star"),
     "trappist-1": ("sept planètes rocheuses", "seven rocky planets"),
     "kepler-90": ("système à huit planètes", "an eight-planet system"),
@@ -94,6 +95,7 @@ NASA_URL = "https://science.nasa.gov/"
 MORE = {
     **{p: f"{p}/" for p in ("mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune")},
     "pluto": "dwarf-planets/pluto/", "voyager-1": "mission/voyager/", "lagrange-l2": "mission/webb/",
+    "didymos": "solar-system/asteroids/didymos/",
 }
 TEXT = {
     "fr": {"title": "Découvrir", "intro": "Planètes, nébuleuses, galaxies et curiosités : chaque fiche se visite ensuite en vaisseau.",

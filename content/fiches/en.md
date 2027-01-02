@@ -290,6 +290,23 @@ Its nucleus, about 15 km long, is a very dark mix of ice and dust. Near the Sun 
 
 ## See you in 2061
 In 1986 Europe's Giotto probe photographed its nucleus up close. It passed its farthest point from the Sun in late 2023 and is now on its way back.
+=== didymos
+slug: didymos-dimorphos
+name: Didymos and Dimorphos
+description: Didymos and Dimorphos: the double asteroid nudged by DART and studied by Hera, to visit in 3D.
+Didymos is an asteroid 730 metres across. A little moon of 151 metres, Dimorphos, circles around it. Together they orbit the Sun in 770 days, between Earth's orbit and a little beyond that of Mars, and pose no threat to our planet.
+
+## A spinning top and its moon
+Didymos spins once every 2.26 hours. That quick rotation gives it the shape of a spinning top, bulging at the equator. Dimorphos passes about 1.2 km away and completes a lap in 11 hours and 22 minutes.
+
+## DART's impact
+On 26 September 2022, NASA's DART spacecraft slammed into Dimorphos on purpose at about 6 km per second. Its orbit became about 33 minutes shorter: the first time humanity had ever deflected a celestial body.
+
+## Hera investigates
+Europe's Hera probe is now studying both asteroids up close, to measure the effects of the impact and learn how to protect the Earth.
+
+## In the simulator
+The pair follows its true orbit around the Sun. On site it is enlarged, otherwise your ship would be bigger than both; the proportions between the two bodies are respected. Their motion is slowed down, and the fine surface detail is an artist's view.
 === proxima
 slug: proxima-centauri
 name: Proxima Centauri

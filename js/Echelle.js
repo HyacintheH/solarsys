@@ -57,11 +57,16 @@ export function chezEtoile(poi, position, pois, portee = 20) {
 /** L'étoile chez qui on se trouve, s'il y en a une. */
 export const etoileDe = (position, pois = []) => pois.find((p) => p.bodies && chezEtoile(p, position, pois));
 
+/** Chez un astre minuscule (Didymos), l'échelle est agrandie : sinon le vaisseau le cacherait. */
+const zoneLocale = (position, pois = []) => pois.find((p) => p.local && position.distanceTo(p.mesh.position) < p.data.visualRadius * 12);
+
 /**
  * Combien de km réels représente une unité à cet endroit.
  * Un objet lointain (nébuleuse, galaxie) a sa propre échelle, déduite de sa vraie taille.
  */
 export function kmParUnite(position, pois = []) {
+  const petit = zoneLocale(position, pois);
+  if (petit) return petit.data.kmPerUnit;
   const rayon = position.length();
   if (rayon < RAYON_JOUR_LUMIERE * 0.98) return KM_PAR_UNITE;
   const poi = pois.find((p) => (p.bodies
@@ -77,6 +82,8 @@ const v2 = new THREE.Vector3();
 /** Vraie distance en km entre deux points de la scène. */
 export function distanceKm(a, b, pois) {
   const proche = a.distanceTo(b);
+  const petit = zoneLocale(a, pois);
+  if (petit && petit === zoneLocale(b, pois)) return proche * petit.data.kmPerUnit;
   if (Math.max(a.length(), b.length()) < RAYON_JOUR_LUMIERE * 1.0001) return proche * KM_PAR_UNITE;
   if (proche < 6e7) return proche * kmParUnite(b, pois);
   // Un très grand système déborde de l'échelle logarithmique : dedans, l'échelle est exacte ;
@@ -94,6 +101,8 @@ const formats = [0, 1, 2].map((chiffres) => new Intl.NumberFormat(LOCALE, { maxi
 const nombre = (n, chiffres = 0) => formats[chiffres].format(n);
 
 export function formatKm(km) {
+  if (km < 1) return `${nombre(km * 1000)} m`;
+  if (km < 10) return `${nombre(km, 1)} km`;
   if (km < 1e6) return `${nombre(km < 1000 ? km : Math.round(km / 100) * 100)} km`;
   if (km < 0.1 * UA_KM) return `${nombre(km / 1e6, 1)} ${t("M km", "M km")}`;
   const al = km / AL_KM;
@@ -106,7 +115,8 @@ export function formatKm(km) {
 
 export function formatVitesse(kmParSeconde) {
   const c = kmParSeconde / C_KM_S;
-  if (c < 0.1) return `${nombre(kmParSeconde)} km/s`;
+  if (kmParSeconde < 1) return `${nombre(kmParSeconde * 1000)} m/s`;
+  if (c < 0.1) return `${nombre(kmParSeconde, kmParSeconde < 10 ? 1 : 0)} km/s`;
   if (kmParSeconde > AL_KM / 10) {
     const al = kmParSeconde / AL_KM;
     return `${al >= 1e6 ? `${nombre(al / 1e6, 1)} ${t("M", "M")}` : nombre(al, 1)} ${t("AL/s", "ly/s")}`;
