@@ -2262,3 +2262,80 @@ body.voyage #world > *:not(canvas), body.voyage #planet-menu { display: none !im
 .vc-left { left: max(20px, 3vw); }
 .vc-right { right: max(20px, 3vw); }
 @media (max-width: 1100px) { .vc-read { display: none; } }
+
+/* --- SURVOL DE MARS (js/SurvolMars.js) --- */
+#survol { position: absolute; inset: 0; z-index: 1100; overflow: hidden; pointer-events: none; color: #fff; font-family: 'Inter', sans-serif; }
+#survol.hidden, #survol [hidden] { display: none !important; }
+#survol button { pointer-events: auto; cursor: pointer; }
+.sv-voile { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; background: radial-gradient(circle at 50% 120%, #7a3a1c, #1a0b06 60%, #050202); opacity: 0; transition: opacity 1.6s; }
+.sv-voile p { max-width: 420px; font: 600 14px 'Orbitron', sans-serif; letter-spacing: 1px; text-align: center; }
+.sv-voile div { width: min(280px, 70%); height: 3px; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden; }
+.sv-voile i { display: block; height: 100%; background: #ffb070; transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+#survol.charge .sv-voile { opacity: 1; transition: none; pointer-events: auto; }
+#survol.charge > *:not(.sv-voile) { visibility: hidden; }
+#survol.vol > .sv-voile > * { display: none; }
+#survol.flash .sv-voile { opacity: 1; background: #b8774a; transition: opacity 0.4s; }
+#survol.vol:not(.flash) .sv-voile { transition: opacity 1.4s; }
+.sv-titre { position: absolute; left: 50%; top: 21%; transform: translate(-50%, 12px); width: min(900px, 92%); display: flex; flex-direction: column; gap: 8px; text-align: center; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75); opacity: 0; transition: opacity 1.2s, transform 1.6s; }
+.sv-titre.on { opacity: 1; transform: translate(-50%, 0); }
+.sv-titre strong { font: 700 clamp(26px, 5vw, 54px) 'Orbitron', sans-serif; letter-spacing: 3px; }
+.sv-titre span { font-size: clamp(13px, 1.6vw, 18px); color: #ffe2c8; }
+.sv-infos { position: absolute; top: 16px; left: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; padding: 9px 16px; background: rgba(24, 11, 6, 0.55); border: 1px solid rgba(255, 176, 112, 0.35); border-radius: 12px; font-family: 'Orbitron', sans-serif; }
+.sv-infos b { font-size: 12px; color: #ffc896; }
+.sv-infos span { display: flex; align-items: baseline; gap: 7px; }
+.sv-infos small { font-size: 8px; letter-spacing: 1px; color: #e0b795; }
+.sv-infos em { min-width: 66px; font-size: 13px; font-style: normal; font-variant-numeric: tabular-nums; }
+.sv-balises button { position: absolute; left: 0; top: 0; margin: -34px 0 0 -12px; padding: 4px 9px; white-space: nowrap; font: 600 11px 'Inter', sans-serif; color: #fff; background: rgba(24, 11, 6, 0.6); border: 1px solid rgba(255, 209, 102, 0.6); border-radius: 12px; pointer-events: none !important; }
+.sv-balises button::after { content: ""; position: absolute; left: 12px; top: 100%; width: 1px; height: 12px; background: rgba(255, 209, 102, 0.8); }
+.sv-aide { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); width: max-content; max-width: 90%; padding: 8px 16px; font-size: 13px; text-align: center; background: rgba(24, 11, 6, 0.6); border-radius: 16px; opacity: 0; transition: opacity 0.8s; }
+.sv-aide.on { opacity: 1; }
+.sv-barre { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 8px; }
+.sv-barre button { padding: 10px 15px; white-space: nowrap; font: 600 11px 'Orbitron', sans-serif; color: #fff; background: rgba(24, 11, 6, 0.66); border: 1px solid rgba(255, 176, 112, 0.5); border-radius: 20px; }
+.sv-barre button:hover, .sv-menu button:hover { background: rgba(255, 150, 80, 0.3); }
+.sv-coucou { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); padding: 14px 24px; white-space: nowrap; font: 700 14px 'Orbitron', sans-serif; color: #2a1206; background: #ffd166; border: 0; border-radius: 28px; box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.6); animation: sv-appel 1.6s infinite; }
+@keyframes sv-appel { to { box-shadow: 0 0 0 18px rgba(255, 209, 102, 0); } }
+@media (prefers-reduced-motion: reduce) { .sv-coucou { animation: none; } }
+.sv-menu { position: absolute; left: 50%; bottom: calc(70px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(680px, calc(100% - 20px)); max-height: min(66vh, 560px); box-sizing: border-box; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 14px; background: rgba(20, 9, 5, 0.93); border: 1px solid rgba(255, 176, 112, 0.45); border-radius: 16px; pointer-events: auto; }
+.sv-menu h3 { grid-column: 1 / -1; margin: 4px 0 0; font: 600 11px 'Orbitron', sans-serif; letter-spacing: 1px; color: #ffc896; }
+.sv-menu button { display: flex; flex-direction: column; gap: 3px; padding: 9px 11px; text-align: left; color: #fff; background: rgba(255, 176, 112, 0.09); border: 1px solid rgba(255, 176, 112, 0.25); border-radius: 10px; }
+.sv-menu button b { font-size: 13px; }
+.sv-menu button small { font-size: 11px; line-height: 1.35; color: #e6c7ae; }
+.sv-bulle { position: absolute; left: 0; top: 0; width: max-content; max-width: 280px; padding: 13px 17px; font: 600 15px/1.4 'Inter', sans-serif; color: #2a1206; background: #fff6ea; border-radius: 18px; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35); visibility: hidden; transform: translate(-50%, -100%) scale(0.5); transform-origin: 50% 100%; }
+.sv-bulle.on { visibility: visible; transform: translate(-50%, -100%) scale(1); transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.6, 1); }
+.sv-bulle::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -9px; border: 9px solid transparent; border-top-color: #fff6ea; }
+.sv-fiche { position: absolute; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: min(350px, calc(100% - 20px)); box-sizing: border-box; padding: 16px 18px; background: rgba(20, 9, 5, 0.82); border: 1px solid rgba(255, 209, 102, 0.5); border-radius: 16px; visibility: hidden; }
+.rencontre .sv-fiche { visibility: visible; }
+.rencontre .sv-barre, .rencontre .sv-infos, .rencontre .sv-titre { visibility: hidden; }
+.sv-fiche h3 { margin: 0; font: 700 18px 'Orbitron', sans-serif; color: #ffd166; }
+.sv-fiche small { display: block; margin: 4px 0 8px; font-size: 12px; color: #ffc896; }
+.sv-fiche p { margin: 0 0 12px; font-size: 13px; line-height: 1.5; text-align: justify; hyphens: auto; }
+.sv-fiche div { display: flex; gap: 8px; }
+.sv-fiche button { flex: 1; padding: 11px 8px; font: 600 11px 'Orbitron', sans-serif; color: #fff; background: rgba(255, 209, 102, 0.14); border: 1px solid rgba(255, 209, 102, 0.6); border-radius: 18px; }
+body.mars-flight #planet-menu { display: none; }
+body.mars-flight #world > #carnet-toast:not(.hidden) { display: flex !important; top: 16px; right: 16px; bottom: auto; }
+body.compact.mars-flight #world > .touch-pad { display: grid !important; z-index: 1150; bottom: calc(66px + env(safe-area-inset-bottom)); }
+body.compact.mars-flight #world:has(#survol.rencontre, #survol.charge, .sv-menu:not([hidden])) > .touch-pad { display: none !important; }
+body.compact .sv-infos { top: 8px; left: 8px; right: 8px; justify-content: space-between; padding: 7px 12px; }
+body.compact .sv-infos em { min-width: 58px; font-size: 12px; }
+body.compact .sv-barre { bottom: calc(10px + env(safe-area-inset-bottom)); gap: 6px; }
+body.compact .sv-barre button { padding: 12px 11px; font-size: 10px; }
+body.compact .sv-aide { bottom: 210px; }
+body.compact .sv-coucou { bottom: 212px; }
+body.compact .sv-bulle { max-width: min(270px, 72vw); }
+@media (max-width: 480px) {
+  .sv-barre button:not([data-do="lieux"]) span { display: none; }
+  .sv-barre button { font-size: 12px !important; }
+  .sv-menu { grid-template-columns: 1fr; }
+  .sv-fiche { left: 10px; right: 10px; width: auto; }
+}
+@media (max-height: 500px) {
+  .sv-titre { top: 14%; }
+  body.compact .sv-coucou, body.compact .sv-aide { bottom: 62px; }
+  body.compact.mars-flight #world > .touch-pad { bottom: 10px; }
+  .sv-fiche p { font-size: 12px; }
+}
+/* Au-dessus du bouton « ton âge sur Mars », qui apparaît au même moment */
+body:not(.compact) #btn-survol-near { bottom: 198px; border-color: #ffb070; }
+body.compact #btn-survol-near { top: 220px; border-color: #ffb070; }
+body.compact #world:has(#cow-panel:not(.hidden)) #btn-survol-near { top: 304px; }
+@media (max-height: 500px) { body.compact #btn-survol-near { top: 140px; } }

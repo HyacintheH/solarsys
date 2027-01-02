@@ -155,6 +155,19 @@ def voyage(name, view, ink, box):
     tmp.unlink()
 
 
+MARS_CROPS = {"mars-survol": (480, 360, 480), "curiosity": (290, 345, 560), "perseverance": (290, 345, 560),
+              "opportunity": (262, 410, 440), "spirit": (262, 410, 440), "sojourner": (245, 385, 320), "insight": (270, 350, 520), "zhurong": (262, 410, 440)}
+
+
+def mars(name, ink):
+    """Survol de Mars : le paysage ou le robot, tiré de img/survol/ (captures du simulateur, 960 × 640)."""
+    x, y, side = MARS_CROPS[name]
+    tmp = OUT / "_mars.png"
+    Image.open(ROOT / f"img/survol/{name}.webp").convert("RGB").crop((x - side // 2, y - side // 2, x + side // 2, y + side // 2)).save(tmp)
+    disc(name, tmp.relative_to(ROOT), ink)
+    tmp.unlink()
+
+
 # Centre et côté du carré à garder, quand l'astre est tout petit
 STAR_CROPS = {"rx-j1856": (480, 295, 150), "hess-j1731": (480, 295, 150), "psr-b1257": (480, 290, 220),
               "sgr-1806-20": (480, 275, 250), "cygnus-x-1": (480, 225, 330), "didymos": (482, 206, 270)}
@@ -175,6 +188,11 @@ if __name__ == "__main__":
     disc("hd-100546", "img/gen/hd100546/b.webp", (150, 58, 22), 1.1)
     disc("ton-618", "img/gen/blackhole-ton618.webp", (28, 56, 130), 1.35)
     star("didymos", (92, 78, 62))
+    for name, ink in {
+        "mars-survol": (138, 52, 24), "curiosity": (150, 74, 20), "perseverance": (40, 88, 110), "opportunity": (120, 72, 30),
+        "spirit": (36, 80, 74), "sojourner": (92, 52, 112), "insight": (30, 84, 130), "zhurong": (150, 38, 34),
+    }.items():
+        mars(name, ink)
     for name, ink in {
         "epsilon-eridani": (150, 86, 26), "sirius": (52, 74, 110), "blue-dwarf": (30, 78, 140), "luhman-16": (122, 48, 30),
         "kapteyn": (150, 66, 30), "alcyone": (36, 70, 138), "aldebaran": (156, 72, 22), "rigel": (32, 62, 128),

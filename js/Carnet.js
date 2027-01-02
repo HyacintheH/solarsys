@@ -19,9 +19,14 @@ const JOURNEYS = {
   "voyage-jupiter": t("Voyage : lunes de Jupiter", "Journey: moons of Jupiter"),
   "voyage-kuiper": t("Voyage : ceinture de Kuiper", "Journey: the Kuiper Belt"),
 };
-export const ALL = [...PLANETS, ...PLACES, ...EXTRAS, ...STARS, ...Object.keys(JOURNEYS)];
+// En face : Mars au ras du sol, et les robots à qui l'on a fait coucou (js/SurvolMars.js)
+const MARTIANS = {
+  "mars-survol": t("Survol de Mars", "Mars flyover"), curiosity: "Curiosity", perseverance: "Perseverance", opportunity: "Opportunity",
+  spirit: "Spirit", sojourner: "Sojourner", insight: "InSight", zhurong: "Zhurong",
+};
+export const ALL = [...PLANETS, ...PLACES, ...EXTRAS, ...STARS, ...Object.keys(JOURNEYS), ...Object.keys(MARTIANS)];
 export const ALL_PLANETS = PLANETS;
-const SPREADS = [[PLANETS, PLACES], [EXTRAS.slice(0, 8), EXTRAS.slice(8, 16)], [STARS.slice(0, 8), STARS.slice(8, 16)], [Object.keys(JOURNEYS), []]];
+const SPREADS = [[PLANETS, PLACES], [EXTRAS.slice(0, 8), EXTRAS.slice(8, 16)], [STARS.slice(0, 8), STARS.slice(8, 16)], [Object.keys(JOURNEYS), Object.keys(MARTIANS)]];
 /** Tampons qui ne viennent pas d'une simple approche (trou de ver, Marguerite). */
 export const stamp = (id) => window.dispatchEvent(new CustomEvent("solarsys:stamp", { detail: id }));
 const KEY = "solarsys-carnet";
@@ -59,7 +64,7 @@ let pois = [];
 export const nameOf = (id) => {
   if (id === "wormhole") return t("Trou de ver", "Wormhole");
   if (id === "marguerite") return "Marguerite";
-  if (JOURNEYS[id]) return JOURNEYS[id];
+  if (JOURNEYS[id] || MARTIANS[id]) return JOURNEYS[id] || MARTIANS[id];
   return pois.find((p) => p.data.id === id)?.data.name || bodyName(id);
 };
 
@@ -96,7 +101,7 @@ export function setupCarnet(ctx) {
       <div class="logbook">${SPREADS[spread].map((ids) => `<div class="logbook-page">${page(ids)}</div>`).join("")}</div>
       <p>${done
         ? t("Carnet complet : te voilà Commandant de SolarSys !", "Logbook complete: you are now a SolarSys Commander!")
-        : t("Explore pour obtenir les tampons : destinations, voyages commentés, trou de ver… et Marguerite.", "Explore to earn stamps: destinations, guided journeys, the wormhole… and Marguerite.")}</p>
+        : t("Explore pour obtenir les tampons : destinations, voyages commentés, robots de Mars, trou de ver… et Marguerite.", "Explore to earn stamps: destinations, guided journeys, the robots on Mars, the wormhole… and Marguerite.")}</p>
       <div class="carnet-actions">
         <button type="button" data-action="turn">${spread === SPREADS.length - 1 ? t("← Première page", "← First page") : t("Pages suivantes →", "Next pages →")}</button>
         ${done ? `<button type="button" data-action="diploma">${t("Mon diplôme", "My diploma")}</button>` : ""}

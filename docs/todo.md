@@ -2,9 +2,14 @@
 
 Manques repérés dans le simulateur, par exemple en écrivant un article.
 
-- [ ] Mars : montrer le rover Curiosity, le cratère Gale et le mont Sharp (article du 2026-12-31). Penser au tampon du carnet de vol (voir AGENTS.md) et ajouter ensuite le lien dans l'article.
+- [x] Mars : Curiosity, le cratère Gale et le mont Sharp (survol de Mars, version 3.53), article du 2026-12-31 relié.
+- [ ] Survol de Mars : sites phares plus fins (carte MOLA à 128 points par degré), robots Viking et Phoenix, éventuellement une voix pour les robots.
+- [ ] Survol d'autres astres avec la même technique : la Lune (CGI Moon Kit, ldem_16_uint.tif), Mercure ; Jupiter demande une plongée dans les nuages, autre technique.
+- [ ] Mesurer la fluidité du survol sur un vrai ordinateur et un vrai téléphone.
 - [x] Astéroïdes : Didymos et sa lune Dimorphos (js/Didymos.js, version 3.52), article du 2027-01-02 relié.
 - [ ] Ajouter la sonde Hera près de Didymos, puis ses mini-satellites Juventas et Milani une fois lâchés.
+- [ ] Bruitages : les améliorer dans tout le simulateur (moteur, rentrée dans l'atmosphère, vent au ras du sol, voix des robots de Mars, interface).
+- [ ] Interface : la rendre moins fouillie, surtout sur téléphone (trop de boutons visibles en même temps ; regrouper, masquer ce qui ne sert pas à l'instant).
 - [ ] Search Console : redemander l'indexation de https://solarsys.netlify.app/ et https://solarsys.netlify.app/en/ (nouveaux titres ; échec « Une erreur s'est produite » le 2026-12-31).
 
 ## Voyages commentés (guide vocal FR / EN)
@@ -48,4 +53,4 @@ intéressant provoque un arrêt avec photos et explications. Nom de travail « V
 - [ ] Commandes à la manette, et bouton des voyages dans le cockpit.
 - [ ] Toutes les lunes en destinations (`?goto=titan`), avec fiches FR et EN ; de même pour les quatre mondes de Kuiper, visibles seulement pendant le voyage.
 - [ ] Ombre des anneaux sur Saturne.
-- [ ] Mars : y placer Curiosity (voir plus haut).
+- [x] Mars : Curiosity est au sol (survol de Mars).

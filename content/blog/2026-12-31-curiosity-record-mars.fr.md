@@ -38,6 +38,6 @@ Joseph Carsten, qui avait réglé la chorégraphie du tout premier selfie en 201
 
 ## Et dans le simulateur ?
 
-Le rover n'y est pas encore, mais sa planète t'attend. Mets le cap sur Mars : pour la poussière sur les lunettes, on ne garantit rien.
+Le rover t'attend dans le cratère Gale, au pied du mont Sharp. Descends au ras du sol et fais-lui coucou : il répond. Pour la poussière sur les lunettes, on ne garantit rien.
 
-@ mars | Visiter Mars
+@ survol:curiosity | Faire coucou à Curiosity

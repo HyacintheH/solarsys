@@ -38,6 +38,6 @@ Joseph Carsten, who choreographed the very first selfie back in 2012, reworked t
 
 ## And in the simulator?
 
-The rover is not there yet, but its planet is waiting. Set course for Mars: we cannot promise any dust on your visor.
+The rover is waiting for you in Gale Crater, at the foot of Mount Sharp. Drop down to ground level and give it a wave: it answers. We cannot promise any dust on your visor.
 
-@ mars | Visit Mars
+@ survol:curiosity | Wave to Curiosity

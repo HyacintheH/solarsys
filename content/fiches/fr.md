@@ -57,6 +57,8 @@ Des lits de rivières, des deltas et des minéraux formés dans l'eau montrent q
 ## Des robots sur place
 Les rovers Curiosity et Perseverance explorent d'anciens environnements où la vie aurait pu être possible. Perseverance met de côté des échantillons de roche, et le petit hélicoptère Ingenuity a réussi les premiers vols motorisés sur une autre planète.
 
+Dans le simulateur, « Survoler Mars » te fait voler au ras du vrai relief mesuré par la NASA, et sept de ces robots répondent quand on leur fait coucou.
+
 ## Deux petites lunes
 Phobos et Déimos ne mesurent qu'une vingtaine de kilomètres et une douzaine.
 === jupiter
