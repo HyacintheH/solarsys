@@ -1,5 +1,5 @@
 /**
- * Réglages du visiteur, gardés dans son navigateur : visée inversée, finesse de l'image, état de la manette, visite guidée.
+ * Réglages du visiteur, gardés dans son navigateur : visée inversée, commandes tactiles, finesse de l'image, état de la manette, visite guidée.
  */
 import { t } from "./i18n.js";
 import { touche } from "./Clavier.js";
@@ -13,11 +13,13 @@ export const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* sans stockage, le réglage vit le temps de la visite */ }
 };
 
+const applyPads = () => document.body.classList.toggle("full-pads", Boolean(settings.fullPads));
+
 export function setupSettings({ quality, gamepadName, startTour }) {
   const button = document.createElement("button");
   button.type = "button";
   button.id = "btn-settings";
-  button.textContent = "⚙️";
+  button.innerHTML = `⚙️<span>${t("Réglages", "Settings")}</span>`;
   button.title = t("Réglages", "Settings");
   button.setAttribute("aria-label", button.title);
   document.getElementById("explore-bar").appendChild(button);
@@ -27,6 +29,7 @@ export function setupSettings({ quality, gamepadName, startTour }) {
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-label", button.title);
   document.getElementById("world").appendChild(modal);
+  applyPads();
   const close = () => modal.classList.add("hidden");
 
   const open = () => {
@@ -34,8 +37,10 @@ export function setupSettings({ quality, gamepadName, startTour }) {
     const row = (key, action) => `<tr><th>${key}</th><td>${action}</td></tr>`;
     modal.innerHTML = `<div class="card-box settings-box">
       <h2>${t("Réglages", "Settings")}</h2>
-      <label class="settings-toggle"><input type="checkbox" ${settings.invertY ? "checked" : ""}>
+      <label class="settings-toggle"><input type="checkbox" data-key="invertY" ${settings.invertY ? "checked" : ""}>
         <span><strong>${t("Inverser la vue verticale", "Invert vertical look")}</strong>${t("Souris, doigt et manette : tirer vers le bas fait lever le nez", "Mouse, finger and controller: pulling down raises the nose")}</span></label>
+      <label class="settings-toggle touch-only"><input type="checkbox" data-key="fullPads" ${settings.fullPads ? "checked" : ""}>
+        <span><strong>${t("Toutes les commandes de vol", "All flight controls")}</strong>${t("Six boutons au lieu de deux : reculer, freiner, monter et descendre en plus", "Six buttons instead of two: reverse, brake, climb and descend as well")}</span></label>
       <label class="settings-toggle"><span><strong>${t("Finesse de l'image", "Image sharpness")}</strong>${t("Automatique : la plus belle, allégée seulement si l'affichage saccade", "Automatic: the sharpest, lowered only if the display stutters")}</span>
         <select>${[["auto", t("Automatique", "Automatic")], ["max", t("Maximale", "Maximum")], ["light", t("Légère", "Light")]]
           .map(([value, name]) => `<option value="${value}" ${(settings.quality || "auto") === value ? "selected" : ""}>${name}</option>`).join("")}</select></label>
@@ -65,10 +70,11 @@ export function setupSettings({ quality, gamepadName, startTour }) {
       <div><button type="button" class="card-action" data-do="tour">${t("Visite guidée", "Guided tour")}</button>
       <button type="button" class="card-action" data-do="close">${t("Fermer", "Close")}</button></div></div>`;
     if (pad) modal.querySelector("p strong").textContent = pad;
-    modal.querySelector("input").addEventListener("change", (e) => {
-      settings.invertY = e.target.checked;
+    modal.querySelectorAll("input[data-key]").forEach((input) => input.addEventListener("change", () => {
+      settings[input.dataset.key] = input.checked;
       save();
-    });
+      applyPads();
+    }));
     modal.querySelector("select").addEventListener("change", (e) => quality.choose(e.target.value));
     modal.querySelector('[data-do="tour"]').addEventListener("click", () => { close(); startTour(); });
     modal.querySelector('[data-do="close"]').addEventListener("click", close);

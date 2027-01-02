@@ -5,6 +5,7 @@
 import { t } from "./i18n.js";
 import { settings, save } from "./Settings.js";
 import { touche } from "./Clavier.js";
+import { openDrawer } from "./Poche.js";
 
 const compact = () => document.body.classList.contains("compact");
 
@@ -12,9 +13,7 @@ const ARRIVAL = t("Cette bannière ouvre les photos et la fiche du lieu (touche 
 
 const STEPS = [
   ["#planet-menu", t("Les destinations", "Destinations"),
-    () => compact()
-      ? t("Touche une destination pour y sauter en hyperespace. Appuie longuement dessus pour fixer le cap : le vaisseau s'oriente et il suffit d'aller tout droit.", "Tap a destination to jump there through hyperspace. Press and hold to set a course: the ship turns by itself and you just fly straight.")
-      : t("Clic gauche : saut en hyperespace. Clic droit : le cap est fixé, le vaisseau s'oriente et il suffit d'aller tout droit.", "Left click: hyperspace jump. Right click: a course is set, the ship turns by itself and you just fly straight.")],
+    t("Clic gauche : saut en hyperespace. Clic droit : le cap est fixé, le vaisseau s'oriente et il suffit d'aller tout droit.", "Left click: hyperspace jump. Right click: a course is set, the ship turns by itself and you just fly straight.")],
   ['.menu-fold[data-section="solar"]', t("Systèmes", "Systems"), t("Le système solaire, et d'autres étoiles avec leurs planètes.", "The Solar System, and other stars with their planets.")],
   ['.menu-fold[data-section="stars"]', t("Étoiles", "Stars"), t("Un exemple de chaque type d'étoile, de la naine rouge au trou noir.", "One example of every type of star, from red dwarf to black hole.")],
   ['.menu-fold[data-section="universe"]', t("Univers", "Universe"), t("Sondes, nébuleuses, galaxies, trou noir… et un trou de ver.", "Probes, nebulae, galaxies, a black hole… and a wormhole.")],
@@ -24,8 +23,6 @@ const STEPS = [
   ["#proximity-prompt", t("Tu es arrivé", "You have arrived"), ARRIVAL],
   ["#btn-survol-near", t("Survoler Mars", "Fly over Mars"), t("Descends au ras du sol, sur le vrai relief de Mars : canyons, volcans… et sept robots à qui faire coucou.", "Drop down to ground level over the real terrain of Mars: canyons, volcanoes… and seven robots to wave to.")],
   ["#flight-controls-bar", t("Piloter", "Flying"), () => t(`${touche("KeyW")} et ${touche("KeyS")} avancent et reculent, ${touche("KeyA")} et ${touche("KeyD")} (ou ← →) tournent. ↑ monte, ↓ descend. Maintiens Maj pour le turbo : il accélère tant que rien n'est proche.`, `${touche("KeyW")} and ${touche("KeyS")} move forward and back, ${touche("KeyA")} and ${touche("KeyD")} (or ← →) turn. ↑ climbs, ↓ descends. Hold Shift to boost: it keeps speeding up while nothing is near.`)],
-  ["#pad-left", t("Avancer", "Moving"), t("▲ avance, ▼ recule, ■ freine. Glisse le doigt sur l'espace pour orienter le vaisseau.", "▲ forward, ▼ reverse, ■ brake. Drag your finger across space to steer.")],
-  ["#pad-right", t("Monter, descendre, foncer", "Up, down, boost"), t("⤒ monte, ⤓ descend. ⚡ est le turbo : garde-le appuyé avec ▲.", "⤒ climbs, ⤓ descends. ⚡ is the boost: hold it together with ▲.")],
   ["#speed-controls", t("Le temps", "Time"), t("À x1, une seconde vaut une heure. Accélère pour voir tourner les planètes.", "At x1, one second is one hour. Speed it up to watch the planets move.")],
   ["#btn-pause", "Pause", t("Fige les astres ; le vaisseau, lui, vole toujours.", "Freezes planets and moons; your ship keeps flying.")],
   ["#btn-view", t("L'affichage", "Display"), t("Noms, orbites, ou plus rien du tout pour une belle photo.", "Names, orbits, or nothing at all for a clean picture.")],
@@ -40,6 +37,22 @@ const STEPS = [
   ["#btn-sound-toggle", t("Le son", "Sound"), t("Trois modes, en cliquant : actif, sans musique (les sons du vaisseau restent) ou coupé.", "Click to cycle: on, no music (ship sounds stay) or off.")],
   ["#btn-settings", t("Réglages", "Settings"), t("Les touches de ton clavier, la finesse de l'image, la vue verticale inversée, la manette ou le joystick.", "Your keyboard keys, image sharpness, inverted look, controller or joystick.")],
   ["#btn-tour", t("Bon voyage !", "Have a good trip!"), t("Tu peux relancer cette visite ici quand tu veux.", "You can replay this tour here at any time.")],
+];
+
+// Sur téléphone : la barre, les commandes, puis ce que range « Plus »
+const FROM_MORE = ["#btn-share", "#btn-radio", "#btn-cow", "#btn-postcard", "#btn-rush", "#btn-real-scale", "#btn-settings", "#btn-camera-mode", "#btn-view", "#speed-controls", "#btn-pause", "#btn-sound-toggle", "#btn-tour"];
+const POCKET_STEPS = [
+  ['[data-entree="explorer"]', t("Explorer", "Explore"), t("Planètes, étoiles, galaxies : touche une destination pour y sauter en hyperespace. Un appui long fixe seulement le cap, et il suffit d'aller tout droit.", "Planets, stars, galaxies: tap a destination to jump there through hyperspace. Press and hold to set a course instead, then just fly straight.")],
+  ['[data-entree="visites"]', t("Visites guidées", "Guided tours"), t("Le pilote automatique t'emmène, une voix raconte : les planètes, les lunes de Saturne et de Jupiter, la ceinture de Kuiper.", "The autopilot takes you along while a voice tells the story: the planets, the moons of Saturn and Jupiter, the Kuiper Belt.")],
+  ['[data-entree="carnet"]', t("Carnet de vol", "Logbook"), t("Un tampon par lieu visité, et un diplôme à la fin.", "One stamp per place visited, and a diploma at the end.")],
+  ["#vol-avancer", t("Avancer", "Go"), t("Garde le doigt dessus pour avancer, lâche pour ralentir. Glisse un doigt sur l'espace pour orienter le vaisseau.", "Keep your finger on it to fly, let go to slow down. Drag a finger across space to steer.")],
+  ["#vol-turbo", "Turbo", t("Pour les grandes distances : il accélère tant que rien n'est proche. Les autres commandes de vol s'activent dans les réglages.", "For long distances: it speeds up as long as nothing is close. More flight controls can be turned on in the settings.")],
+  ["#pad-left", t("Avancer", "Moving"), t("▲ avance, ▼ recule, ■ freine. Glisse le doigt sur l'espace pour orienter le vaisseau.", "▲ forward, ▼ reverse, ■ brake. Drag your finger across space to steer.")],
+  ["#pad-right", t("Monter, descendre, foncer", "Up, down, boost"), t("⤒ monte, ⤓ descend. ⚡ est le turbo : garde-le appuyé avec ▲.", "⤒ climbs, ⤓ descends. ⚡ is the boost: hold it together with ▲.")],
+  ["#ship-hud", t("Où tu es", "Where you are"), t("Ta cible et sa vraie distance, le secteur, ta vitesse. Touche-la pour rouvrir la carte du lieu.", "Your target and its true distance, the sector, your speed. Tap it to bring back the place card.")],
+  ...STEPS.filter(([selector]) => ["#proximity-prompt", "#btn-survol-near"].includes(selector)),
+  ['[data-entree="plus"]', t("Plus", "More"), t("Tout le reste est rangé ici. Voyons ce qu'on y trouve.", "Everything else lives here. Let's see what's inside.")],
+  ...FROM_MORE.map((selector) => STEPS.find((step) => step[0] === selector)),
 ];
 
 // À bord. Quatrième élément : l'écran à afficher d'abord sur téléphone.
@@ -67,7 +80,7 @@ export function setupTour({ prepare, cockpit }) {
   const button = document.createElement("button");
   button.type = "button";
   button.id = "btn-tour";
-  button.textContent = "🎓";
+  button.innerHTML = `🎓<span>${t("Visite guidée", "Guided tour")}</span>`;
   button.title = t("Visite guidée", "Guided tour");
   button.setAttribute("aria-label", button.title);
   document.getElementById("explore-bar").appendChild(button);
@@ -95,8 +108,8 @@ export function setupTour({ prepare, cockpit }) {
     const [selector, title, text, screen] = steps[at];
     if (screen) cockpit.show(screen);
     const target = find(selector);
-    // Sur téléphone, certains boutons sont rangés sous ☰
-    document.body.classList.toggle("menu-open", compact() && ["#btn-sound-toggle"].includes(selector));
+    // Sur téléphone, une partie des boutons est rangée dans le tiroir « Plus »
+    if (!onBoard) openDrawer(target.closest("#poche-plus") ? "plus" : "");
     target.scrollIntoView({ block: "nearest" });
     const box = target.getBoundingClientRect();
     const light = $(".tour-light").style;
@@ -129,7 +142,7 @@ export function setupTour({ prepare, cockpit }) {
   };
   const stop = () => {
     root.classList.add("hidden");
-    document.body.classList.remove("menu-open");
+    openDrawer();
     if (onBoard) cockpit.show("nav");
   };
   const move = (step) => {
@@ -146,12 +159,11 @@ export function setupTour({ prepare, cockpit }) {
       offer.remove();
       prepare();
     }
-    document.body.classList.add("menu-open"); // pour compter aussi les boutons rangés sous ☰
-    steps = (onBoard ? COCKPIT_STEPS : STEPS).filter(([selector, , , screen]) => {
+    openDrawer();
+    steps = (onBoard ? COCKPIT_STEPS : compact() ? POCKET_STEPS : STEPS).filter(([selector, , , screen]) => {
       if (screen) cockpit.show(screen);
       return find(selector)?.offsetWidth;
     });
-    document.body.classList.remove("menu-open");
     if (onBoard) cockpit.show("nav");
     at = 0;
     root.classList.remove("hidden");

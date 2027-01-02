@@ -9,7 +9,9 @@ Manques repérés dans le simulateur, par exemple en écrivant un article.
 - [x] Astéroïdes : Didymos et sa lune Dimorphos (js/Didymos.js, version 3.52), article du 2027-01-02 relié.
 - [ ] Ajouter la sonde Hera près de Didymos, puis ses mini-satellites Juventas et Milani une fois lâchés.
 - [ ] Bruitages : les améliorer dans tout le simulateur (moteur, rentrée dans l'atmosphère, vent au ras du sol, voix des robots de Mars, interface).
-- [ ] Interface : la rendre moins fouillie, surtout sur téléphone (trop de boutons visibles en même temps ; regrouper, masquer ce qui ne sert pas à l'instant).
+- [x] Interface moins fouillie sur téléphone : barre du bas, tiroirs, carte du lieu (js/Poche.js, css/poche.css, version 3.54).
+- [ ] Interface moins fouillie sur ordinateur (barre d'outils du haut, liens, boutons du bas).
+- [ ] Téléphone : le lien direct `?goto=hd-100546` laisse le vaisseau à environ 350 années-lumière de l'étoile (déjà le cas avant la 3.54).
 - [ ] Search Console : redemander l'indexation de https://solarsys.netlify.app/ et https://solarsys.netlify.app/en/ (nouveaux titres ; échec « Une erreur s'est produite » le 2026-12-31).
 
 ## Voyages commentés (guide vocal FR / EN)
