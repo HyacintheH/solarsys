@@ -625,6 +625,12 @@ function createLabels() {
   // Labels des Points d'Intérêt de l'espace profond
   if (deepSpace) {
     deepSpace.poiObjects.forEach((poi) => {
+      if (poi.local) {
+        const { didymos, dimorphos } = poi.local.bodies;
+        addLabel("Didymos", didymos, 128, "poi-label");
+        addLabel("Dimorphos", dimorphos, 34, "satellite-label", poi.data.visualRadius * 12);
+        return;
+      }
       addLabel(
         poi.data.name,
         poi.mesh,
@@ -714,7 +720,7 @@ function placeSunlight(guided = false) {
 
 // La Terre file à 107 000 km/h : tout ce qui est près d'une planète partage sa course.
 // On cherche l'astre dominant, et le vaisseau avance avec lui.
-const moving = () => [...planetObjects.slice(1).map((p) => p.mesh), ...deepSpace.poiObjects.flatMap((poi) => (poi.bodies || []).map((b) => b.mesh))];
+const moving = () => [...planetObjects.slice(1).map((p) => p.mesh), ...deepSpace.poiObjects.flatMap((poi) => (poi.local ? [poi.mesh] : (poi.bodies || []).map((b) => b.mesh)))];
 const neighbour = { last: new Map(), now: new THREE.Vector3(), delta: new THREE.Vector3() };
 function carryShip() {
   const at = spaceship.group.position;
@@ -732,6 +738,7 @@ function carryShip() {
   planetObjects.forEach((p) => consider(p.mesh, p.visualRadius, p === planetObjects[0] ? 0 : 300));
   deepSpace.poiObjects.forEach((poi) => {
     if (poi.nearEarth) return;
+    if (poi.local) return consider(poi.mesh, poi.data.visualRadius, 60);
     const distance = poi.mesh.position.distanceTo(at);
     if (poi.bodies && chezEtoile(poi, at, deepSpace.poiObjects)) {
       gap = Math.min(gap, distance);
@@ -767,12 +774,17 @@ function stayOutside() {
     const floor = p.visualRadius * 1.03 + 12;
     if (surface.lengthSq() < floor * floor) spaceship.group.position.copy(p.mesh.position).add(surface.setLength(floor));
   });
-  const home = etoileDe(spaceship.group.position, deepSpace.poiObjects);
-  home?.bodies.forEach((body) => {
-    const center = body.mesh.getWorldPosition(new THREE.Vector3());
+  const keepOff = (object, radius) => {
+    const center = object.getWorldPosition(new THREE.Vector3());
     surface.subVectors(spaceship.group.position, center);
-    const floor = body.radius * 1.03 + 12;
+    const floor = radius * 1.03 + 12;
     if (surface.lengthSq() < floor * floor) spaceship.group.position.copy(center).add(surface.setLength(floor));
+  };
+  etoileDe(spaceship.group.position, deepSpace.poiObjects)?.bodies.forEach((body) => keepOff(body.mesh, body.radius));
+  deepSpace.poiObjects.forEach((poi) => {
+    if (poi.local && poi.mesh.position.distanceTo(spaceship.group.position) < poi.data.visualRadius * 2) {
+      poi.local.solids.forEach(({ object, radius }) => keepOff(object, radius));
+    }
   });
 }
 
@@ -948,13 +960,15 @@ function travelToPoi(poi) {
     color: poi.data.color,
     data: poi.data,
     isPoi: true,
-    follow: poi.nearEarth,
+    follow: poi.nearEarth || Boolean(poi.local),
   };
 
   highlightMenuButton("poi", poi.data.id);
 
-  if (poi.nearEarth) {
-    const view = () => getSunlitApproachPoint(poi.mesh.position, 160);
+  // Ce qui bouge pendant qu'on arrive : L2 avec la Terre, Didymos autour du Soleil
+  if (poi.nearEarth || poi.local) {
+    poi.load();
+    const view = () => getSunlitApproachPoint(poi.mesh.position, closeStop(poi));
     if (cameraMode === "pilot" && spaceship) {
       spaceship.warpTo(view(), 0, () => {
         spaceship.lookAt(poi.mesh.position);
@@ -995,6 +1009,9 @@ function travelToPoi(poi) {
   }
 }
 
+/** Distance d'arrêt devant L2 ou un couple d'astéroïdes ; sur un écran vertical, on recule pour voir les deux. */
+const closeStop = (poi) => (poi.local ? poi.data.stop * THREE.MathUtils.clamp(1.15 / camera.aspect, 1, 2.5) : 160);
+
 function systemView(poi) {
   const direction = poi.mesh.position.clone().negate().normalize();
   direction.y = 0;
@@ -1027,8 +1044,8 @@ function destinationOf(button) {
   const poi = deepSpace.poiObjects.find((p) => p.data.id === id);
   if (poi) {
     return {
-      target: { name: poi.data.name, object3D: poi.mesh, color: poi.data.color, data: poi.data, isPoi: true, follow: poi.nearEarth },
-      stop: poi.nearEarth ? 160 : poi.data.category === "probe" ? 1000 : Math.max(1500, poi.data.visualRadius * 3.1),
+      target: { name: poi.data.name, object3D: poi.mesh, color: poi.data.color, data: poi.data, isPoi: true, follow: poi.nearEarth || Boolean(poi.local) },
+      stop: poi.nearEarth || poi.local ? closeStop(poi) : poi.data.category === "probe" ? 1000 : Math.max(1500, poi.data.visualRadius * 3.1),
       menu: ["poi", id], load: poi.load, arrive: () => showProximityPrompt(poi),
     };
   }
@@ -1407,7 +1424,7 @@ function setupUI() {
     [["observatory", "probe"], t("Sondes", "Probes")],
     [["nebula", "remnant"], t("Nébuleuses", "Nebulae")],
     [["core", "galaxy", "deepfield"], t("Galaxies", "Galaxies")],
-    [["blackhole", "comet"], t("Curiosités", "Wonders")],
+    [["blackhole", "comet", "asteroid"], t("Curiosités", "Wonders")],
   ];
 
   categories.forEach(([kinds, label]) => {
@@ -1792,7 +1809,7 @@ function animate() {
     });
   }
 
-  deepSpace?.advance(isPaused ? 0 : timeScale * dt);
+  deepSpace?.advance(isPaused ? 0 : timeScale * dt, simDate.getTime());
   planetObjects.forEach((p) => p.requestDetail(camera.position, activeTarget?.object3D === p.mesh));
 
   // --- VAISSEAU & ESPACE PROFOND ---

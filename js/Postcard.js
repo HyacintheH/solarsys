@@ -11,7 +11,7 @@ const FROM_FR = {
   "pillars-of-creation": "des Piliers de la Création", "carina-nebula": "de la nébuleuse de la Carène",
   "milky-way-core": "du cœur de la Voie lactée", "large-magellanic-cloud": "du Grand Nuage de Magellan",
   andromeda: "d'Andromède", "fornax-a": "de Fornax A", "deep-field": "du champ profond",
-  proxima: "de Proxima du Centaure", "trappist-1": "de TRAPPIST-1", "kepler-90": "de Kepler-90", "hd-100546": "de HD 100546", "ton-618": "de TON 618",
+  proxima: "de Proxima du Centaure", "trappist-1": "de TRAPPIST-1", "kepler-90": "de Kepler-90", "hd-100546": "de HD 100546", "ton-618": "de TON 618", didymos: "de Didymos",
 };
 
 function greeting(ctx) {

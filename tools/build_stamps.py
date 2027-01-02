@@ -157,7 +157,7 @@ def voyage(name, view, ink, box):
 
 # Centre et côté du carré à garder, quand l'astre est tout petit
 STAR_CROPS = {"rx-j1856": (480, 295, 150), "hess-j1731": (480, 295, 150), "psr-b1257": (480, 290, 220),
-              "sgr-1806-20": (480, 275, 250), "cygnus-x-1": (480, 225, 330)}
+              "sgr-1806-20": (480, 275, 250), "cygnus-x-1": (480, 225, 330), "didymos": (482, 206, 270)}
 
 
 if __name__ == "__main__":
@@ -174,6 +174,7 @@ if __name__ == "__main__":
     disc("kepler-90", "img/gen/kepler90/h.webp", (40, 40, 110), 1.1)
     disc("hd-100546", "img/gen/hd100546/b.webp", (150, 58, 22), 1.1)
     disc("ton-618", "img/gen/blackhole-ton618.webp", (28, 56, 130), 1.35)
+    star("didymos", (92, 78, 62))
     for name, ink in {
         "epsilon-eridani": (150, 86, 26), "sirius": (52, 74, 110), "blue-dwarf": (30, 78, 140), "luhman-16": (122, 48, 30),
         "kapteyn": (150, 66, 30), "alcyone": (36, 70, 138), "aldebaran": (156, 72, 22), "rigel": (32, 62, 128),

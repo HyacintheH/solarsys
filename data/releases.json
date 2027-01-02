@@ -1,5 +1,27 @@
 [
  {
+  "version": "3.52",
+  "date": "2027-01-02",
+  "fr": {
+   "title": "Didymos et Dimorphos",
+   "items": [
+    "L'astéroïde double visité par les sondes DART et Hera rejoint le simulateur, dans « Univers », rubrique « Curiosités ». Il suit sa vraie orbite autour du Soleil.",
+    "Forme de toupie, rochers, face aplatie par le choc de DART : approchez-vous, et guettez l'ombre de Dimorphos qui glisse sur Didymos. Le détail du relief est une vue d'artiste.",
+    "Le couple est agrandi pour que le vaisseau puisse s'en approcher, et son mouvement ralenti ; les proportions entre les deux astres sont respectées.",
+    "Un nouveau tampon dans le carnet de vol, et un lien direct depuis l'article sur Hera."
+   ]
+  },
+  "en": {
+   "title": "Didymos and Dimorphos",
+   "items": [
+    "The double asteroid visited by the DART and Hera probes joins the simulator, under “Universe”, in “Wonders”. It follows its true orbit around the Sun.",
+    "Spinning-top shape, boulders, a side flattened by DART's impact: fly closer, and watch for the shadow of Dimorphos sliding across Didymos. The fine surface detail is an artist's view.",
+    "The pair is enlarged so that your ship can approach, and its motion slowed down; the proportions between the two bodies are respected.",
+    "A new stamp in the logbook, and a direct link from the article about Hera."
+   ]
+  }
+ },
+ {
   "version": "3.51",
   "date": "2027-01-01",
   "fr": {

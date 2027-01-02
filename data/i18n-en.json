@@ -212,6 +212,19 @@
         "Next visit in 2061"
       ]
     },
+    "didymos": {
+      "name": "Didymos and Dimorphos",
+      "subtitle": "The asteroid whose moon we nudged",
+      "distanceLabel": "1 to 2.3 AU from the Sun",
+      "constellation": "Moving (near the ecliptic)",
+      "type": "Double asteroid",
+      "description": "Didymos is 730 metres across, and its little moon Dimorphos 151 metres. On 26 September 2022 the DART spacecraft hit Dimorphos on purpose and shortened its orbit by about 33 minutes. Europe's Hera probe is now studying the result up close. Here the pair is enlarged so that your ship can approach, and its motion slowed down; the fine surface detail is an artist's view.",
+      "highlights": [
+        "The first celestial body ever deflected by humans, in 2022",
+        "Didymos spins once every 2.26 hours",
+        "Dimorphos circles it in 11 h 22 min, about 1.2 km away"
+      ]
+    },
     "proxima": {
       "name": "Proxima Centauri",
       "subtitle": "The closest star to the Sun",

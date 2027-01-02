@@ -8,7 +8,7 @@ import { t, LOCALE, bodyName } from "./i18n.js";
 const PLANETS = ["mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"];
 const PLACES = ["voyager-1", "orion-nebula", "pillars-of-creation", "andromeda", "m87-black-hole", "crab-nebula", "trappist-1", "halley"];
 // Deuxième double page : les ajouts depuis la création du carnet
-const EXTRAS = ["pluto", "lagrange-l2", "carina-nebula", "milky-way-core", "large-magellanic-cloud", "fornax-a", "deep-field", "wormhole", "marguerite", "proxima", "kepler-90", "hd-100546", "ton-618"];
+const EXTRAS = ["pluto", "lagrange-l2", "carina-nebula", "milky-way-core", "large-magellanic-cloud", "fornax-a", "deep-field", "wormhole", "marguerite", "proxima", "kepler-90", "hd-100546", "ton-618", "didymos"];
 // Troisième double page : une étoile de chaque type
 const STARS = ["epsilon-eridani", "sirius", "blue-dwarf", "luhman-16", "kapteyn", "alcyone", "aldebaran", "rigel",
   "betelgeuse", "vy-canis-majoris", "gamma-velorum", "rx-j1856", "psr-b1257", "sgr-1806-20", "cygnus-x-1", "hess-j1731"];

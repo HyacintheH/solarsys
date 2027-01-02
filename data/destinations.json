@@ -455,6 +455,33 @@
       }
     },
     {
+      "id": "didymos",
+      "name": "Didymos et Dimorphos",
+      "subtitle": "L'astéroïde dont on a dévié la lune",
+      "category": "asteroid",
+      "distanceLabel": "1 à 2,3 UA du Soleil",
+      "constellation": "Mobile (proche de l'écliptique)",
+      "type": "Astéroïde double",
+      "visualRadius": 430,
+      "stop": 800,
+      "kmPerUnit": 0.003,
+      "color": "#d8c3a5",
+      "secondaryColor": "#ffffff",
+      "description": "Didymos mesure 730 mètres de diamètre, et sa petite lune Dimorphos 151 mètres. Le 26 septembre 2022, la sonde DART a percuté Dimorphos exprès et raccourci son orbite d'environ 33 minutes. La sonde européenne Hera étudie maintenant le résultat de près. Ici, le couple est agrandi pour que le vaisseau puisse s'en approcher, et son mouvement ralenti ; le détail du relief est une vue d'artiste.",
+      "highlights": [
+        "Première déviation d'un astre par l'humanité, en 2022",
+        "Didymos tourne sur lui-même en 2,26 heures",
+        "Dimorphos en fait le tour en 11 h 22 min, à environ 1,2 km"
+      ],
+      "telescopes": [],
+      "nasaQueries": {
+        "archive": [
+          "id:PIA25329",
+          "id:PIA24565"
+        ]
+      }
+    },
+    {
       "id": "proxima",
       "surface": "dwarf",
       "starTemp": {"fr": "environ 2 700 °C", "en": "about 2,700 °C"},
