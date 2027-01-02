@@ -1,5 +1,29 @@
 [
  {
+  "version": "3.54",
+  "date": "2027-01-02",
+  "fr": {
+   "title": "Une interface toute neuve sur téléphone",
+   "items": [
+    "L'écran respire : une barre en bas avec Explorer, Visites, Carnet et Plus. Tout le reste est rangé, et rien n'a disparu.",
+    "Explorer présente les planètes avec leur nom, les étoiles et l'univers en grand. Un appui long fixe toujours le cap.",
+    "À l'arrivée, une petite carte donne le nom du lieu et l'action du moment, comme « Survoler Mars ». Dépliez-la pour la fiche complète, ou passez à la planète voisine avec les flèches.",
+    "Piloter avec deux boutons : Avancer et Turbo. Glissez le doigt pour vous orienter, lâchez pour ralentir. Les six commandes d'avant s'activent dans les réglages.",
+    "Le disque de HD 100546 ne coupe plus le ciel d'un trait derrière sa planète."
+   ]
+  },
+  "en": {
+   "title": "A brand new interface on phones",
+   "items": [
+    "Room to breathe: a bar at the bottom with Explore, Tours, Logbook and More. Everything else is tucked away, and nothing is gone.",
+    "Explore shows the planets with their names, the stars and the universe, nice and large. Press and hold still sets a course.",
+    "When you arrive, a small card shows the name of the place and what you can do there, such as “Fly over Mars”. Unfold it for the full details, or use the arrows to hop to the next planet.",
+    "Fly with two buttons: Go and Boost. Drag your finger to steer, let go to slow down. The six former controls can be turned on in the settings.",
+    "The disc of HD 100546 no longer draws a line across the sky behind its planet."
+   ]
+  }
+ },
+ {
   "version": "3.53",
   "date": "2027-01-02",
   "fr": {

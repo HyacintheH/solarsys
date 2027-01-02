@@ -40,7 +40,7 @@ export function setupCourse({ ship, find, begin }) {
     begin(destination);
     const compact = document.body.classList.contains("compact");
     say(`🧭 ${t("Cap sur", "Course set for")} ${destination.target.name} · ${compact
-      ? t("avance avec ▲, turbo avec ⚡", "go with ▲, boost with ⚡")
+      ? t("garde le doigt sur Avancer ou Turbo", "hold Go or Boost")
       : t("va tout droit, Maj pour le turbo", "fly straight, Shift to boost")}`);
   }
 

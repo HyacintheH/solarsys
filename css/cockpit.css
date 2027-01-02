@@ -67,7 +67,7 @@
 #cockpit .hud-target { flex-basis: 100%; }
 
 /* Ce qui reste dans les autres vues */
-body.cockpit :is(#explore-bar, #btn-age, #btn-dive, #flight-controls-bar, #btn-blog, #btn-about, #btn-releases, #btn-lang, #btn-credits, #btn-menu) { display: none !important; }
+body.cockpit :is(#explore-bar, #btn-age, #btn-dive, #flight-controls-bar, #btn-blog, #btn-about, #btn-releases, #btn-lang, #btn-credits) { display: none !important; }
 
 /* Systèmes : temps et son */
 #cockpit #ck-systems .ck-body { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 6px; }
@@ -111,7 +111,7 @@ body.compact #cockpit #planet-info-panel { left: auto; right: auto; }
 body.compact #cockpit #btn-camera-mode { top: 8px; left: auto; right: 8px; transform: none; width: auto; font-size: 9px; }
 body.compact #cockpit #btn-tour { top: 50px; left: auto; right: 8px; }
 body.compact #cockpit .ck-glass { left: 8%; top: 24%; width: 84%; height: 24%; }
-body.compact.cockpit .touch-pad { bottom: calc(36% + 40px) !important; }
+body.compact.cockpit :is(.touch-pad, .vol-simple) { bottom: calc(36% + 40px) !important; }
 body.compact.cockpit #proximity-prompt { bottom: calc(36% + 180px); }
 body.compact.cockpit #date-display, body.compact.cockpit #speed-controls, body.compact.cockpit #btn-pause { top: auto; left: auto; }
 
@@ -119,7 +119,7 @@ body.compact.cockpit #date-display, body.compact.cockpit #speed-controls, body.c
     body.compact.cockpit #btn-view { top: 8px; }
     body.compact #cockpit .ck-console { height: 44%; }
     body.compact #cockpit .ck-tabs { bottom: 44%; }
-    body.compact.cockpit .touch-pad { bottom: calc(44% + 34px) !important; }
+    body.compact.cockpit :is(.touch-pad, .vol-simple) { bottom: calc(44% + 34px) !important; }
 }
 
 /* L'écran central n'a que la télémétrie : elle l'occupe en entier */

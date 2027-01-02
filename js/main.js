@@ -12,6 +12,7 @@ import { DeepSpace } from "./DeepSpace.js";
 import { NasaGallery } from "./NasaGallery.js";
 import { LaunchSequence } from "./LaunchSequence.js";
 import { setupMobile } from "./Mobile.js";
+import { setupPoche } from "./Poche.js";
 import { setupRadio } from "./Radio.js";
 import { setupMarguerite } from "./Marguerite.js";
 import { setupPostcard } from "./Postcard.js";
@@ -96,6 +97,8 @@ let destinationsData = { telescopes: {}, destinations: [] };
 let cameraMode = "pilot"; // "pilot" (vaisseau) | "orbit" (caméra libre SolarSys)
 let activeTarget = null; // { name, object3D, color, data, isPoi }
 let nearbyPoi = null;
+let poche = null; // interface de poche
+let lastInfo = null; // dernière fiche montrée, et la cible du moment
 let currentSector = "SYSTÈME SOLAIRE";
 let sectorToastTimer = null;
 
@@ -325,6 +328,17 @@ async function init() {
     });
     setupSettings({ quality, gamepadName: () => gamepad.name(), startTour: () => tour.start() });
     document.getElementById("explore-bar").appendChild(document.getElementById("btn-tour"));
+    poche = setupPoche({
+      voyage,
+      ship: spaceship,
+      // Un appui sur la pastille du lieu : sa carte revient
+      reopen: () => {
+        if (spaceship.isWarping) return;
+        if (lastInfo && lastInfo.target === activeTarget) updateInfoPanel(lastInfo.data);
+        else if (nearbyPoi) showProximityPrompt(nearbyPoi);
+      },
+    });
+    onWindowResize(); // le menu a quitté le bord de l'écran
     if (DIRECT) {
       window.boot?.progress(0.8);
       applyArrival();
@@ -867,7 +881,7 @@ function setCameraMode(view) {
     if (controlsBar) controlsBar.classList.remove("hidden");
     if (modeBtn) {
       modeBtn.classList.add("pilot-active");
-      modeBtn.innerHTML = view === "cockpit" ? t("MODE <br>COCKPIT", "COCKPIT <br>MODE") : t("MODE<br>PILOTAGE", "PILOT<br>MODE");
+      modeBtn.innerHTML = view === "cockpit" ? t("MODE <br>COCKPIT", "COCKPIT <br>MODE") : t("MODE <br>PILOTAGE", "PILOT <br>MODE");
     }
     cockpit?.set(view === "cockpit");
     if (spaceship) spaceship.group.visible = true;
@@ -879,7 +893,7 @@ function setCameraMode(view) {
     if (controlsBar) controlsBar.classList.add("hidden");
     if (modeBtn) {
       modeBtn.classList.remove("pilot-active");
-      modeBtn.innerHTML = t("MODE<br>ORBITE", "ORBIT<br>MODE");
+      modeBtn.innerHTML = t("MODE <br>ORBITE", "ORBIT<br>MODE");
     }
     if (focusedPlanet) {
       controls.target.copy(focusedPlanet.mesh.position);
@@ -1290,7 +1304,8 @@ function addMenuSection(container, id, label, open) {
   head.setAttribute("aria-controls", group.id);
   head.setAttribute("aria-expanded", String(open));
   group.hidden = !open;
-  head.addEventListener("click", () => openMenuSection(group.hidden ? id : null));
+  // Sur téléphone ce sont des onglets : il y en a toujours un d'ouvert
+  head.addEventListener("click", () => openMenuSection(group.hidden || document.body.classList.contains("compact") ? id : null));
   // Les deux en-têtes restent ensemble en haut, toujours visibles
   container.insertBefore(head, container.querySelector(".menu-group"));
   container.appendChild(group);
@@ -1368,7 +1383,7 @@ function setupUI() {
   modeBtn.type = "button";
   modeBtn.className = "mode-toggle-btn pilot-active";
   modeBtn.title = t("Changer de vue : vaisseau, cockpit, orbite (touche V)", "Change view: ship, cockpit, orbit (V key)");
-  modeBtn.innerHTML = t("MODE<br>PILOTAGE", "PILOT<br>MODE");
+  modeBtn.innerHTML = t("MODE <br>PILOTAGE", "PILOT <br>MODE");
   modeBtn.addEventListener("click", () => {
     cycleView();
   });
@@ -1407,7 +1422,12 @@ function setupUI() {
       }
     });
 
-    solarGroup.appendChild(img);
+    const astre = document.createElement("span");
+    astre.className = "astre";
+    astre.dataset.nom = bodyName(name);
+    astre.append(img);
+    astre.addEventListener("click", (e) => { if (e.target === astre) img.click(); });
+    solarGroup.appendChild(astre);
   });
 
   // Une vue d'ensemble, puis l'étoile et ce qui tourne autour
@@ -1990,6 +2010,8 @@ function updateInfoPanel(planetData) {
   document.getElementById("btn-rings").hidden = planetData.name !== "saturn";
   document.getElementById("btn-survol").hidden = planetData.name !== "mars";
   document.getElementById("btn-planet-nasa").hidden = !planetData.info?.image;
+  lastInfo = { data: planetData, target: activeTarget };
+  poche?.place(planetData.name);
   panel.classList.remove("hidden");
 }
 
