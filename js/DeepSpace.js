@@ -6,6 +6,7 @@ import { rayonProfond, directionCeleste, enUnites, UA, chezEtoile } from "./Eche
 import { buildDustDisc } from "./DustDisc.js";
 import { createDot } from "./Point.js";
 import { buildStarSurface, buildPulsar, buildMagnetar, buildAccretion, buildGasStream } from "./Star.js";
+import { createDidymos } from "./Didymos.js";
 import { galaxyVolume, nebulaVolume } from "./Volume.js";
 
 // Images des destinations (img/gen/)
@@ -568,6 +569,7 @@ export class DeepSpace {
       let advance = null;
       let facing = null;
       let bodies = null;
+      let local = null; // astre minuscule, montré à sa propre échelle
 
       if (dest.category === "observatory") {
         const station = this._buildObservatoryL2(r);
@@ -615,6 +617,11 @@ export class DeepSpace {
         group.add(comet.group);
         animate = comet.animate;
         loadImage = comet.load;
+      } else if (dest.category === "asteroid") {
+        local = createDidymos(group); // se place lui-même autour du Soleil
+        advance = local.advance;
+        facing = local.face;
+        loadImage = local.load;
       } else if (dest.category === "probe") {
         group.add(buildVoyager());
       } else if (dest.category === "galaxy" || dest.category === "core") {
@@ -906,7 +913,7 @@ export class DeepSpace {
         })
       );
       beaconRing.rotation.x = Math.PI / 2;
-      beaconRing.visible = !bodies; // un système a déjà ses orbites pour repères
+      beaconRing.visible = !bodies && !local; // un système a déjà ses orbites pour repères, un astéroïde son point lumineux
       group.add(beaconRing);
 
       this.scene.add(group);
@@ -918,6 +925,7 @@ export class DeepSpace {
       }
       this.poiObjects.push({
         bodies,
+        local,
         nearEarth,
         data: dest,
         mesh: group,
@@ -1169,8 +1177,8 @@ export class DeepSpace {
   }
 
   /** Avant le vaisseau : ce qui tourne autour d'un astre, en heures simulées. */
-  advance(hours) {
-    this.poiObjects.forEach((poi) => poi.advance?.(hours));
+  advance(hours, when) {
+    this.poiObjects.forEach((poi) => poi.advance?.(hours, when));
     this.followEarth();
   }
 

@@ -22,9 +22,9 @@ const LUNES = {
   eris: [{ km: 308, at: 37300, angle: 2.2, dark: true }],
 };
 
-/** Position héliocentrique du jour, dans le repère de la scène (nord de l'écliptique vers le haut). */
-function place(m, out) {
-  const days = (Date.now() - 946728000000) / 86400000 - m.epoch;
+/** Position héliocentrique à une date (ms), dans le repère de la scène (nord de l'écliptique vers le haut). */
+export function place(m, out, when = Date.now()) {
+  const days = (when - 946728000000) / 86400000 - m.epoch;
   const M = (m.M + (days / (365.25 * Math.pow(m.a, 1.5))) * 360) * RAD;
   let E = M;
   for (let k = 0; k < 12; k++) E -= (E - m.e * Math.sin(E) - M) / (1 - m.e * Math.cos(E));

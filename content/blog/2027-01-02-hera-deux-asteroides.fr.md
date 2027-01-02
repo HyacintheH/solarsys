@@ -1,7 +1,7 @@
 ---
 title: Hera éclaire ses astéroïdes par en dessous
 description: La sonde européenne Hera photographie Didymos et Dimorphos avec une lumière venue d'en bas, avant de lâcher deux mini-satellites.
-goto: earth
+goto: didymos
 image: https://media.esa.int/global/public/common/misc/2026/12/403117/image-thumb__403117__fit_large/afc-par-sc-afc1-1-067753288-1.77bf9bf7.webp
 credit: ESA
 source_name: ESA
@@ -36,6 +36,6 @@ L'équipe prévoit d'avoir cartographié une bonne partie de la surface avec une
 
 ## Et dans le simulateur ?
 
-Hera, Didymos et Dimorphos n'y sont pas encore. En attendant, tu peux retourner voir la planète que ce genre de mission apprend à protéger : la nôtre.
+Didymos et Dimorphos t'y attendent, à leur vraie place autour du Soleil. Ils sont agrandis pour que ton vaisseau puisse s'en approcher, et leur ballet est ralenti. À ton arrivée, guette l'ombre de Dimorphos qui glisse sur son grand voisin, comme sur les images de Hera. Le détail du relief, lui, est une vue d'artiste.
 
-@ earth | Visiter la Terre
+@ didymos | Voir Didymos et Dimorphos

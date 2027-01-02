@@ -290,6 +290,23 @@ Son noyau, long d'une quinzaine de kilomètres, est un mélange de glace et de p
 
 ## Rendez-vous en 2061
 En 1986, la sonde européenne Giotto a photographié son noyau de près. Passée au plus loin du Soleil fin 2023, elle a entamé son retour.
+=== didymos
+slug: didymos-dimorphos
+name: Didymos et Dimorphos
+description: Didymos et Dimorphos : l'astéroïde double dévié par la sonde DART, étudié par Hera, à visiter en 3D.
+Didymos est un astéroïde de 730 mètres de diamètre. Une petite lune de 151 mètres, Dimorphos, tourne autour de lui. Ils font ensemble le tour du Soleil en 770 jours, entre l'orbite de la Terre et un peu au-delà de celle de Mars, sans menacer notre planète.
+
+## Une toupie et sa lune
+Didymos tourne sur lui-même en 2,26 heures. Cette rotation rapide lui donne une forme de toupie, renflée à l'équateur. Dimorphos passe à environ 1,2 km de lui et boucle son tour en 11 heures et 22 minutes.
+
+## Le choc de DART
+Le 26 septembre 2022, la sonde DART de la NASA a percuté Dimorphos exprès, à environ 6 km par seconde. Son orbite a été raccourcie d'environ 33 minutes : c'était la première fois que l'humanité déviait un astre.
+
+## Hera enquête
+La sonde européenne Hera étudie maintenant les deux astéroïdes de près, pour mesurer les effets du choc et apprendre à protéger la Terre.
+
+## Dans le simulateur
+Le couple suit sa vraie orbite autour du Soleil. Sur place, il est agrandi, sinon le vaisseau serait plus gros que lui ; les proportions entre les deux astres sont respectées. Leur mouvement est ralenti, et le détail du relief est une vue d'artiste.
 === proxima
 slug: proxima-du-centaure
 name: Proxima du Centaure

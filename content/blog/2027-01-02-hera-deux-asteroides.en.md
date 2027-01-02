@@ -1,7 +1,7 @@
 ---
 title: Hera lights up its asteroids from below
 description: Europe's Hera probe pictures Didymos and Dimorphos with light coming from underneath, ahead of releasing two mini-satellites.
-goto: earth
+goto: didymos
 image: https://media.esa.int/global/public/common/misc/2026/12/403117/image-thumb__403117__fit_large/afc-par-sc-afc1-1-067753288-1.77bf9bf7.webp
 credit: ESA
 source_name: ESA
@@ -36,6 +36,6 @@ The team plans to have mapped much of the surface down to a scale of 10 centimet
 
 ## And in the simulator?
 
-Hera, Didymos and Dimorphos are not in it yet. In the meantime, you can drop back to the planet that missions like this one are learning to protect: ours.
+Didymos and Dimorphos are waiting for you, in their true position around the Sun. They are enlarged so that your ship can approach, and their dance is slowed down. When you arrive, watch for the shadow of Dimorphos sliding across its big neighbour, just as in Hera's images. The fine surface detail is an artist's view.
 
-@ earth | Visit Earth
+@ didymos | See Didymos and Dimorphos
