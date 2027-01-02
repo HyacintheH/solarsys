@@ -180,11 +180,17 @@ At the centre, four hot young stars, the Trapezium, light up the gas and make it
 
 ## Solar systems in the making
 Hubble has photographed discs of gas and dust around many young stars. Planets form in such discs: Orion shows what ours may have looked like more than four and a half billion years ago.
+
+## In the round in the simulator
+Seen from the front, the simulator follows the picture. It cannot show what lies behind, so the depth and the sides are an interpretation. The gas is also far more visible than in reality, where it is extremely thin.
 === pillars-of-creation
 slug: pillars-of-creation
 name: The Pillars of Creation
 description: The Pillars of Creation in the Eagle Nebula: Hubble's famous photo and James Webb's infrared view.
 The Pillars of Creation are columns of cold gas and dust in the Eagle Nebula (M16), about 6,500 light-years away. The tallest is several light-years high.
+
+## In the round in the simulator
+Seen from the front, the simulator follows the photo. A photo cannot show what lies behind, so the depth and the sides are an interpretation. The gas is also far more visible than in reality, where it is extremely thin.
 
 ## A famous picture
 Hubble's 1995 image went around the world. The telescope returned in 2014 with a sharper camera.
@@ -208,6 +214,9 @@ In 2022 one of James Webb's first images showed the edge of a gas cavity, NGC 33
 
 ## Roman's mosaic
 In December 2026, among its first images, the Roman telescope unveiled a view of about a billion pixels of the region, assembled in nine hours.
+
+## In the round in the simulator
+Seen from the front, the simulator follows the picture. It cannot show what lies behind, so the depth and the sides are an interpretation. The gas is also far more visible than in reality, where it is extremely thin.
 === milky-way-core
 slug: milky-way-centre
 name: The centre of the Milky Way
@@ -376,6 +385,9 @@ At its centre is a pulsar: a neutron star about 20 km across, heavier than the S
 
 ## Where our atoms come from
 Supernovae scatter elements made in stars. Some of the iron in our blood has that kind of history.
+
+## In the round in the simulator
+Seen from the front, the simulator follows the picture. It cannot show what lies behind, so the depth and the sides are an interpretation. The gas is also far more visible than in reality, where it is extremely thin.
 === m87-black-hole
 slug: m87-black-hole
 name: The M87* black hole
@@ -390,6 +402,9 @@ The black hole itself emits nothing. The image shows a ring of very hot gas, its
 
 ## A gigantic jet
 From around the black hole shoots a jet of particles moving close to the speed of light across thousands of light-years. It was noticed as early as 1918, long before anyone understood it.
+
+## In the simulator
+The disc spins and light follows the curved space around the black hole: this is what draws the arc above and below the shadow. The colours, the spin rate and the fine detail are artistic choices.
 === epsilon-eridani
 slug: epsilon-eridani
 name: Epsilon Eridani

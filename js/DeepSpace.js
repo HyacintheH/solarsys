@@ -8,6 +8,9 @@ import { createDot } from "./Point.js";
 import { buildStarSurface, buildPulsar, buildMagnetar, buildAccretion, buildGasStream } from "./Star.js";
 import { createDidymos } from "./Didymos.js";
 import { galaxyVolume, nebulaVolume } from "./Volume.js";
+import { createNebula, hasVolume } from "./NebulaVolume.js";
+import { createBlackHole, createComet, createGalaxy } from "./SkyVolumes.js";
+import { volumesOn } from "./VolumeCore.js";
 
 // Images des destinations (img/gen/)
 const POI_IMAGES = {
@@ -70,8 +73,9 @@ const CIEL = 1e5;
 const L2_REDUCTION = 0.1;
 
 export class DeepSpace {
-  constructor(scene, destinations) {
+  constructor(scene, destinations, sky = null) {
     this.scene = scene;
+    this.sky = sky; // voûte étoilée, déformée par le trou noir
     this.destinations = destinations || [];
     this.poiObjects = [];
     this.heliopauseRadius = 120 * UA;
@@ -570,6 +574,7 @@ export class DeepSpace {
       let facing = null;
       let bodies = null;
       let local = null; // astre minuscule, montré à sa propre échelle
+      let volume3D = null;
 
       if (dest.category === "observatory") {
         const station = this._buildObservatoryL2(r);
@@ -592,8 +597,8 @@ export class DeepSpace {
         spinner = hole.disk;
         secondaryRing = hole.lens;
         let flow = null; // le gaz tourne (js/AccretionFlow.js)
-        // La vue d'artiste, toujours tournée vers la caméra, remplace le modèle simple
-        loadImage = () =>
+        // Sans volume : la vue d'artiste, toujours tournée vers la caméra, remplace le modèle simple
+        const showView = () =>
           loadGen(dest.texture || "blackhole").then((tex) => {
             if (!tex) return;
             hole.disk.visible = false;
@@ -604,6 +609,21 @@ export class DeepSpace {
             hole.lens.add(view);
           });
         animate = (dt) => flow?.(dt);
+        loadImage = () => {
+          // TON 618 garde son propre portrait
+          if (dest.texture || !volumesOn()) return showView();
+          const real = createBlackHole(r, this.sky, () => {
+            hole.disk.visible = hole.lens.visible = true;
+            showView();
+          });
+          // En arrivant du système solaire, on voit le disque presque par la tranche, un peu penché
+          const home = group.position.clone().negate().normalize();
+          const axis = new THREE.Vector3(0, 1, 0).addScaledVector(home, -home.y).normalize();
+          axis.addScaledVector(home, 0.16).normalize().applyAxisAngle(home, 0.14);
+          real.object.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis);
+          group.add(real.object);
+          hole.disk.visible = hole.lens.visible = false;
+        };
       } else if (dest.category === "system") {
         const system = this._buildStarSystem(r, dest);
         bodies = system.planets;
@@ -616,7 +636,15 @@ export class DeepSpace {
         const comet = this._buildComet(r, group.position);
         group.add(comet.group);
         animate = comet.animate;
-        loadImage = comet.load;
+        loadImage = () => {
+          comet.load();
+          if (!volumesOn()) return;
+          const show = (on) => comet.halo.forEach((h) => { h.visible = on; });
+          const real = createComet(r, () => show(true));
+          real.object.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), group.position.clone().normalize());
+          group.add(real.object);
+          show(false);
+        };
       } else if (dest.category === "asteroid") {
         local = createDidymos(group); // se place lui-même autour du Soleil
         advance = local.advance;
@@ -713,17 +741,24 @@ export class DeepSpace {
         loadImage = () =>
           loadGen(POI_IMAGES[dest.id]).then((tex) => {
             if (!tex) return;
-            disk.material.map = tex;
-            // L'image reste en fond discret ; le relief vient des étoiles placées en 3D
-            disk.material.opacity = 0.18;
-            disk.material.needsUpdate = true;
-            coreSprite.visible = false;
-            stars.visible = false;
-            gGroup.add(galaxyVolume(tex.image, r * 2.5, {
-              map: this.starTex,
-              bulge: dest.id === "fornax-a" ? 0.17 : 0.1,
-              thin: dest.id === "fornax-a" ? 0.07 : 0.028,
-            }));
+            const flat = () => {
+              disk.visible = true;
+              disk.material.map = tex;
+              // L'image reste en fond discret ; le relief vient des étoiles placées en 3D
+              disk.material.opacity = 0.18;
+              disk.material.needsUpdate = true;
+              coreSprite.visible = false;
+              stars.visible = false;
+              gGroup.add(galaxyVolume(tex.image, r * 2.5, {
+                map: this.starTex,
+                bulge: dest.id === "fornax-a" ? 0.17 : 0.1,
+                thin: dest.id === "fornax-a" ? 0.07 : 0.028,
+              }));
+            };
+            if (!volumesOn()) return flat();
+            const real = createGalaxy(dest.id, tex, r * 2.5, this.starTex, flat);
+            gGroup.add(real.object);
+            disk.visible = coreSprite.visible = stars.visible = false;
           });
       } else if (dest.category === "deepfield") {
         // Champ profond réaliste : mini-galaxies spirales + anneaux d'Einstein
@@ -836,7 +871,7 @@ export class DeepSpace {
           makeLayer(tex2, 1.7, 0.14, -0.3, 0.12, -0.35),
           makeLayer(tex2, 1.3, 0.1, 0.34, -0.16, 0.35),
         ];
-        loadImage = POI_IMAGES[dest.id] && (() =>
+        const loadRelief = POI_IMAGES[dest.id] && (() =>
           loadGen(POI_IMAGES[dest.id]).then((tex) => {
             if (!tex) return;
             main.material.map = tex;
@@ -855,11 +890,31 @@ export class DeepSpace {
               main.material.opacity = 0.03 + 0.37 * THREE.MathUtils.smoothstep(d, 0.5, 0.98);
             };
           }));
+        loadImage = loadRelief;
+        if (hasVolume(dest.id)) {
+          // Vrai volume ; l'ancien relief ne sert que si les données manquent ou si l'appareil peine
+          const fallBack = () => {
+            volume3D = null;
+            nebGroup.visible = true;
+            loadRelief();
+          };
+          loadImage = () =>
+            createNebula(dest.id, r * 2.4, dest.color, fallBack).then((nebula) => {
+              volume3D = nebula;
+              nebula.object.lookAt(group.position.clone().negate());
+              group.add(nebula.object);
+              nebGroup.visible = false;
+            }).catch((err) => {
+              console.warn("Nébuleuse en volume indisponible :", err);
+              fallBack();
+            });
+        }
 
         // Le pulsar au cœur du reste de supernova
         if (dest.category === "remnant") {
-          const pulsar = this._glow(0xdff6ff, r * 0.22);
-          nebGroup.add(pulsar);
+          const pulsar = this._glow(0xdff6ff, r * 0.12);
+          pulsar.renderOrder = 2;
+          group.add(pulsar);
           animate = (dt, time) => { pulsar.material.opacity = 0.25 + 0.75 * Math.max(0, Math.sin(time * 11)) ** 4; };
         }
 
@@ -933,6 +988,7 @@ export class DeepSpace {
         animate,
         advance,
         face: (camera) => facing?.(camera),
+        densityAt: (position) => volume3D?.densityAt(position),
         beaconRing,
         secondaryRing,
         interactionRadius: nearEarth ? 400 : Math.max(2600, r * 3.6),
@@ -1146,7 +1202,8 @@ export class DeepSpace {
     }
     geo.computeVertexNormals();
     const nucleus = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x6b625a, roughness: 1, emissive: 0x171412, flatShading: true }));
-    group.add(nucleus, this._glow(0x9be7ff, r * 2.2, 0.28));
+    const coma = this._glow(0x9be7ff, r * 2.2, 0.28);
+    group.add(nucleus, coma);
 
     const away = position.clone().normalize();
     const count = 1400;
@@ -1162,9 +1219,10 @@ export class DeepSpace {
     }
     const tail = new THREE.BufferGeometry();
     tail.setAttribute("position", new THREE.BufferAttribute(points, 3));
-    group.add(new THREE.Points(tail, new THREE.PointsMaterial({
+    const dust = new THREE.Points(tail, new THREE.PointsMaterial({
       size: r * 0.11, map: this.starTex, color: 0xbfe9ff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false,
-    })));
+    }));
+    group.add(dust);
     const load = () =>
       loadGen("comet").then((tex) => {
         if (!tex) return;
@@ -1173,7 +1231,7 @@ export class DeepSpace {
         nucleus.material.emissive.set(0x222428);
         nucleus.material.needsUpdate = true;
       });
-    return { group, load, animate: (dt) => { nucleus.rotation.y += dt * 0.2; nucleus.rotation.x += dt * 0.07; } };
+    return { group, load, halo: [coma, dust], animate: (dt) => { nucleus.rotation.y += dt * 0.2; nucleus.rotation.x += dt * 0.07; } };
   }
 
   /** Avant le vaisseau : ce qui tourne autour d'un astre, en heures simulées. */

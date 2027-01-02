@@ -135,6 +135,15 @@ export class Atmosphere {
       if (category === "nebula" || category === "remnant") {
         const inside = 1 - smoothstep(d, 0.35, 1.5);
         if (inside <= density) continue;
+        // Nébuleuse en volume : le gaz se voit déjà, le voile et les secousses suivent sa densité réelle
+        const local = poi.densityAt?.(at);
+        if (local) {
+          density = 0.3 * local.gas + 0.65 * local.solid;
+          nebula = poi.data;
+          const beat = category === "remnant" ? 0.7 + 0.6 * Math.max(0, Math.sin(this.clock * 11)) ** 4 : 1;
+          shake = Math.max(shake, Math.min(1, (0.45 * local.gas + 0.9 * local.solid) * beat));
+          continue;
+        }
         density = inside;
         nebula = poi.data;
         // Le reste de supernova cogne au rythme de son pulsar

@@ -72,6 +72,7 @@ let mainAsteroidBelt;
 let spaceship = null;
 let cockpit = null;
 let deepSpace = null;
+let skyDome = null;
 let nasaGallery = null;
 let launchSequence = null;
 let launchAudio = null;
@@ -582,7 +583,7 @@ function loadDestinations() {
       data.destinations.forEach((d) => Object.assign(d, en?.destinations?.[d.id]));
       Object.entries(data.telescopes).forEach(([id, tel]) => Object.assign(tel, en?.telescopes?.[id]));
       destinationsData = data;
-      deepSpace = new DeepSpace(scene, data.destinations);
+      deepSpace = new DeepSpace(scene, data.destinations, skyDome);
       nasaGallery = new NasaGallery(data.telescopes);
     })
     .catch((err) => {
@@ -607,6 +608,7 @@ function createStarfield() {
   const center = directionCeleste(17.761, -29.0).addScaledVector(pole, -directionCeleste(17.761, -29.0).dot(pole)).normalize();
   starfield.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(center, pole, center.clone().cross(pole)));
   scene.add(starfield);
+  skyDome = starfield;
   loadWithFallback("skybox", "img/galaxy_starfield.png").then((result) => {
     if (!result) return;
     material.map = result.tex;

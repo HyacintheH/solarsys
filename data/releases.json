@@ -1,5 +1,29 @@
 [
  {
+  "version": "3.55",
+  "date": "2027-01-02",
+  "fr": {
+   "title": "L'espace profond prend du volume",
+   "items": [
+    "Orion, les Piliers de la Création, la Carène et le Crabe sont devenus de vrais nuages de gaz : tournez autour, traversez-les, ils gardent leur forme.",
+    "Le trou noir M87* se regarde sous tous les angles : la lumière se courbe autour de son ombre, le disque tourne et un jet s'en échappe.",
+    "Les galaxies ont une épaisseur, un cœur et des bandes de poussière. La comète de Halley a sa chevelure et ses deux queues.",
+    "Dans une nébuleuse, la matière secoue le vaisseau, qui retrouve le calme dans les vides.",
+    "Une version allégée prend le relais sur les téléphones et les appareils moins puissants."
+   ]
+  },
+  "en": {
+   "title": "Deep space in full volume",
+   "items": [
+    "Orion, the Pillars of Creation, Carina and the Crab are now true clouds of gas: fly around them or through them, they keep their shape.",
+    "The M87* black hole can be seen from every angle: light bends around its shadow, the disc spins and a jet shoots out.",
+    "Galaxies have thickness, a core and dust lanes. Halley's comet has its coma and two tails.",
+    "Inside a nebula, matter shakes the ship, which calms down in the gaps.",
+    "A lighter version takes over on phones and less powerful devices."
+   ]
+  }
+ },
+ {
   "version": "3.54",
   "date": "2027-01-02",
   "fr": {

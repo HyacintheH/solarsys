@@ -10,6 +10,7 @@ Manques repérés dans le simulateur, par exemple en écrivant un article.
 - [ ] Ajouter la sonde Hera près de Didymos, puis ses mini-satellites Juventas et Milani une fois lâchés.
 - [ ] Bruitages : les améliorer dans tout le simulateur (moteur, rentrée dans l'atmosphère, vent au ras du sol, voix des robots de Mars, interface).
 - [x] Interface moins fouillie sur téléphone : barre du bas, tiroirs, carte du lieu (js/Poche.js, css/poche.css, version 3.54).
+- [ ] Espace profond en volume (3.55) : mesurer la fluidité sur un vrai ordinateur et un vrai téléphone. TON 618 garde son image animée ; lui donner le même volume que M87* ?
 - [ ] Interface moins fouillie sur ordinateur (barre d'outils du haut, liens, boutons du bas).
 - [ ] Téléphone : le lien direct `?goto=hd-100546` laisse le vaisseau à environ 350 années-lumière de l'étoile (déjà le cas avant la 3.54).
 - [ ] Search Console : redemander l'indexation de https://solarsys.netlify.app/ et https://solarsys.netlify.app/en/ (nouveaux titres ; échec « Une erreur s'est produite » le 2026-12-31).
