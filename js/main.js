@@ -89,6 +89,8 @@ let tour = null;
 let course = null;
 let voyage = null;
 let ringFlight = null;
+let survol = null; // survol de Mars, chargé à la demande (js/SurvolMars.js)
+let survolButton = null;
 let destinationsData = { telescopes: {}, destinations: [] };
 
 let cameraMode = "pilot"; // "pilot" (vaisseau) | "orbit" (caméra libre SolarSys)
@@ -122,7 +124,7 @@ const SCALING_SYSTEM = { radius: enUnites, distance: enUnites };
 
 // Arrivée directe dans le simulateur, sans le décollage : ?skip=1, ?goto=saturn ou ?galaxy=dune
 const ARRIVAL = new URLSearchParams(window.location.search);
-const DIRECT = ["skip", "goto", "galaxy", "voyage"].some((key) => ARRIVAL.has(key));
+const DIRECT = ["skip", "goto", "galaxy", "voyage", "survol"].some((key) => ARRIVAL.has(key));
 
 // Ce qu'on voit au sol, attendu avant de remplacer l'image d'accueil par la vraie scène
 const LAUNCH_DECOR = ["horizon", "trees-atlas", "pad-concrete", "colombage", "terrain", "grass", "cloud-1", "cloud-2", "cloud-3", "cloud-4"];
@@ -279,6 +281,7 @@ async function init() {
     setupShare(getExploreContext());
     course = setupCourse({ ship: spaceship, find: destinationOf, begin: beginCourse });
     ringFlight = setupRingFlight({ planet: planetObjects.find((p) => p.data.name === "saturn"), ship: spaceship, camera });
+    setupSurvolButton();
     voyage = setupVoyage({
       scene,
       camera,
@@ -326,6 +329,7 @@ async function init() {
       window.boot?.progress(0.8);
       applyArrival();
       if (ARRIVAL.has("voyage")) voyage.offer(ARRIVAL.get("voyage"));
+      if (ARRIVAL.has("survol")) flyOverMars(ARRIVAL.get("survol") || undefined);
       setTimeout(() => window.boot?.done(), 700); // le temps que les textures d'arrivée se posent
     }
   });
@@ -353,6 +357,46 @@ function loadAhead() {
   // Les effets de l'espace, prêts avant l'arrivée en orbite
   if (!DIRECT) later(() => warmUp(renderer, scene, camera, composer.renderTarget1));
   later(announceSeen);
+}
+
+/** Survol de Mars : `id` d'un site ou d'un robot (voir js/SurvolMars.js et js/RobotsMars.js). */
+async function flyOverMars(id) {
+  if (survol?.active || document.body.classList.contains("scripted")) return;
+  if (cameraMode !== "pilot") setCameraMode("pilot");
+  document.getElementById("planet-info-panel").classList.add("hidden");
+  orbit.stop();
+  survolButton.disabled = true;
+  try {
+    if (!survol) {
+      const { creerSurvol } = await import("./SurvolMars.js");
+      survol = window.__survol = creerSurvol(getExploreContext(), {
+        onLeave: () => {
+          quietUntil = performance.now() + 3000;
+          const mars = planetObjects.find((p) => p.data.name === "mars");
+          // Lien direct : le vaisseau n'est pas encore près de Mars
+          if (spaceship.group.position.distanceTo(mars.mesh.position) > mars.visualRadius * 30) {
+            highlightMenuButton("planet", "mars");
+            focusOnPlanet(mars);
+          }
+        },
+      });
+    }
+    quietUntil = performance.now() + 20000;
+    survol.entrer(id);
+  } finally {
+    survolButton.disabled = false;
+  }
+}
+
+function setupSurvolButton() {
+  survolButton = document.createElement("button");
+  survolButton.type = "button";
+  survolButton.id = "btn-survol-near";
+  survolButton.className = "context-action hidden";
+  survolButton.textContent = t("🚀 Survoler Mars", "🚀 Fly over Mars");
+  document.getElementById("world").append(survolButton);
+  survolButton.addEventListener("click", () => flyOverMars());
+  document.getElementById("btn-survol").addEventListener("click", () => flyOverMars());
 }
 
 // Ce que les jeux et outils d'exploration ont besoin de connaître
@@ -1059,7 +1103,7 @@ function padActions() {
     main() {
       if (launchSequence?.isActive) return start();
       if (tour?.active) return visible('#tour [data-do="next"]')?.click();
-      if (!nasaGallery?.isOpen) visible(".context-action, #btn-open-poi")?.click();
+      if (!nasaGallery?.isOpen) visible(".context-action, #btn-open-poi, .sv-coucou, .sv-fiche [data-do='repartir']")?.click();
     },
     back() {
       if (launchSequence?.isActive) return launchSequence.finish();
@@ -1738,6 +1782,13 @@ function animate() {
   cockpit?.update();
   tour?.update(!spaceship.isWarping && !wormhole?.active && !nasaGallery?.isOpen && !document.getElementById("boot") && !document.body.classList.contains("no-ui"));
 
+  if (survol?.active) {
+    ringFlight?.leave();
+    atmosphere.reset();
+    survol.update(dt);
+    return;
+  }
+
   // Voyage commenté : il tient la caméra, le temps tourne au ralenti
   if (voyage?.active || wormhole?.active || realScale?.active || asteroidRush?.active || blackHole?.active) ringFlight?.leave();
   if (voyage?.active) {
@@ -1816,6 +1867,9 @@ function animate() {
       blackHole?.watch();
       wormhole?.watch();
       ringFlight?.update(isPaused ? 0 : dt, cameraMode === "pilot");
+      const mars = planetObjects.find((p) => p.data.name === "mars");
+      const nearMars = mars && spaceship.group.position.distanceTo(mars.mesh.position) < mars.visualRadius * 8;
+      survolButton?.classList.toggle("hidden", !nearMars || spaceship.isWarping || cameraMode !== "pilot" || modalOpen);
     }
     const flash = hyperspace.update(dt, spaceship, camera, cameraMode === "pilot");
     // Vu de derrière, le vaisseau remplit le centre de l'image : on y adoucit le halo
@@ -1909,6 +1963,7 @@ function updateInfoPanel(planetData) {
   rotEl.textContent = planetData.rotationText || Math.abs(planetData.rotation_period_hours) + t(" heures", " hours");
   // Pas de galerie NASA pour les mondes qu'aucun télescope ne photographie
   document.getElementById("btn-rings").hidden = planetData.name !== "saturn";
+  document.getElementById("btn-survol").hidden = planetData.name !== "mars";
   document.getElementById("btn-planet-nasa").hidden = !planetData.info?.image;
   panel.classList.remove("hidden");
 }

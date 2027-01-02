@@ -64,6 +64,7 @@ PAIRS = [
     ('Type : ', 'Type: '),
     ('Rotation : ', 'Rotation: '),
     ('🧊 Voler dans les anneaux', '🧊 Fly through the rings'),
+    ('🚀 Survoler Mars', '🚀 Fly over Mars'),
     ('Photos NASA (Hubble / JWST) ↗', 'NASA photos (Hubble / JWST)'),
     ('TEMPS x', 'TIME x'),
     ('href="about.html">À propos</a>', 'href="about.html">About</a>'),
