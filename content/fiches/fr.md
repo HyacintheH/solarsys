@@ -180,11 +180,17 @@ Au centre, quatre jeunes étoiles très chaudes, le Trapèze, éclairent le gaz 
 
 ## Des systèmes solaires en préparation
 Hubble a photographié autour de nombreuses jeunes étoiles des disques de gaz et de poussière. C'est dans de tels disques que se forment les planètes : Orion montre à quoi le nôtre a pu ressembler il y a plus de quatre milliards et demi d'années.
+
+## En relief dans le simulateur
+De face, le simulateur suit l'image. Elle ne montre pas ce qui se cache derrière : la profondeur et les côtés sont donc une interprétation. Le gaz y est aussi bien plus visible qu'en vrai, où il est extrêmement ténu.
 === pillars-of-creation
 slug: piliers-de-la-creation
 name: Les Piliers de la Création
 description: Les Piliers de la Création, dans la nébuleuse de l'Aigle : la photo de Hubble et la version infrarouge de James Webb.
 Les Piliers de la Création sont des colonnes de gaz froid et de poussière situées dans la nébuleuse de l'Aigle (M16), à environ 6 500 années-lumière. La plus grande mesure plusieurs années-lumière de haut.
+
+## En relief dans le simulateur
+De face, le simulateur suit la photo. Une photo ne montre pas ce qui se cache derrière : la profondeur et les côtés sont donc une interprétation. Le gaz y est aussi bien plus visible qu'en vrai, où il est extrêmement ténu.
 
 ## Une photo devenue célèbre
 L'image prise par Hubble en 1995 a fait le tour du monde. Le télescope est revenu les photographier en 2014, avec une caméra plus précise.
@@ -208,6 +214,9 @@ En 2022, l'une des premières images de James Webb a montré le bord d'une cavit
 
 ## La mosaïque de Roman
 En décembre 2026, parmi ses premières images, le télescope Roman a dévoilé une vue d'environ un milliard de pixels de la région, assemblée en neuf heures.
+
+## En relief dans le simulateur
+De face, le simulateur suit l'image. Elle ne montre pas ce qui se cache derrière : la profondeur et les côtés sont donc une interprétation. Le gaz y est aussi bien plus visible qu'en vrai, où il est extrêmement ténu.
 === milky-way-core
 slug: centre-de-la-voie-lactee
 name: Le centre de la Voie lactée
@@ -376,6 +385,9 @@ Au centre se trouve un pulsar : une étoile à neutrons d'une vingtaine de kilom
 
 ## D'où viennent nos atomes
 Les supernovae dispersent des éléments fabriqués dans les étoiles. Une partie du fer de notre sang a une histoire de ce genre.
+
+## En relief dans le simulateur
+De face, le simulateur suit l'image. Elle ne montre pas ce qui se cache derrière : la profondeur et les côtés sont donc une interprétation. Le gaz y est aussi bien plus visible qu'en vrai, où il est extrêmement ténu.
 === m87-black-hole
 slug: trou-noir-m87
 name: Le trou noir M87*
@@ -390,6 +402,9 @@ Le trou noir lui-même n'émet rien. L'image montre un anneau de gaz très chaud
 
 ## Un jet gigantesque
 Du voisinage du trou noir jaillit un jet de particules qui file à une vitesse proche de celle de la lumière sur des milliers d'années-lumière. Il était connu dès 1918, bien avant qu'on en comprenne l'origine.
+
+## Dans le simulateur
+Le disque tourne et la lumière suit l'espace courbé autour du trou noir : c'est elle qui dessine l'arc au-dessus et en dessous de l'ombre. Les couleurs, la vitesse de rotation et la finesse des détails sont en revanche une mise en scène.
 === epsilon-eridani
 slug: epsilon-eridani
 name: Epsilon Eridani
